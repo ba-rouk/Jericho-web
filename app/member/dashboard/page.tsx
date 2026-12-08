@@ -8,13 +8,13 @@ export default async function MemberDashboard(){
  const {data:{user}}=await supabase.auth.getUser();
  if(!user) redirect("/sign-in?next=/member/dashboard");
  const {data:profile}=await supabase.from("profiles").select("full_name,member_status").eq("id",user.id).maybeSingle();
- if(profile?.member_status==="pending") redirect("/member?pending=1");
+ if(profile?.member_status==="pending" || profile?.member_status==="visitor") redirect("/member/settings");
  if(profile?.member_status==="suspended") redirect("/member?status=suspended");
  if(!profile||!["active","visitor"].includes(profile.member_status)) redirect("/member");
  const {data:announcements}=await supabase.from("announcements").select("id,title,body,published_at").eq("status","published").in("visibility",["public","members"]).order("published_at",{ascending:false}).limit(10);
  const {data:roles}=await supabase.from("user_roles").select("role_name").eq("user_id",user.id);
- const roleNames=profile.member_status==="visitor"?["visitor"]:(roles?.map(r=>r.role_name)??[]);
- if(roleNames.length===0)roleNames.push("singer");
+ const roleNames=roles?.map(r=>r.role_name).filter(Boolean)??[];
+ if(roleNames.length===0) redirect("/member/settings");
  return <main className="workspace-page member-workspace-page"><div className="workspace-content">
   <section className="dashboard-welcome"><span className="eyebrow">MEMBER SPACE</span><h1>Welcome, {profile.full_name||user.email}</h1><p>Your choir updates, announcements and member tools.</p><div className="role-tags">{roleNames.map(role=><span key={role}>{role.replaceAll("_"," ")}</span>)}</div></section>
   <section className="dashboard-card" style={{marginTop:20}}><span className="eyebrow">YOUR COMMUNITY</span><h2>Choir announcements</h2>{announcements?.length?announcements.map(item=><article className="announcement-item" key={item.id}><h3>{item.title}</h3><p>{item.body}</p></article>):<p>No announcements have been published yet.</p>}</section>
