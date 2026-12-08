@@ -1298,3 +1298,7 @@ body:has(.member-layout-shell) .workspace-nav-group-toggle:focus-visible {
 .jericho-gallery-admin-grid .jericho-gallery-carousel-wrap{border-radius:14px 14px 0 0}
 .jericho-gallery-admin-grid .jericho-gallery-caption{border-radius:0 0 14px 14px}
 @media(max-width:640px){.member-directory-filters{grid-template-columns:1fr}}
+
+
+.member-management-modal-backdrop{position:fixed;inset:0;z-index:1000;display:grid;place-items:center;padding:18px;background:rgba(0,0,0,.68);backdrop-filter:blur(7px)}
+.member-management-modal{width:min(100%,560px);max-height:min(88vh,760px);overflow:auto;margin:0;background:#0B2119;border:1px solid rgba(255,255,255,.18);box-shadow:0 24px 70px rgba(0,0,0,.5)}
