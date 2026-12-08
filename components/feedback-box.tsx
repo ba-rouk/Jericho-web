@@ -1,7 +1,6 @@
 "use client";
 import { FormEvent, useState } from "react";
 import { usePathname } from "next/navigation";
-import { createClient } from "@/lib/supabase/client";
 
 export default function FeedbackBox() {
   const pathname = usePathname();
@@ -15,18 +14,17 @@ export default function FeedbackBox() {
   async function submit(event:FormEvent<HTMLFormElement>) {
     event.preventDefault(); setBusy(true); setStatus("");
     try {
-      const supabase=createClient();
-      const {data:{user}}=await supabase.auth.getUser();
-      const {error}=await supabase.from("feedback_submissions").insert({
-        user_id:user?.id ?? null,
-        name:null,
-        email:email.trim(),
-        message:message.trim(),
-        page_path:window.location.pathname
+      const response = await fetch("/api/feedback", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email: email.trim(), message: message.trim() })
       });
-      if(error) throw error;
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error || "Feedback could not be sent. Please try again.");
       setMessage(""); setEmail("");
-      setStatus("Thank you. Your feedback has been received.");
+      setStatus(result.emailSent
+        ? "Thank you. Your feedback has been saved and emailed to the choir team."
+        : "Thank you. Your feedback was saved, but the email notification is not configured yet.");
     } catch (error) {
       setStatus(error instanceof Error ? error.message : "Feedback could not be sent. Please try again.");
     } finally { setBusy(false); }
