@@ -802,3 +802,7 @@ input,select,textarea,.form-field { font-size: 1rem; }
   :root[data-theme="auto"] .dashboard-page p,
   :root[data-theme="auto"] .content-page p { color:#F4F1E8; }
 }
+
+p:not(.hero-description):not(.footer-brand p) { font-size:var(--type-body); line-height:1.6; }
+h3,.section-community .feature-card h3 { font-size:var(--type-h3); line-height:1.25; }
+.role-tags span { color:var(--green-deep); background:var(--gold-100); }
