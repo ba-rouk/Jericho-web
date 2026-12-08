@@ -655,7 +655,7 @@ pre,code,kbd,samp{font-family:var(--font-mono)}
   --text-on-light: #14241E;
   --text-on-dark: #F4F1E8;
   --muted-on-light: #52645A;
-  --muted-on-dark: rgba(255,255,255,.78);
+  --muted-on-dark: rgba(255,255,255,.75);
   --gold-700: #8A6410;
   --gold-500: #C8A02B;
   --gold-300: #E8CE74;
