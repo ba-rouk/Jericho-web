@@ -20,6 +20,8 @@ export default async function ManagerPage({searchParams}:ManagerPageProps){
  const {data:{user}}=await supabase.auth.getUser();
  if(!user)redirect("/member");
 
+ const {data:profile}=await supabase.from("profiles").select("full_name,phone,member_status").eq("id",user.id).maybeSingle();
+ if(profile?.member_status!=="active")redirect("/member");
  const {data:roles}=await supabase.from("user_roles")
   .select("role_name,choir_roles(display_name)")
   .eq("user_id",user.id);
@@ -28,10 +30,6 @@ export default async function ManagerPage({searchParams}:ManagerPageProps){
 
  const section=requestedSection||"overview";
  if(!canAccessWorkspaceSection(section,roleNames,"active"))redirect("/manager?denied=1");
-
- const {data:profile}=await supabase.from("profiles")
-  .select("full_name,phone")
-  .eq("id",user.id).maybeSingle();
 
  const [{data:roleOptions},{data:applications}]=await Promise.all([
   supabase.from("choir_roles").select("role_name,display_name,description").order("display_name"),
