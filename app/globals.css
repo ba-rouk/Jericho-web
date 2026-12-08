@@ -758,9 +758,9 @@ input,select,textarea,.form-field { font-size: 1rem; }
   .header-actions { gap: 7px; }
   .header-updates,.menu-toggle { width: 44px; height: 44px; min-width: 44px; min-height: 44px; }
   .main-nav { top: 64px; }
-  body { padding-bottom: calc(var(--bottom-nav-height) + 16px + env(safe-area-inset-bottom)); }
+  body { padding-bottom: 0; }
+  body > main { padding-bottom: calc(var(--bottom-nav-height) + 16px + env(safe-area-inset-bottom)); }
   .site-footer { padding-bottom: calc(var(--bottom-nav-height) + 16px + env(safe-area-inset-bottom)); }
-  body > main { padding-bottom: 0; }
   .mobile-dock { bottom: max(12px,env(safe-area-inset-bottom)); min-height: var(--bottom-nav-height); }
   .hero-copy h1 { font-size: var(--type-hero); line-height: 1.05; letter-spacing: -.02em; }
   .hero-description { font-size: var(--type-lead); line-height: 1.55; }
