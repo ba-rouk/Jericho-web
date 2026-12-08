@@ -1,7 +1,6 @@
 "use client";
 import Link from "next/link";
 import { useState } from "react";
-import InstallApp from "@/components/install-app";
 
 export function BrandMark({ small = false }: { small?: boolean }) {
   return <span className={small ? "brand-mark brand-mark-small" : "brand-mark"} aria-hidden="true">
@@ -18,10 +17,13 @@ export default function SiteHeader() {
     </Link>
     <button className="menu-toggle" aria-label={menuOpen ? "Close navigation" : "Open navigation"} aria-expanded={menuOpen} onClick={() => setMenuOpen(!menuOpen)} type="button">{menuOpen ? "×" : "☰"}</button>
     <nav className={menuOpen ? "main-nav nav-open" : "main-nav"} aria-label="Main navigation">
-      <Link href="/" onClick={closeMenu}>Home</Link><Link href="/#about" onClick={closeMenu}>Our story</Link>
-      <Link href="/events" onClick={closeMenu}>Events</Link><Link href="/gallery" onClick={closeMenu}>Gallery</Link>
-      <Link href="/sign-in" className="mobile-member-link" onClick={closeMenu}>Member area</Link>
+      <Link href="/" onClick={closeMenu}>Home</Link>
+      <Link href="/#about" onClick={closeMenu}>Our story</Link>
+      <Link href="/events" onClick={closeMenu}>Events</Link>
+      <Link href="/gallery" onClick={closeMenu}>Gallery</Link>
     </nav>
-    <div className="header-actions"><Link className="member-link" href="/sign-in">Member sign in</Link><InstallApp compact /></div>
+    <div className="header-actions">
+      <Link className="header-signin" href="/sign-in" onClick={closeMenu}>Sign in</Link>
+    </div>
   </div></header>;
 }

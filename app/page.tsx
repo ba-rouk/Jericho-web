@@ -1,4 +1,5 @@
 import Link from "next/link";
+import InstallAppPopup from "@/components/install-app-popup";
 function Arrow() { return <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3.5 10h12m-5-5 5 5-5 5" /></svg>; }
 
 export default function HomePage() {
@@ -8,7 +9,7 @@ export default function HomePage() {
         <div className="hero-kicker"><span className="pulse-dot" /> MUSIC · FAITH · FELLOWSHIP</div>
         <h1>Many voices.<br /><em>One purpose.</em></h1>
         <p className="hero-description">A place where voices come together, friendships grow, and every song carries a shared purpose.</p>
-        <div className="hero-actions"><Link href="/#about" className="button button-light">Discover our choir <Arrow /></Link><Link href="/sign-in" className="button button-outline-light">Member sign in</Link></div>
+        <div className="hero-actions"><Link href="/#about" className="button button-light">Discover our choir <Arrow /></Link><Link href="/sign-in" className="button button-outline-light">Sign in</Link></div>
         <div className="hero-footnote"><span className="avatar-stack"><i>J</i><i>B</i><i>♫</i></span><span><strong>A community in harmony</strong><small>Connected by music and fellowship</small></span></div>
       </div>
       <div className="hero-art" aria-label="Abstract musical sound waves"><div className="hero-image-glow" /><div className="hero-image"><div className="image-caption"><span className="caption-icon">♫</span><span>Every voice matters<small>Sing together. Grow together.</small></span></div></div><div className="floating-note note-one">♪</div><div className="floating-note note-two">♫</div><div className="hero-orbit orbit-one" /><div className="hero-orbit orbit-two" /></div>
@@ -31,6 +32,7 @@ export default function HomePage() {
       </div>
     </section>
     <section className="section section-events"><div className="events-callout"><div className="event-decoration">♫</div><div><span className="eyebrow">WHAT'S NEXT</span><h2>Good things happen<br />when we come together.</h2><p>Visit the events page for choir schedules and announcements as they are published.</p></div><Link href="/events" className="button button-primary">Explore events <Arrow /></Link></div></section>
-    <section className="join-section"><div className="join-inner"><span className="eyebrow eyebrow-light">BE PART OF THE JOURNEY</span><h2>Your voice belongs<br />in the story.</h2><p>Already a member? Sign in to stay connected. Interested in joining? Send an application to the choir manager.</p><div className="join-actions"><Link href="/sign-in" className="button button-light">Member sign in <Arrow /></Link><Link href="/staff/apply" className="button button-outline-light">Apply to join</Link></div></div></section>
+    <section className="join-section"><div className="join-inner"><span className="eyebrow eyebrow-light">BE PART OF THE JOURNEY</span><h2>Your voice belongs<br />in the story.</h2><p>Already a member? Sign in to stay connected. Interested in joining? Send an application to the choir manager.</p><div className="join-actions"><Link href="/sign-in" className="button button-light">Sign in <Arrow /></Link><Link href="/staff/apply" className="button button-outline-light">Apply to join</Link></div></div></section>
+    <InstallAppPopup />
   </main>;
 }
