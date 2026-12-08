@@ -2,6 +2,7 @@ import type {Metadata} from "next";
 import {redirect} from "next/navigation";
 import {createClient} from "@/lib/supabase/server";
 import MemberMessages from "@/components/member-messages";
+import {isManagerAccount} from "@/lib/role-permissions";
 
 export const metadata:Metadata={title:"Messages"};
 export const dynamic="force-dynamic";
@@ -14,7 +15,7 @@ export default async function MessagesPage(){
  if(!profile||!["active","visitor","pending"].includes(profile.member_status))redirect("/member");
  const isVisitor=profile.member_status!=="active";
  const {data:roles}=!isVisitor?await supabase.from("user_roles").select("role_name").eq("user_id",user.id):{data:[]};
- const canReplyToVisitors=(roles??[]).some(role=>["manager","vice_chairperson","secretary","publicity_media"].includes(role.role_name));
+ const canReplyToVisitors=isManagerAccount(user.email)||(roles??[]).some(role=>["manager","vice_chairperson","secretary","publicity_media"].includes(role.role_name));
  const {data:contacts}=!isVisitor
   ? await supabase.from("profiles").select("id,full_name,email,avatar_url").eq("member_status","active").neq("id",user.id).order("full_name",{ascending:true})
   : {data:[]};

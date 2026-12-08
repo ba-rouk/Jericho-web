@@ -1,7 +1,7 @@
 import {redirect} from "next/navigation";
 import {createClient} from "@/lib/supabase/server";
 import WorkspaceDrawer from "@/components/workspace-drawer";
-import {getWorkspaceNavigation} from "@/lib/role-permissions";
+import {getWorkspaceNavigation,isManagerAccount} from "@/lib/role-permissions";
 
 export const dynamic="force-dynamic";
 
@@ -14,6 +14,7 @@ export default async function MemberLayout({children}:{children:React.ReactNode}
  if(!profile||!["active","visitor","pending"].includes(profile.member_status??""))return <>{children}</>;
  const {data:roles}=await supabase.from("user_roles").select("role_name,choir_roles(display_name)").eq("user_id",user.id);
  const roleNames=profile.member_status==="visitor"?["visitor"]:(roles?.map(r=>r.role_name).filter(Boolean)??[]);
+ if(isManagerAccount(user.email)&&!roleNames.includes("manager"))roleNames.push("manager");
  const roleLabel=roles?.map(r=>r.choir_roles?.[0]?.display_name||r.role_name.replaceAll("_"," ")).join(" · ")||(profile.member_status==="visitor"?"Visitor":profile.member_status==="pending"?"Pending approval":"Unassigned");
  const items=getWorkspaceNavigation(roleNames,"/member",profile.member_status);
  return <div className="member-layout-shell">

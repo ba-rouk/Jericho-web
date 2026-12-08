@@ -1,5 +1,6 @@
 import {redirect} from "next/navigation";
 import {createClient} from "@/lib/supabase/server";
+import {isManagerAccount} from "@/lib/role-permissions";
 
 export const dynamic="force-dynamic";
 
@@ -14,6 +15,7 @@ export default async function MemberDashboard(){
  const {data:announcements}=await supabase.from("announcements").select("id,title,body,published_at").eq("status","published").in("visibility",["public","members"]).order("published_at",{ascending:false}).limit(10);
  const {data:roles}=await supabase.from("user_roles").select("role_name").eq("user_id",user.id);
  const roleNames=roles?.map(r=>r.role_name).filter(Boolean)??[];
+ if(isManagerAccount(user.email)&&!roleNames.includes("manager"))roleNames.push("manager");
  if(roleNames.length===0) redirect("/member/settings");
  return <main className="workspace-page member-workspace-page"><div className="workspace-content">
   <section className="dashboard-welcome"><span className="eyebrow">MEMBER SPACE</span><h1>Welcome, {profile.full_name||user.email}</h1><p>Your choir updates, announcements and member tools.</p><div className="role-tags">{roleNames.map(role=><span key={role}>{role.replaceAll("_"," ")}</span>)}</div></section>
