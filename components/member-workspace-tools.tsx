@@ -27,9 +27,11 @@ export default function MemberWorkspaceTools({section,userId,roles,initialName}:
      db.from("profiles").select("id",{count:"exact",head:true}).eq("member_status","active"),
      db.from("member_applications").select("id",{count:"exact",head:true}).eq("status","pending"),
      db.from("events").select("id,title,starts_at,location").eq("status","published").gte("starts_at",new Date().toISOString()).order("starts_at").limit(1),
-     db.from("announcements").select("id,title,body,published_at").eq("status","published").order("published_at",{ascending:false}).limit(4)
+     db.from("announcements").select("id,title,body,published_at").eq("status","published").order("published_at",{ascending:false}).limit(4),
+     db.from("rehearsals").select("id,title,starts_at,venue").order("starts_at").limit(1)
     ]);
-    setRows([{kind:"stats",members:m.count??0,pending:a.count??0,event:e.data?.[0]??null,announcements:n.data??[]}]);
+    const candidates=[...(e.data??[]).map((x:Row)=>({...x,session_type:"event"})),...(rehearsal.data??[]).map((x:Row)=>({...x,location:x.venue,session_type:"rehearsal"}))].sort((x:Row,y:Row)=>new Date(x.starts_at).getTime()-new Date(y.starts_at).getTime());
+    setRows([{kind:"stats",members:m.count??0,pending:a.count??0,event:candidates[0]??null,announcements:n.data??[]}]);
    }else if(section==="members"){
     const [{data:p,error:pe},{data:r,error:re}]=await Promise.all([
      db.from("profiles").select("id,full_name,email,phone,avatar_url,voice_part,member_status").in("member_status",["active","visitor"]).order("full_name"),
