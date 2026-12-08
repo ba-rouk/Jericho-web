@@ -93,13 +93,17 @@ export function canAccessWorkspaceSection(
   if (memberStatus === "pending" || roles.size === 0) return section === "profile";
   if (memberStatus === "visitor") return section === "profile" || section === "chat";
   if (memberStatus !== "active") return false;
-  // The manager is the top-level workspace administrator and can access every section.
-  if (roles.has(ROLE.chair)) return true;
   return SECTION_ROLES[section as WorkspaceSection].some((role) => roles.has(role));
 }
 
 export function getWorkspaceNavigation(roleNames: string[], basePath: "/manager" | "/member", memberStatus?: string | null): WorkspaceNavItem[] {
   const roles = new Set(roleNames.map((role) => role.toLowerCase()).filter((role) => role && role !== "unassigned"));
+  if (basePath === "/member" && roles.has(ROLE.chair)) {
+    return DEFINITIONS.map((item) => ({
+      ...item,
+      href: item.section === "overview" ? "/member/dashboard" : `/member/${({ applications: "applications", members: "members", songs: "songs", schedule: "events", attendance: "attendance", announcements: "updates", chat: "chat", gallery: "gallery", landing: "updates", finance: "contributions", "my-contributions": "contributions", events: "events", rules: "rules", minutes: "rules", welfare: "welfare", profile: "settings" } as Record<WorkspaceSection,string>)[item.section]}`,
+    }));
+  }
   if (basePath === "/member" && (memberStatus === "pending" || memberStatus === "visitor" || roles.size === 0)) {
     const basicSections: WorkspaceSection[] = memberStatus === "visitor" ? ["profile", "chat"] : ["profile"];
     return DEFINITIONS.filter((item) => basicSections.includes(item.section)).map((item) => ({
