@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import {useCallback,useEffect,useMemo,useState,type FormEvent} from "react";
 import {createClient} from "@/lib/supabase/client";
 
@@ -11,7 +10,7 @@ type InboxRow={key:string;kind:"person"|"group"|"support";name:string;email?:str
 function initials(value:string){return value.trim().split(/\s+/).slice(0,2).map(x=>x[0]).join("").toUpperCase()||"JB";}
 function relativeTime(value?:string){if(!value)return "";const ms=Date.now()-new Date(value).getTime();const mins=Math.max(0,Math.floor(ms/60000));if(mins<1)return "now";if(mins<60)return `${mins}m`;const hours=Math.floor(mins/60);if(hours<24)return `${hours}h`;const days=Math.floor(hours/24);return `${days}d`;}
 
-export default function MemberMessages({viewerId,viewerName,isVisitor,contacts,canReplyToVisitors=false,backHref="/member/dashboard"}:{
+export default function MemberMessages({viewerId,isVisitor,contacts,canReplyToVisitors=false}:{
  viewerId:string;viewerName:string;isVisitor:boolean;contacts:Contact[];canReplyToVisitors?:boolean;backHref?:string;
 }){
  const supabase=useMemo(()=>createClient(),[]);
