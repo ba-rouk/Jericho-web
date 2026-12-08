@@ -65,14 +65,14 @@ export function canAccessWorkspaceSection(section: string, roleNames: string[], 
 export function canWriteWorkspaceSection(section: string, roles: string[]) {
   const r=new Set(roles);
   if(section==="applications") return r.has(R.chair)||r.has(R.vice);
-  if(section==="members") return [R.vice,R.secretary,R.spiritual].some(x=>r.has(x));
+  if(section==="members") return [R.chair,R.vice,R.secretary,R.spiritual].some(x=>r.has(x));
   if(section==="songs"||section==="schedule") return r.has(R.director);
   if(section==="attendance") return [R.secretary,R.director,R.discipline,...leaders].some(x=>r.has(x));
-  if(section==="announcements") return [R.vice,R.secretary,R.director,R.publicity,R.events,R.spiritual].some(x=>r.has(x)) || (r.has(R.treasurer));
-  if(section==="gallery") return [R.vice,R.publicity].some(x=>r.has(x));
-  if(section==="finance") return r.has(R.vice)||r.has(R.treasurer);
-  if(section==="events") return r.has(R.vice)||r.has(R.events);
-  if(section==="rules") return r.has(R.vice)||r.has(R.secretary);
+  if(section==="announcements") return [R.chair,R.vice,R.secretary,R.director,R.publicity,R.events,R.spiritual].some(x=>r.has(x)) || (r.has(R.treasurer));
+  if(section==="gallery") return [R.chair,R.vice,R.publicity].some(x=>r.has(x));
+  if(section==="finance") return r.has(R.chair)||r.has(R.vice)||r.has(R.treasurer);
+  if(section==="events") return r.has(R.chair)||r.has(R.vice)||r.has(R.events);
+  if(section==="rules") return r.has(R.chair)||r.has(R.vice)||r.has(R.secretary);
   return false;
 }
 export function getWorkspaceNavigation(roleNames: string[], basePath: "/manager" | "/member", status?: string | null): WorkspaceNavItem[] {
