@@ -8,7 +8,6 @@ export const dynamic="force-dynamic";
 const routeSections:Record<string,string>={updates:"announcements",contributions:"finance",settings:"profile"};
 export default async function MemberSectionPage({params}:{params:Promise<{section:string}>}){
  const {section:slug}=await params;
- const section=routeSections[slug]||slug;
  const supabase=await createClient();
  const {data:{user}}=await supabase.auth.getUser();
  if(!user)redirect(`/sign-in?next=/member/${slug}`);
@@ -19,6 +18,7 @@ export default async function MemberSectionPage({params}:{params:Promise<{sectio
  const {data:roles}=await supabase.from("user_roles").select("role_name,choir_roles(display_name,description)").eq("user_id",user.id);
  const roleNames=profile.member_status==="visitor"?["visitor"]:(roles?.map(r=>r.role_name)??[]);
  if(roleNames.length===0)roleNames.push("singer");
+ const section=slug==="contributions" && !roleNames.some(r=>["manager","vice_chairperson","treasurer","accountant"].includes(r)) ? "my-contributions" : (routeSections[slug]||slug);
  if(!canAccessWorkspaceSection(section,roleNames,profile.member_status))redirect("/member/dashboard?denied=1");
  const title=slug==="updates"?"Announcements":slug==="contributions"?"Contributions":slug==="settings"?"Profile settings":getWorkspaceSectionTitle(section);
  const notice=getWorkspaceSectionNotice(section,roleNames);
