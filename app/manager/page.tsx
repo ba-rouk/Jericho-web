@@ -40,7 +40,7 @@ export default async function ManagerPage({searchParams}:ManagerPageProps){
  const assignableRoles=(roleOptions??[]).filter((role)=>roleNames.includes("manager")||role.role_name!=="manager");
  const items=getWorkspaceNavigation(roleNames,"/manager");
  const activeHref=section==="overview"?"/manager":`/manager?section=${section}`;
- const roleLabel=roles?.map((role)=>role.role_name==="manager"?"Chairperson":role.choir_roles?.display_name||role.role_name.replaceAll("_"," ")).join(" · ")||"Chairperson";
+ const roleLabel=roles?.map((role)=>role.role_name==="manager"?"Chairperson":role.choir_roles?.[0]?.display_name||role.role_name.replaceAll("_"," ")).join(" · ")||"Chairperson";
  const userLabel=profile?.full_name||user.email||"Choir leader";
 
  return <main className="workspace-page manager-workspace-page">
