@@ -1,14 +1,28 @@
 import { NextResponse } from "next/server";
 import { createClient } from "@/lib/supabase/server";
 
+const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://jerichobreakers.onrender.com";
+
+function safeNextPath(value: string | null) {
+  if (!value || !value.startsWith("/") || value.startsWith("//")) return "/community";
+  return value;
+}
+
 export async function GET(request: Request) {
-  const { searchParams, origin } = new URL(request.url);
+  const { searchParams } = new URL(request.url);
   const code = searchParams.get("code");
-  const next = searchParams.get("next") ?? "/member/dashboard";
-  if (code) {
-    const supabase = await createClient();
-    const { error } = await supabase.auth.exchangeCodeForSession(code);
-    if (!error) return NextResponse.redirect(new URL(next.startsWith("/") && !next.startsWith("//") ? next : "/member/dashboard", origin));
+  const destination = new URL(safeNextPath(searchParams.get("next")), SITE_URL);
+
+  if (!code) {
+    return NextResponse.redirect(new URL("/sign-in?error=auth_callback", SITE_URL));
   }
-  return NextResponse.redirect(new URL("/sign-in?error=auth_callback", origin));
+
+  const supabase = await createClient();
+  const { error } = await supabase.auth.exchangeCodeForSession(code);
+
+  if (error) {
+    return NextResponse.redirect(new URL("/sign-in?error=auth_callback", SITE_URL));
+  }
+
+  return NextResponse.redirect(destination);
 }
