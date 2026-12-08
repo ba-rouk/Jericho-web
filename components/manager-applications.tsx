@@ -1,19 +1,5 @@
-"use client";
-import { useState } from "react";
-import { createClient } from "@/lib/supabase/client";
-type Application = { id:string; full_name:string; phone:string; voice_part:string; message:string; created_at:string; user_id:string };
-export default function ManagerApplications({initial}:{initial:Application[]}) {
- const [items,setItems]=useState(initial); const [busy,setBusy]=useState(""); const [notice,setNotice]=useState("");
- async function review(id:string,status:"approved"|"rejected") {
-  setBusy(id); setNotice("");
-  try {
-   const supabase=createClient(); const {data:{user}}=await supabase.auth.getUser();
-   const {error}=await supabase.from("member_applications").update({status,approved_role:"singer",reviewed_by:user?.id,reviewed_at:new Date().toISOString()}).eq("id",id);
-   if(error) throw error;
-   setItems(prev=>prev.filter(item=>item.id!==id));
-   setNotice(status==="approved"?"Member application approved.":"Application rejected.");
-  } catch(e) { setNotice(e instanceof Error?e.message:"Could not update application."); }
-  finally { setBusy(""); }
- }
- return <section className="dashboard-card"><h2>Pending member applications</h2>{items.length?items.map(item=><article className="announcement-item" key={item.id}><h3>{item.full_name}</h3><p>{item.phone} · {item.voice_part}</p>{item.message&&<p>{item.message}</p>}<div className="manager-actions"><button className="button button-primary" disabled={!!busy} onClick={()=>review(item.id,"approved")}>{busy===item.id?"Saving…":"Approve singer"}</button><button className="button button-secondary" disabled={!!busy} onClick={()=>review(item.id,"rejected")}>Reject</button></div></article>):<p>No pending applications.</p>}{notice&&<p role="status" className="auth-success">{notice}</p>}</section>;
-}
+"use client";import {useState} from "react";import {createClient} from "@/lib/supabase/client";
+type Application={id:string;full_name:string;phone:string;voice_part:string;message:string;created_at:string;user_id:string};type Role={role_name:string;display_name:string;description:string};
+export default function ManagerApplications({initial,roles}:{initial:Application[];roles:Role[]}){const[items,setItems]=useState(initial);const[busy,setBusy]=useState("");const[notice,setNotice]=useState("");const[selected,setSelected]=useState<Record<string,string>>({});
+async function review(id:string,status:"approved"|"rejected",userId:string){setBusy(id);setNotice("");try{const supabase=createClient();const{data:{user}}=await supabase.auth.getUser();if(status==="approved"){const roleName=selected[id]||"singer";const{error:profileError}=await supabase.from("profiles").update({member_status:"active"}).eq("id",userId);if(profileError)throw profileError;const{error:roleError}=await supabase.from("user_roles").upsert({user_id:userId,role_name:roleName,assigned_by:user?.id},{onConflict:"user_id,role_name"});if(roleError)throw roleError;const{error}=await supabase.from("member_applications").update({status,approved_role:roleName,reviewed_by:user?.id,reviewed_at:new Date().toISOString()}).eq("id",id);if(error)throw error;}else{const{error}=await supabase.from("member_applications").update({status,reviewed_by:user?.id,reviewed_at:new Date().toISOString()}).eq("id",id);if(error)throw error;}setItems(prev=>prev.filter(item=>item.id!==id));setNotice(status==="approved"?"Member approved, activated and assigned the selected role.":"Application rejected.");}catch(e){setNotice(e instanceof Error?e.message:"Could not update application.");}finally{setBusy("");}}
+return <section className="dashboard-card"><h2>Pending member applications</h2>{items.length?items.map(item=><article className="announcement-item" key={item.id}><h3>{item.full_name}</h3><p>{item.phone} · {item.voice_part}</p>{item.message&&<p>{item.message}</p>}<label className="field-label">Assign member role<select className="form-field" value={selected[item.id]||"singer"} onChange={e=>setSelected(prev=>({...prev,[item.id]:e.target.value}))}>{roles.map(r=><option value={r.role_name} key={r.role_name}>{r.display_name}</option>)}</select></label><div className="manager-actions"><button className="button button-primary" disabled={!!busy} onClick={()=>review(item.id,"approved",item.user_id)}>{busy===item.id?"Saving…":"Approve and assign role"}</button><button className="button button-secondary" disabled={!!busy} onClick={()=>review(item.id,"rejected",item.user_id)}>Reject</button></div></article>):<p>No pending applications.</p>}{notice&&<p role="status" className="auth-success">{notice}</p>}</section>}
