@@ -6,8 +6,12 @@ create or replace function app_private.sync_approved_member_voice_part()
 returns trigger language plpgsql security definer set search_path = ''
 as $$
 begin
- if new.status='approved' and (tg_op='INSERT' or old.status is distinct from new.status or old.voice_part is distinct from new.voice_part) then
-  update public.profiles set voice_part=new.voice_part, updated_at=now() where id=new.user_id;
+ if new.status='approved' then
+  if tg_op='INSERT' then
+   update public.profiles set voice_part=new.voice_part, updated_at=now() where id=new.user_id;
+  elsif old.status is distinct from new.status or old.voice_part is distinct from new.voice_part then
+   update public.profiles set voice_part=new.voice_part, updated_at=now() where id=new.user_id;
+  end if;
  end if;
  return new;
 end;
