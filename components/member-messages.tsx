@@ -119,10 +119,6 @@ export default function MemberMessages({viewerId,viewerName,isVisitor,contacts,c
  };
 
  return <main className="member-messages-page">
-  <header className="member-messages-header">
-   <Link href={backHref} className="member-messages-back" aria-label="Back to member dashboard">←</Link>
-   <div><strong>{viewerName}</strong><small>{isVisitor?"Choir support":"Messages"}</small></div>
-  </header>
   {selected?<>
    <section className="member-chat-thread">
     <div className="member-chat-thread-head"><button type="button" onClick={()=>{setSelected(null);setMessages([]);setError("");}}>←</button><div className="member-chat-avatar">{selected.kind==="support"?<img src="/brand/jericho-crest.svg" alt="Jericho Breakers"/>:selected.avatar?<img src={selected.avatar} alt=""/>:initials(selected.name)}</div><div><strong>{selected.name}{selected.kind==="support"&&<span className="member-verified" aria-label="Official account">✓</span>}</strong><small>{selected.kind==="support"?"Official Choir Support":selected.kind==="group"?(canReplyToVisitors&&selected.email?"Visitor support inbox":"Choir channel"):"Direct message"}</small></div></div>
