@@ -13,6 +13,22 @@ const textInput=(value:string,onChange:(v:string)=>void,placeholder="")=><input 
 const area=(value:string,onChange:(v:string)=>void,placeholder="")=><textarea className={input} rows={4} value={value} onChange={e=>onChange(e.target.value)} placeholder={placeholder}/>;
 const btn="button button-primary";
 const voice=["soprano","alto","tenor","bass"];
+
+async function optimizeGalleryImage(file:File):Promise<File>{
+ if(file.size<900*1024)return file;
+ try{
+  const bitmap=await createImageBitmap(file);
+  const scale=Math.min(1,2000/Math.max(bitmap.width,bitmap.height));
+  const canvas=document.createElement("canvas");canvas.width=Math.max(1,Math.round(bitmap.width*scale));canvas.height=Math.max(1,Math.round(bitmap.height*scale));
+  const context=canvas.getContext("2d");if(!context){bitmap.close();return file;}
+  context.drawImage(bitmap,0,0,canvas.width,canvas.height);bitmap.close();
+  const blob=await new Promise<Blob|null>(resolve=>canvas.toBlob(resolve,"image/jpeg",0.82));
+  if(!blob)return file;
+  const name=file.name.replace(/\.[^.]+$/,"")+".jpg";
+  return new File([blob],name,{type:"image/jpeg",lastModified:Date.now()});
+ }catch{return file;}
+}
+
 const roleOptions=["manager","vice_chairperson","secretary","music_director","publicity_media","events_logistics","discipline_welfare","chaplain","treasurer","soprano_leader","alto_leader","tenor_leader","bass_leader","singer","accountant","committee"];
 export default function MemberWorkspaceTools({section,userId,roles,initialName}:{section:string;userId:string;roles:string[];initialName:string}){
  const db=useMemo(()=>createClient() as any,[]);
@@ -98,17 +114,37 @@ export default function MemberWorkspaceTools({section,userId,roles,initialName}:
    if(paymentOnly&&category!=="payment")throw new Error("Treasurer announcements must be payment notices.");
    result=editId?await db.from("announcements").update({title,body,category,updated_by:userId,updated_at:new Date().toISOString()}).eq("id",editId):await db.from("announcements").insert({title,body,category,visibility:"members",status:"published",published_at:new Date().toISOString(),created_by:userId});
   }else if(section==="gallery"){
+   if(!title.trim())throw new Error("Enter a title for this gallery post.");
+   if(galleryFiles.some(f=>!f.type.startsWith("image/")))throw new Error("Gallery carousel posts accept image files only.");
+   if(galleryFiles.some(f=>f.size>50*1024*1024))throw new Error("Each image must be 50 MB or smaller.");
    if(editId){
-    if(editId.startsWith("legacy:")){const {error}=await db.from("gallery_items").update({title:title.trim(),caption:body}).eq("id",editId.slice(7));if(error)throw error;}
-    else{const {error}=await db.from("gallery_albums").update({title:title.trim(),description:body,updated_at:new Date().toISOString()}).eq("id",editId);if(error)throw error;}
+    const isLegacy=editId.startsWith("legacy:");
+    const albumId=isLegacy?editId.slice(7):editId;
+    const {error:metaError}=isLegacy
+     ?await db.from("gallery_items").update({title:title.trim(),caption:body}).eq("id",albumId)
+     :await db.from("gallery_albums").update({title:title.trim(),description:body,updated_at:new Date().toISOString()}).eq("id",albumId);
+    if(metaError)throw metaError;
+    if(galleryFiles.length){
+     const {data:oldItems,error:oldError}=isLegacy?await db.from("gallery_items").select("id,media_url,visibility,album_id").eq("id",albumId):await db.from("gallery_items").select("id,media_url,visibility,album_id").eq("album_id",albumId);
+     if(oldError)throw oldError;
+     const prepared=await Promise.all(galleryFiles.map(optimizeGalleryImage));const uploaded:string[]=[];
+     try{
+      for(let i=0;i<prepared.length;i+=3){const batch=await Promise.all(prepared.slice(i,i+3).map(async(file,index)=>{const n=i+index;const path=`posts/${albumId}/replace-${Date.now()}-${n}-${file.name.replace(/[^a-zA-Z0-9._-]/g,"-")}`;const {error:uploadError}=await db.storage.from("jericho-public-gallery").upload(path,file,{upsert:false,contentType:"image/jpeg"});if(uploadError)throw uploadError;return path;}));uploaded.push(...batch);}
+      let targetAlbumId=albumId;
+      if(isLegacy){const {data:newAlbum,error:newAlbumError}=await db.from("gallery_albums").insert({title:title.trim(),description:body,visibility:"public",is_published:true,published_at:new Date().toISOString(),created_by:userId}).select("id").single();if(newAlbumError)throw newAlbumError;targetAlbumId=newAlbum.id;}
+      const payload=uploaded.map((path,i)=>({album_id:targetAlbumId,title:title.trim(),caption:body,media_url:path,media_type:"image",visibility:"public",is_published:true,sort_order:i,uploaded_by:userId,event_category:category}));
+      const {error:insertError}=await db.from("gallery_items").insert(payload);if(insertError)throw insertError;
+      const oldIds=(oldItems??[]).map((item:Row)=>item.id);if(oldIds.length){const {error:deleteError}=await db.from("gallery_items").delete().in("id",oldIds);if(deleteError)throw deleteError;const oldPaths=(oldItems??[]).filter((item:Row)=>item.visibility==="public").map((item:Row)=>item.media_url);if(oldPaths.length){const {error:storageError}=await db.storage.from("jericho-public-gallery").remove(oldPaths);if(storageError)throw storageError;}}
+      if(!isLegacy){const {error:coverError}=await db.from("gallery_albums").update({cover_url:uploaded[0]}).eq("id",targetAlbumId);if(coverError)throw coverError;}
+     }catch(uploadFailure){if(uploaded.length)await db.storage.from("jericho-public-gallery").remove(uploaded);throw uploadFailure;}
+    }
    }else{
-    if(!title.trim())throw new Error("Enter a title for this gallery post.");if(!galleryFiles.length)throw new Error("Choose at least one image for this post.");
-    if(galleryFiles.some(f=>!f.type.startsWith("image/")))throw new Error("Gallery carousel posts accept image files only.");
-    if(galleryFiles.some(f=>f.size>50*1024*1024))throw new Error("Each image must be 50 MB or smaller.");
+    if(!galleryFiles.length)throw new Error("Choose at least one image for this post.");
     const {data:album,error:albumError}=await db.from("gallery_albums").insert({title:title.trim(),description:body,visibility:"public",is_published:true,published_at:new Date().toISOString(),created_by:userId}).select("id").single();if(albumError)throw albumError;
     const uploaded:string[]=[];
     try{
-     for(let i=0;i<galleryFiles.length;i++){const f=galleryFiles[i];const path=`posts/${album.id}/${i+1}-${Date.now()}-${f.name.replace(/[^a-zA-Z0-9._-]/g,"-")}`;const {error:uploadError}=await db.storage.from("jericho-public-gallery").upload(path,f,{upsert:false});if(uploadError)throw uploadError;uploaded.push(path);}
+     const prepared=await Promise.all(galleryFiles.map(optimizeGalleryImage));
+     for(let i=0;i<prepared.length;i+=3){const batch=await Promise.all(prepared.slice(i,i+3).map(async(file,index)=>{const n=i+index;const path=`posts/${album.id}/${n+1}-${Date.now()}-${file.name.replace(/[^a-zA-Z0-9._-]/g,"-")}`;const {error:uploadError}=await db.storage.from("jericho-public-gallery").upload(path,file,{upsert:false,contentType:file.type||"image/jpeg"});if(uploadError)throw uploadError;return path;}));uploaded.push(...batch);}
      const payload=uploaded.map((path,i)=>({album_id:album.id,title:title.trim(),caption:body,media_url:path,media_type:"image",visibility:"public",is_published:true,sort_order:i,uploaded_by:userId,event_category:category}));
      const {error:insertError}=await db.from("gallery_items").insert(payload);if(insertError)throw insertError;
      const {error:coverError}=await db.from("gallery_albums").update({cover_url:uploaded[0]}).eq("id",album.id);if(coverError)throw coverError;
@@ -167,7 +203,7 @@ export default function MemberWorkspaceTools({section,userId,roles,initialName}:
    {section==="songs"&&<>{field("Key / tempo",textInput(category,setCategory,"e.g. G major"))}{field("Tempo (BPM)",textInput(amount,setAmount,"e.g. 96"))}{field("Voice-part notes",area(notes,setNotes,"Soprano, alto, tenor and bass notes"))}{field("Lyrics",area(body,setBody,"Song lyrics"))}{field("Audio or sheet music",<input className={input} type="file" accept="audio/*,.pdf,image/*" onChange={e=>setFile(e.target.files?.[0]||null)}/>)}</>}
    {section==="schedule"&&<>{field("Date",<input className={input} type="date" required value={date} onChange={e=>setDate(e.target.value)}/>)}{field("Time",<input className={input} type="time" value={time} onChange={e=>setTime(e.target.value)}/>)}{field("Venue",textInput(venue,setVenue))}{field("Focus songs (comma separated)",textInput(body,setBody))}{field("Notes",area(notes,setNotes))}</>}
    {section==="announcements"&&<>{field("Category",<select className={input} value={category} onChange={e=>setCategory(e.target.value)}>{["general","rehearsal","event","payment","urgent"].map(x=><option key={x}>{x}</option>)}</select>)}{field("Message",area(body,setBody,"Announcement details"))}</>}
-   {section==="gallery"&&<>{field("Description",area(body,setBody,"Tell the story behind these photos"))}{field("Photos",<input className={input} type="file" accept="image/*" multiple disabled={!!editId} onChange={e=>setGalleryFiles(Array.from(e.target.files||[]))}/>)}{!editId&&galleryPreviews.length>0&&<div className="jericho-gallery-previews">{galleryPreviews.map((item,i)=><div key={item.url}><img src={item.url} alt={item.file.name}/><span>{i+1}. {item.file.name}</span><button type="button" className="button button-secondary" onClick={()=>setGalleryFiles(current=>current.filter((_,index)=>index!==i))}>Remove</button></div>)}</div>}{editId&&<p>Editing the post title and description. Existing photos are kept in their current order.</p>}</>}
+   {section==="gallery"&&<>{field("Description",area(body,setBody,"Tell the story behind these photos"))}{field("Photos",<input className={input} type="file" accept="image/*" multiple onChange={e=>setGalleryFiles(Array.from(e.target.files||[]))}/>)}{!editId&&galleryPreviews.length>0&&<div className="jericho-gallery-previews">{galleryPreviews.map((item,i)=><div key={item.url}><img src={item.url} alt={item.file.name}/><span>{i+1}. {item.file.name}</span><button type="button" className="button button-secondary" onClick={()=>setGalleryFiles(current=>current.filter((_,index)=>index!==i))}>Remove</button></div>)}</div>}{editId&&<p>Choose replacement photos to replace the current images. Leave this empty to keep the existing images.</p>}</>}
    {section==="finance"&&<>{field("Description",area(body,setBody))}{field("Amount due",textInput(amount,setAmount,"Amount"))}{field("Currency",textInput(currency,setCurrency,"RWF"))}{field("Deadline",<input className={input} type="date" value={deadline} onChange={e=>setDeadline(e.target.value)}/>)}</>}
    {section==="events"&&<>{field("Description",area(body,setBody))}{field("Date",<input className={input} type="date" required value={date} onChange={e=>setDate(e.target.value)}/>)}{field("Time",<input className={input} type="time" value={time} onChange={e=>setTime(e.target.value)}/>)}{field("Location",textInput(venue,setVenue))}{field("Dress code / uniform",textInput(category,setCategory))}{field("Equipment checklist",area(notes,setNotes))}</>}
    {section==="rules"&&<>{field("Rule / bylaw text",area(body,setBody))}{field("PDF rulebook (optional)",<input className={input} type="file" accept="application/pdf" onChange={e=>setFile(e.target.files?.[0]||null)}/>)}</>}
