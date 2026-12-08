@@ -8,7 +8,6 @@ export default function manifest(): MetadataRoute.Manifest {
     categories: ["music", "social"],
     icons: [
       { src: "/brand/jericho-crest.svg", sizes: "any", type: "image/svg+xml", purpose: "any" },
-      { src: "/brand/jericho-crest.svg", sizes: "any", type: "image/svg+xml", purpose: "any" },
       { src: "/brand/jericho-crest.svg", sizes: "any", type: "image/svg+xml", purpose: "maskable" }
     ],
     shortcuts: [
