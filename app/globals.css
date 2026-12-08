@@ -898,3 +898,120 @@ body > footer { flex: 0 0 auto; margin-top: auto; }
 .member-workspace-page { flex:1 0 auto; background:#063B30; }
 .member-workspace-page .workspace-content { background:transparent; }
 @media(max-width:720px){ .workspace-drawer.member-workspace-drawer { width:min(252px,76vw); max-width:252px; } }
+
+
+/* Member workspace: unified deep forest palette across every nested route. */
+:root {
+  --member-bg: #081C15;
+  --member-surface: #0E2A20;
+  --member-surface-raised: #113226;
+  --member-border: rgba(255,255,255,.12);
+  --member-border-strong: rgba(255,255,255,.14);
+  --member-text: #F4F7F5;
+  --member-muted: #A3B8AE;
+  --member-gold: #D4AF37;
+}
+body:has(.member-layout-shell) {
+  background: var(--member-bg) !important;
+  color: var(--member-text);
+}
+body:has(.member-layout-shell) .workspace-site-header {
+  background: rgba(8,28,21,.94) !important;
+  color: var(--member-text);
+  border-bottom: 1px solid var(--member-border-strong) !important;
+  backdrop-filter: blur(18px);
+}
+body:has(.member-layout-shell) .workspace-site-header .brand-copy strong,
+body:has(.member-layout-shell) .workspace-site-header .brand-copy small { color: var(--member-text); }
+body:has(.member-layout-shell) .workspace-site-header .menu-toggle,
+body:has(.member-layout-shell) .workspace-site-header .header-updates {
+  color: var(--member-text);
+  background: var(--member-surface);
+  border-color: var(--member-border);
+}
+body:has(.member-layout-shell) .member-layout-shell,
+body:has(.member-layout-shell) .member-workspace-page {
+  background: var(--member-bg) !important;
+  color: var(--member-text);
+}
+body:has(.member-layout-shell) .member-workspace-page .workspace-content { background: transparent !important; }
+body:has(.member-layout-shell) .member-workspace-page .dashboard-welcome,
+body:has(.member-layout-shell) .member-workspace-page .dashboard-card,
+body:has(.member-layout-shell) .member-workspace-page .member-profile-settings,
+body:has(.member-layout-shell) .member-workspace-page .profile-card,
+body:has(.member-layout-shell) .member-workspace-page .announcement-item,
+body:has(.member-layout-shell) .member-workspace-page .workspace-panel,
+body:has(.member-layout-shell) .member-workspace-page [class*="card"] {
+  background: var(--member-surface) !important;
+  color: var(--member-text);
+  border: 1px solid var(--member-border) !important;
+  box-shadow: 0 14px 36px rgba(0,0,0,.14);
+}
+body:has(.member-layout-shell) .member-workspace-page h1,
+body:has(.member-layout-shell) .member-workspace-page h2,
+body:has(.member-layout-shell) .member-workspace-page h3,
+body:has(.member-layout-shell) .member-workspace-page strong,
+body:has(.member-layout-shell) .member-workspace-page label { color: var(--member-text) !important; }
+body:has(.member-layout-shell) .member-workspace-page p,
+body:has(.member-layout-shell) .member-workspace-page li,
+body:has(.member-layout-shell) .member-workspace-page small,
+body:has(.member-layout-shell) .member-workspace-page .muted { color: var(--member-muted) !important; }
+body:has(.member-layout-shell) .member-workspace-page .eyebrow,
+body:has(.member-layout-shell) .member-workspace-page .role-tags span { color: var(--member-gold) !important; }
+body:has(.member-layout-shell) .member-workspace-page input,
+body:has(.member-layout-shell) .member-workspace-page textarea,
+body:has(.member-layout-shell) .member-workspace-page select {
+  color: var(--member-text) !important;
+  background: var(--member-surface-raised) !important;
+  border: 1px solid var(--member-border) !important;
+}
+body:has(.member-layout-shell) .member-workspace-page input::placeholder,
+body:has(.member-layout-shell) .member-workspace-page textarea::placeholder { color: var(--member-muted) !important; }
+body:has(.member-layout-shell) .member-workspace-page hr,
+body:has(.member-layout-shell) .member-workspace-page table,
+body:has(.member-layout-shell) .member-workspace-page th,
+body:has(.member-layout-shell) .member-workspace-page td,
+body:has(.member-layout-shell) .member-workspace-page li { border-color: var(--member-border) !important; }
+body:has(.member-layout-shell) .site-footer {
+  background: var(--member-bg) !important;
+  color: var(--member-text);
+  border-top: 1px solid var(--member-border-strong);
+}
+body:has(.member-layout-shell) .site-footer p,
+body:has(.member-layout-shell) .site-footer a,
+body:has(.member-layout-shell) .site-footer small { color: var(--member-muted); }
+body:has(.member-layout-shell) .mobile-dock {
+  background: rgba(8,28,21,.96) !important;
+  border: 1px solid var(--member-border) !important;
+  border-top: 1px solid var(--member-border-strong) !important;
+  backdrop-filter: blur(18px);
+}
+body:has(.member-layout-shell) .mobile-dock .dock-item { color: var(--member-muted); }
+body:has(.member-layout-shell) .mobile-dock .dock-item.dock-active {
+  color: #081C15 !important;
+  background: linear-gradient(135deg,#D4AF37,#C9A227) !important;
+}
+.workspace-nav-group-toggle {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 15px 13px 8px;
+  border: 0;
+  background: transparent;
+  color: rgba(232,206,116,.86);
+  text-align: left;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: .14em;
+  cursor: pointer;
+}
+.workspace-nav-group-toggle svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 1.8; transition: transform .18s ease; }
+.workspace-nav-group-toggle[aria-expanded="true"] svg { transform: rotate(180deg); }
+.workspace-nav-group-items { display: flex; flex-direction: column; }
+.workspace-drawer-nav.has-accordion .workspace-nav-group { margin-bottom: 3px; }
+@media (max-width:720px) {
+  body:has(.member-layout-shell) .workspace-site-header { background: rgba(8,28,21,.97) !important; }
+  body:has(.member-layout-shell) .mobile-dock { border-radius: 18px; }
+}
