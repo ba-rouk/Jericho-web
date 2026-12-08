@@ -12,5 +12,6 @@ alter table public.contribution_member_status enable row level security;
 create policy "Finance team manages member contribution status" on public.contribution_member_status for all to authenticated
 using (app_private.can_manage_choir_finance())
 with check (app_private.can_manage_choir_finance() and updated_by=(select auth.uid()));
-create policy "Contributors read own contribution status" on public.contribution_member_status for select to authenticated
-using (exists(select 1 from public.contributors c where c.id=contributor_id and c.profile_id=(select auth.uid())));
+drop policy if exists "Contributors read own contribution status" on public.contribution_member_status;
+create policy "Finance team reads member contribution status" on public.contribution_member_status for select to authenticated
+using (app_private.can_manage_choir_finance());
