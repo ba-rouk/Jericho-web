@@ -1,4 +1,10 @@
 -- Tighten write checks and add storage policies for the member workspace.
+drop policy if exists "Committee uploads member gallery images" on storage.objects;
+drop policy if exists "Committee uploads public gallery images" on storage.objects;
+drop policy if exists "Committee updates member gallery images" on storage.objects;
+drop policy if exists "Committee updates public gallery images" on storage.objects;
+drop policy if exists "Committee deletes member gallery images" on storage.objects;
+drop policy if exists "Committee deletes public gallery images" on storage.objects;
 drop policy if exists "Choir director manages repertoire" on public.choir_songs;
 create policy "Music director creates repertoire" on public.choir_songs for insert to authenticated
 with check (app_private.member_has_any_role(array['music_director']) and created_by=(select auth.uid()));
@@ -31,6 +37,6 @@ create policy "Members delete own profile avatar" on storage.objects for delete 
 using (bucket_id='jericho-avatars' and (storage.foldername(name))[1]=(select auth.uid())::text);
 
 create policy "Publicity uploads choir gallery media" on storage.objects for insert to authenticated
-with check (bucket_id='jericho-public-gallery' and app_private.member_has_any_role(array['manager','vice_chairperson','publicity_media']));
+with check (bucket_id in ('jericho-public-gallery','jericho-member-gallery') and app_private.member_has_any_role(array['manager','vice_chairperson','publicity_media']));
 create policy "Publicity deletes choir gallery media" on storage.objects for delete to authenticated
-using (bucket_id='jericho-public-gallery' and app_private.member_has_any_role(array['manager','vice_chairperson','publicity_media']));
+using (bucket_id in ('jericho-public-gallery','jericho-member-gallery') and app_private.member_has_any_role(array['manager','vice_chairperson','publicity_media']));
