@@ -103,7 +103,7 @@ export default function MemberWorkspaceTools({section,userId,roles,initialName}:
  };
  const remove=async(table:string,id:string)=>{if(!canWrite)return;setBusy(true);setError("");try{
   if(table==="gallery_items"){const {data:item,error:e}=await db.from(table).select("media_url,visibility").eq("id",id).maybeSingle();if(e)throw e;if(item?.media_url){const {error:se}=await db.storage.from(item.visibility==="public"?"jericho-public-gallery":"jericho-member-gallery").remove([item.media_url]);if(se)throw se;}}
-  if(table==="choir_songs"){const {data:item,error:e}=await db.from(table).select("audio_path,sheet_path").eq("id",id).maybeSingle();if(e)throw e;const paths=[item?.audio_path,item?.sheet_path].filter(Boolean);if(paths.length){const {error:se}=await db.storage.from("jericho-music").remove(paths);if(se)throw se;}}
+  if(table==="choir_songs"){const {data:item,error:e}=await db.from(table).select("audio_path,sheet_path").eq("id",id).maybeSingle();if(e)throw e;const paths:string[]=[item?.audio_path,item?.sheet_path].filter((path):path is string=>Boolean(path));if(paths.length){const {error:se}=await db.storage.from("jericho-music").remove(paths);if(se)throw se;}}
   if(table==="choir_rules"){const {data:item,error:e}=await db.from(table).select("pdf_path").eq("id",id).maybeSingle();if(e)throw e;if(item?.pdf_path){const {error:se}=await db.storage.from("jericho-rules").remove([item.pdf_path]);if(se)throw se;}}
   const {error:e}=await db.from(table).delete().eq("id",id);if(e)throw e;setNotice("Item and its uploaded file were deleted.");await refresh();
  }catch(e){setError(e instanceof Error?e.message:"Unable to delete this item.");}finally{setBusy(false);}};
