@@ -1,4 +1,5 @@
 -- Role-scoped member workspace tables and policies.
+update public.choir_roles set display_name='Chairperson' where role_name='manager';
 alter table public.profiles add column if not exists voice_part text check (voice_part in ('soprano','alto','tenor','bass','other'));
 alter table public.announcements add column if not exists category text not null default 'general';
 alter table public.events add column if not exists dress_code text;
