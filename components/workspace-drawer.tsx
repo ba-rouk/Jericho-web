@@ -31,9 +31,14 @@ export default function WorkspaceDrawer({items,role,userLabel,heading="WORKSPACE
  items:WorkspaceNavItem[];role:string;userLabel:string;heading?:string;activeHref:string;variant?:"member"|"manager"
 }) {
  const [open,setOpen]=useState(false);
+ const [expandedGroup,setExpandedGroup]=useState("");
  const [alertState,setAlertState]=useState<"default"|"enabled"|"denied">("default");
  const router=useRouter();
  const pathname=usePathname();
+ const groups=items.reduce<Array<{group:string;items:WorkspaceNavItem[]}>>((all,item)=>{const last=all[all.length-1];if(last&&last.group===item.group)last.items.push(item);else all.push({group:item.group,items:[item]});return all;},[]);
+ const hasAccordion=items.length>9;
+ useEffect(()=>{if(hasAccordion&&groups.length)setExpandedGroup(groups[0].group);},[hasAccordion,items]);
+ const renderItem=(item:WorkspaceNavItem)=><div className="workspace-nav-entry" key={item.href}><Link href={item.href} aria-current={(activeHref===item.href||(!activeHref&&pathname===item.href))?"page":undefined} onClick={()=>setOpen(false)}><span className="workspace-nav-icon"><NavIcon name={item.icon}/></span><span>{item.label}</span></Link></div>;
  useEffect(()=>{const show=()=>setOpen(true);window.addEventListener("jericho:workspace-menu",show);return()=>window.removeEventListener("jericho:workspace-menu",show)},[]);
  useEffect(()=>{if("Notification" in window){if(Notification.permission==="granted")setAlertState("enabled");else if(Notification.permission==="denied")setAlertState("denied")}},[]);
  useEffect(()=>{if(!open)return;const onKey=(e:KeyboardEvent)=>{if(e.key==="Escape")setOpen(false)};document.addEventListener("keydown",onKey);document.body.style.overflow="hidden";return()=>{document.removeEventListener("keydown",onKey);document.body.style.overflow=""}},[open]);
@@ -43,13 +48,16 @@ export default function WorkspaceDrawer({items,role,userLabel,heading="WORKSPACE
   <div className={open?"workspace-drawer-backdrop is-open":"workspace-drawer-backdrop"} onClick={()=>setOpen(false)} aria-hidden="true"/>
   <aside className={`workspace-drawer ${variant==="member"?"member-workspace-drawer":""} ${open?"is-open":""}`} aria-label="Workspace navigation" aria-hidden={!open}>
    <div className="workspace-drawer-head"><span>{heading}</span><button type="button" className="workspace-drawer-close" onClick={()=>setOpen(false)} aria-label="Close menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div>
-   <nav className="workspace-drawer-nav">
-    {items.map((item,index)=><div className="workspace-nav-entry" key={item.href}>
-     {(index===0||items[index-1].group!==item.group)&&<div className="workspace-nav-group-label">{item.group}</div>}
-     <Link href={item.href} aria-current={(activeHref===item.href||(!activeHref&&pathname===item.href))?"page":undefined} onClick={()=>setOpen(false)}>
-      <span className="workspace-nav-icon"><NavIcon name={item.icon}/></span><span>{item.label}</span>
-     </Link>
-    </div>)}
+   <nav className={hasAccordion?"workspace-drawer-nav has-accordion":"workspace-drawer-nav"}>
+    {hasAccordion?groups.map(group=><section className="workspace-nav-group" key={group.group}>
+      <button type="button" className="workspace-nav-group-toggle" aria-expanded={expandedGroup===group.group} onClick={()=>setExpandedGroup(current=>current===group.group?"":group.group)}>
+       <span>{group.group}</span><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m5 7 5 5 5-5"/></svg>
+      </button>
+      {expandedGroup===group.group&&<div className="workspace-nav-group-items">{group.items.map(renderItem)}</div>}
+     </section>):groups.map(group=><section className="workspace-nav-group" key={group.group}>
+      <div className="workspace-nav-group-label">{group.group}</div>
+      <div className="workspace-nav-group-items">{group.items.map(renderItem)}</div>
+     </section>)}
    </nav>
    <div className="workspace-drawer-footer"><div className="workspace-user"><span className="workspace-user-avatar">{(userLabel||"J").trim().slice(0,1).toUpperCase()}</span><span><strong>{userLabel}</strong><small>{role}</small></span></div><button type="button" className="workspace-alert-button" onClick={enableAlerts}><i className={alertState==="enabled"?"is-enabled":""}/>{alertState==="enabled"?"Alerts enabled":alertState==="denied"?"Alerts unavailable":"Enable alerts"}</button><button type="button" className="workspace-signout-button" onClick={signOut}>Sign out <span aria-hidden="true">↗</span></button></div>
   </aside>

@@ -2,6 +2,7 @@ import {redirect} from "next/navigation";
 import {createClient} from "@/lib/supabase/server";
 import ProfileSettings from "@/components/profile-settings";
 import ManagerApplications from "@/components/manager-applications";
+import MemberMessages from "@/components/member-messages";
 import {canAccessWorkspaceSection,getWorkspaceSectionNotice,getWorkspaceSectionTitle} from "@/lib/role-permissions";
 
 export const dynamic="force-dynamic";
@@ -12,16 +13,38 @@ export default async function MemberSectionPage({params}:{params:Promise<{sectio
  const {data:{user}}=await supabase.auth.getUser();
  if(!user)redirect(`/sign-in?next=/member/${slug}`);
  const {data:profile}=await supabase.from("profiles").select("full_name,phone,member_status").eq("id",user.id).maybeSingle();
- if(profile?.member_status==="pending")redirect("/member?pending=1");
+ if(profile?.member_status==="pending"&&slug!=="chat")redirect("/member?pending=1");
  if(profile?.member_status==="suspended")redirect("/member?status=suspended");
- if(!profile||!["active","visitor"].includes(profile.member_status))redirect("/member");
+ if(!profile||!["active","visitor","pending"].includes(profile.member_status))redirect("/member");
  const {data:roles}=await supabase.from("user_roles").select("role_name,choir_roles(display_name,description)").eq("user_id",user.id);
- const roleNames=profile.member_status==="visitor"?["visitor"]:(roles?.map(r=>r.role_name)??[]);
+ const roleNames=profile.member_status==="visitor"||profile.member_status==="pending"?["visitor"]:(roles?.map(r=>r.role_name)??[]);
  if(roleNames.length===0)roleNames.push("singer");
  const section=slug==="contributions" && !roleNames.some(r=>["manager","vice_chairperson","treasurer","accountant"].includes(r)) ? "my-contributions" : (routeSections[slug]||slug);
  if(!canAccessWorkspaceSection(section,roleNames,profile.member_status))redirect("/member/dashboard?denied=1");
  const title=slug==="updates"?"Announcements":slug==="contributions"?"Contributions":slug==="settings"?"Profile settings":getWorkspaceSectionTitle(section);
  const notice=getWorkspaceSectionNotice(section,roleNames);
+ if(section==="chat"){
+  const {data:contacts}=profile.member_status==="active"
+   ? await supabase.from("profiles").select("id,full_name,email,avatar_url").eq("member_status","active").neq("id",user.id).order("full_name",{ascending:true})
+   : {data:[]};
+  return <MemberMessages viewerId={user.id} viewerName={profile.full_name||user.email||"Choir member"} isVisitor={profile.member_status!=="active"} contacts={contacts??[]} canReplyToVisitors={roleNames.some(role=>["manager","vice_chairperson","secretary","publicity_media"].includes(role))} backHref={profile.member_status==="pending"?"/":"/member/dashboard"}/>;
+ }
+
+ if(section==="my-contributions"){
+  const {data:contributor}=await supabase.from("contributors").select("id,full_name").eq("profile_id",user.id).maybeSingle();
+  if(!contributor)return <main className="workspace-page member-workspace-page"><div className="workspace-content"><section className="dashboard-welcome"><span className="eyebrow">YOUR CONTRIBUTIONS</span><h1>My contributions</h1><p>Your personal contribution and payment status only.</p></section><section className="dashboard-card" style={{marginTop:20}}><h2>No contribution profile linked yet</h2><p>Choir finance leadership can link your member profile when recording your first contribution. No other members' payment information is visible here.</p></section></div></main>;
+  const [{data:campaigns},{data:payments}]=await Promise.all([
+   supabase.from("contribution_campaigns").select("id,title,amount_due,currency,deadline").eq("status","open").eq("visibility","members").order("created_at",{ascending:false}),
+   supabase.from("contribution_payments").select("id,campaign_id,amount,currency,paid_at,payment_method").eq("contributor_id",contributor.id).order("paid_at",{ascending:false})
+  ]);
+  const personalCampaigns=(campaigns??[]).map(campaign=>{
+   const paid=(payments??[]).filter(payment=>payment.campaign_id===campaign.id).reduce((sum,payment)=>sum+Number(payment.amount),0);
+   const due=Number(campaign.amount_due);
+   return {...campaign,paid,balance:Math.max(0,due-paid)};
+  });
+  const fmt=(amount:number,currency:string)=>new Intl.NumberFormat("en",{maximumFractionDigits:0}).format(amount)+" "+currency;
+  return <main className="workspace-page member-workspace-page"><div className="workspace-content"><section className="dashboard-welcome"><span className="eyebrow">YOUR CONTRIBUTIONS</span><h1>My contributions</h1><p>Only your own contribution status and receipts are shown here.</p></section><section className="dashboard-card" style={{marginTop:20}}><h2>Your contribution status</h2>{personalCampaigns.length?personalCampaigns.map(campaign=><article className="announcement-item" key={campaign.id}><h3>{campaign.title}</h3><p>Expected: {fmt(Number(campaign.amount_due),campaign.currency)} · Paid: {fmt(campaign.paid,campaign.currency)} · Remaining: {fmt(campaign.balance,campaign.currency)}</p><p>{campaign.deadline?"Deadline: "+new Date(campaign.deadline+"T00:00:00").toLocaleDateString():"No deadline set"}</p></article>):<p>There are no open member contribution campaigns at the moment.</p>}</section><section className="dashboard-card" style={{marginTop:16}}><h2>Your payment history</h2>{payments?.length?payments.map(payment=><article className="announcement-item" key={payment.id}><h3>{fmt(Number(payment.amount),payment.currency)}</h3><p>{new Date(payment.paid_at).toLocaleString()} · {payment.payment_method.replaceAll("_"," ")}</p></article>):<p>No payments have been recorded against your profile yet.</p>}</section></div></main>;
+ }
  if(section==="profile")return <main className="workspace-page member-workspace-page"><div className="workspace-content"><section className="dashboard-welcome"><span className="eyebrow">YOUR ACCOUNT</span><h1>Profile settings</h1><p>Manage your personal details and account password.</p></section><div className="member-profile-settings" style={{marginTop:20}}><ProfileSettings email={user.email??""} initialName={profile.full_name??""} initialPhone={profile.phone??""}/></div></div></main>;
  if(section==="applications"){
   if(!isChair(roleNames))redirect("/member/dashboard?denied=1");

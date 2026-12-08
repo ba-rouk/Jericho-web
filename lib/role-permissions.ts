@@ -49,7 +49,7 @@ const SECTION_ROLES: Record<WorkspaceSection, string[]> = {
     ...CHAIR_AND_VICE, ROLE.secretary, ROLE.music, ROLE.publicity,
     ROLE.events, ROLE.chaplain, ROLE.treasurer, ROLE.accountant, ROLE.singer,
   ],
-  chat: ACTIVE_CHAT,
+  chat: ALL_LOGGED_IN,
   gallery: ALL_LOGGED_IN,
   landing: [...CHAIR_AND_VICE, ROLE.publicity],
   finance: [...CHAIR_AND_VICE, ROLE.treasurer, ROLE.accountant],
@@ -99,24 +99,29 @@ export function getWorkspaceNavigation(roleNames: string[], basePath: "/manager"
   const isSinger = roles.has(ROLE.singer);
   const isTreasurerOnly = (roles.has(ROLE.treasurer) || roles.has(ROLE.accountant))
     && ![ROLE.chair, ROLE.vice, ROLE.secretary, ROLE.music, ROLE.publicity, ROLE.events, ROLE.chaplain].some((role) => roles.has(role));
-  return DEFINITIONS.filter((item) => SECTION_ROLES[item.section].some((role) => roles.has(role)))
-    .map((item) => {
+  const isVisitor = roles.has(ROLE.visitor);
+  const isSingerOnly = isSinger && ![ROLE.chair, ROLE.vice, ROLE.secretary, ROLE.music, ROLE.publicity, ROLE.events, ROLE.welfare, ROLE.chaplain, ROLE.treasurer, ROLE.accountant, ROLE.committee, ...LEADERS].some((role) => roles.has(role));
+  const hiddenForSinger: WorkspaceSection[] = ["overview", "applications", "members", "attendance", "landing", "finance", "minutes", "welfare"];
+  const visible = DEFINITIONS.filter((item) => SECTION_ROLES[item.section].some((role) => roles.has(role)))
+    .filter((item) => !(isSingerOnly && hiddenForSinger.includes(item.section)))
+    .filter((item) => !(isVisitor && ["overview", "applications", "members", "attendance", "landing", "finance", "my-contributions", "minutes", "welfare", "songs", "schedule", "announcements"].includes(item.section)));
+  return visible.map((item) => {
       let label = item.label;
       if (item.section === "members") {
         if (roles.has(ROLE.secretary) && !roles.has(ROLE.chair) && !roles.has(ROLE.vice)) label = "Member directory";
-        if (roles.has(ROLE.chaplain) && !roles.has(ROLE.chair) && !roles.has(ROLE.vice) && !roles.has(ROLE.secretary)) label = "Member directory (view)";
+        if (roles.has(ROLE.chaplain) && !roles.has(ROLE.chair) && !roles.has(ROLE.vice) && !roles.has(ROLE.secretary)) label = "Member directory";
       }
       if (item.section === "attendance" && isLeader) label = "My section attendance";
       if (item.section === "announcements" && isTreasurerOnly) label = "Payment announcements";
       if (item.section === "chat" && isLeader) label = "Section chat";
       if (item.section === "finance" && isSinger && !roles.has(ROLE.treasurer) && !roles.has(ROLE.accountant) && !roles.has(ROLE.chair) && !roles.has(ROLE.vice)) label = "My contributions";
-      if (item.section === "events" && ![ROLE.chair, ROLE.vice, ROLE.events].some((role) => roles.has(role))) label = "Events calendar";
-      if (item.section === "gallery" && ![ROLE.chair, ROLE.vice, ROLE.publicity].some((role) => roles.has(role))) label = "Gallery (view)";
-      if (item.section === "songs" && !roles.has(ROLE.music)) label = "Songs & repertoire (view)";
-      if (item.section === "schedule" && !roles.has(ROLE.music)) label = "Rehearsal schedule (view)";
-      if (item.section === "rules" && ![ROLE.chair, ROLE.vice, ROLE.secretary].some((role) => roles.has(role))) label = "Choir rules (view)";
-      if (item.section === "minutes" && ![ROLE.chair, ROLE.vice, ROLE.secretary].some((role) => roles.has(role))) label = "Meeting minutes (view)";
-      if (item.section === "welfare" && ![ROLE.chair, ROLE.vice, ROLE.welfare].some((role) => roles.has(role))) label = "Discipline & welfare (view)";
+      if (item.section === "events" && ![ROLE.chair, ROLE.vice, ROLE.events].some((role) => roles.has(role))) label = "Events";
+      if (item.section === "gallery" && ![ROLE.chair, ROLE.vice, ROLE.publicity].some((role) => roles.has(role))) label = "Gallery";
+      if (item.section === "songs" && !roles.has(ROLE.music)) label = "Songs & repertoire";
+      if (item.section === "schedule" && !roles.has(ROLE.music)) label = "Rehearsal schedule";
+      if (item.section === "rules" && ![ROLE.chair, ROLE.vice, ROLE.secretary].some((role) => roles.has(role))) label = "Choir rules";
+      if (item.section === "minutes" && ![ROLE.chair, ROLE.vice, ROLE.secretary].some((role) => roles.has(role))) label = "Meeting minutes";
+      if (item.section === "welfare" && ![ROLE.chair, ROLE.vice, ROLE.welfare].some((role) => roles.has(role))) label = "Discipline & welfare";
       return {
         ...item,
         label,
