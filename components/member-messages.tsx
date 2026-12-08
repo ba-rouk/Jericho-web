@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import {useCallback,useEffect,useMemo,useState,type FormEvent} from "react";
 import {createClient} from "@/lib/supabase/client";
 
@@ -11,8 +10,8 @@ type InboxRow={key:string;kind:"person"|"group"|"support";name:string;email?:str
 function initials(value:string){return value.trim().split(/\s+/).slice(0,2).map(x=>x[0]).join("").toUpperCase()||"JB";}
 function relativeTime(value?:string){if(!value)return "";const ms=Date.now()-new Date(value).getTime();const mins=Math.max(0,Math.floor(ms/60000));if(mins<1)return "now";if(mins<60)return `${mins}m`;const hours=Math.floor(mins/60);if(hours<24)return `${hours}h`;const days=Math.floor(hours/24);return `${days}d`;}
 
-export default function MemberMessages({viewerId,viewerName,isVisitor,contacts,canReplyToVisitors=false,backHref="/member/dashboard"}:{
- viewerId:string;viewerName:string;isVisitor:boolean;contacts:Contact[];canReplyToVisitors?:boolean;backHref?:string;
+export default function MemberMessages({viewerId,isVisitor,contacts,canReplyToVisitors=false}:{
+ viewerId:string;viewerName?:string;isVisitor:boolean;contacts:Contact[];canReplyToVisitors?:boolean;backHref?:string;
 }){
  const supabase=useMemo(()=>createClient(),[]);
  const [rows,setRows]=useState<InboxRow[]>([]);
@@ -119,10 +118,6 @@ export default function MemberMessages({viewerId,viewerName,isVisitor,contacts,c
  };
 
  return <main className="member-messages-page">
-  <header className="member-messages-header">
-   <Link href={backHref} className="member-messages-back" aria-label="Back to member dashboard">←</Link>
-   <div><strong>{viewerName}</strong><small>{isVisitor?"Choir support":"Messages"}</small></div>
-  </header>
   {selected?<>
    <section className="member-chat-thread">
     <div className="member-chat-thread-head"><button type="button" onClick={()=>{setSelected(null);setMessages([]);setError("");}}>←</button><div className="member-chat-avatar">{selected.kind==="support"?<img src="/brand/jericho-crest.svg" alt="Jericho Breakers"/>:selected.avatar?<img src={selected.avatar} alt=""/>:initials(selected.name)}</div><div><strong>{selected.name}{selected.kind==="support"&&<span className="member-verified" aria-label="Official account">✓</span>}</strong><small>{selected.kind==="support"?"Official Choir Support":selected.kind==="group"?(canReplyToVisitors&&selected.email?"Visitor support inbox":"Choir channel"):"Direct message"}</small></div></div>
