@@ -1,5 +1,5 @@
 import Link from "next/link";
-function Arrow() { return <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3.5 10h12m-5-5 5 5-5 5" /></svg>; }
+function Arrow() { return <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12h14m-7-7 7 7-7 7"/></svg>; }\nfunction LineIcon({name}:{name:string}) { const common={viewBox:"0 0 24 24",fill:"none",stroke:"currentColor",strokeWidth:1.75,strokeLinecap:"round" as const,strokeLinejoin:"round" as const, "aria-hidden":true as const}; switch(name){case "calendar":return <svg {...common}><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18M8 14h3M14 14h2M8 17h3"/></svg>;case "image":return <svg {...common}><rect x="3" y="4" width="18" height="16" rx="2"/><path d="m3 16 5-5 4 4 3-3 6 6"/><circle cx="8.5" cy="8.5" r="1.5"/></svg>;default:return <svg {...common}><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8M20 8v6M23 11h-6"/></svg>;}}
 
 export default function HomePage() {
   return <main>
@@ -25,9 +25,9 @@ export default function HomePage() {
     </section>
     <section className="section section-community"><div className="community-top"><div><span className="eyebrow eyebrow-light">STAY CONNECTED</span><h2>Everything that brings<br />our community together.</h2></div><p>From upcoming gatherings to shared memories, find the information that keeps us moving as one.</p></div>
       <div className="feature-grid">
-        <Link href="/events" className="feature-card"><span className="feature-icon">▦</span><span className="feature-number">01 / GATHER</span><h3>Events & rehearsals</h3><p>Keep up with choir activities, important dates and upcoming gatherings.</p><span className="feature-arrow"><Arrow /></span></Link>
-        <Link href="/gallery" className="feature-card"><span className="feature-icon">▧</span><span className="feature-number">02 / REMEMBER</span><h3>Our gallery</h3><p>Celebrate performances, milestones and moments from our choir journey.</p><span className="feature-arrow"><Arrow /></span></Link>
-        <Link href="/sign-in" className="feature-card"><span className="feature-icon">◎</span><span className="feature-number">03 / CONNECT</span><h3>Members' community</h3><p>A private space for choir members to connect and stay informed.</p><span className="feature-arrow"><Arrow /></span></Link>
+        <Link href="/events" className="feature-card"><span className="feature-icon"><LineIcon name="calendar"/></span><span className="feature-number">01 / GATHER</span><h3>Events & rehearsals</h3><p>Keep up with choir activities, important dates and upcoming gatherings.</p><span className="feature-arrow"><Arrow /></span></Link>
+        <Link href="/gallery" className="feature-card"><span className="feature-icon"><LineIcon name="image"/></span><span className="feature-number">02 / REMEMBER</span><h3>Our gallery</h3><p>Celebrate performances, milestones and moments from our choir journey.</p><span className="feature-arrow"><Arrow /></span></Link>
+        <Link href="/sign-in" className="feature-card"><span className="feature-icon"><LineIcon name="users"/></span><span className="feature-number">03 / CONNECT</span><h3>Members' community</h3><p>A private space for choir members to connect and stay informed.</p><span className="feature-arrow"><Arrow /></span></Link>
       </div>
     </section>
     <section className="section section-events"><div className="events-callout"><div className="event-decoration">♫</div><div><span className="eyebrow">WHAT'S NEXT</span><h2>Good things happen<br />when we come together.</h2><p>Visit the events page for choir schedules and announcements as they are published.</p></div><Link href="/events" className="button button-primary">Explore events <Arrow /></Link></div></section>
