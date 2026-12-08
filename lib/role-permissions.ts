@@ -87,14 +87,24 @@ export function canAccessWorkspaceSection(
   memberStatus?: string | null,
 ): section is WorkspaceSection {
   if (!DEFINITIONS.some((item) => item.section === section)) return false;
-  const roles = new Set(roleNames.map((role) => role.toLowerCase()));
-  if (memberStatus === "visitor") { roles.clear(); roles.add(ROLE.visitor); }
-  if (memberStatus === "active" && roles.size === 0) roles.add(ROLE.singer);
+  const roles = new Set(roleNames.map((role) => role.toLowerCase()).filter((role) => role && role !== "unassigned"));
+  // Pending/unassigned accounts only receive account settings. Visitor access
+  // is limited to profile settings and the official choir inquiry conversation.
+  if (memberStatus === "pending" || roles.size === 0) return section === "profile";
+  if (memberStatus === "visitor") return section === "profile" || section === "chat";
+  if (memberStatus !== "active") return false;
   return SECTION_ROLES[section as WorkspaceSection].some((role) => roles.has(role));
 }
 
-export function getWorkspaceNavigation(roleNames: string[], basePath: "/manager" | "/member"): WorkspaceNavItem[] {
-  const roles = new Set(roleNames.map((role) => role.toLowerCase()));
+export function getWorkspaceNavigation(roleNames: string[], basePath: "/manager" | "/member", memberStatus?: string | null): WorkspaceNavItem[] {
+  const roles = new Set(roleNames.map((role) => role.toLowerCase()).filter((role) => role && role !== "unassigned"));
+  if (basePath === "/member" && (memberStatus === "pending" || memberStatus === "visitor" || roles.size === 0)) {
+    const basicSections: WorkspaceSection[] = memberStatus === "visitor" ? ["profile", "chat"] : ["profile"];
+    return DEFINITIONS.filter((item) => basicSections.includes(item.section)).map((item) => ({
+      ...item,
+      href: item.section === "profile" ? "/member/settings" : "/member/chat",
+    }));
+  }
   const isLeader = LEADERS.some((role) => roles.has(role));
   const isSinger = roles.has(ROLE.singer);
   const isTreasurerOnly = (roles.has(ROLE.treasurer) || roles.has(ROLE.accountant))

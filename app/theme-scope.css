@@ -52,8 +52,8 @@ body:has(.member-layout-shell) .member-workspace-page {
   color: #F4F7F5;
 }
 body:has(.member-layout-shell) .workspace-drawer.member-workspace-drawer {
-  width: 292px;
-  max-width: min(292px, 84vw);
+  width: min(360px, 88vw);
+  max-width: 360px;
   background: #081C15 !important;
   color: #F4F7F5;
   border-right: 1px solid rgba(255,255,255,.14);
@@ -89,7 +89,7 @@ body:has(.member-layout-shell) .workspace-drawer.member-workspace-drawer .worksp
 }
 @media (max-width: 720px) {
   body:has(.member-layout-shell) .workspace-drawer.member-workspace-drawer {
-    width: min(292px, 84vw);
-    max-width: 292px;
+    width: min(360px, 88vw);
+    max-width: min(360px, 88vw);
   }
 }
