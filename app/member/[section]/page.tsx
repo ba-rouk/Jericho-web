@@ -27,7 +27,7 @@ export default async function MemberSectionPage({params}:{params:Promise<{sectio
   const {data:contacts}=profile.member_status==="active"
    ? await supabase.from("profiles").select("id,full_name,email,avatar_url").eq("member_status","active").neq("id",user.id).order("full_name",{ascending:true})
    : {data:[]};
-  return <MemberMessages viewerId={user.id} viewerName={profile.full_name||user.email||"Choir member"} isVisitor={profile.member_status!=="active"} contacts={contacts??[]} canReplyToVisitors={roleNames.some(role=>["manager","vice_chairperson","secretary","publicity_media"].includes(role))} backHref="/member/dashboard"/>;
+  return <MemberMessages viewerId={user.id} viewerName={profile.full_name||user.email||"Choir member"} isVisitor={profile.member_status!=="active"} contacts={contacts??[]} canReplyToVisitors={roleNames.some(role=>["manager","vice_chairperson","secretary","publicity_media"].includes(role))} backHref={profile.member_status==="pending"?"/":"/member/dashboard"}/>;
  }
 
  if(section==="my-contributions"){
