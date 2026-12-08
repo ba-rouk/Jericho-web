@@ -30,7 +30,7 @@ self.addEventListener("push", (event) => {
   catch { payload = { body: event.data ? event.data.text() : "You have a new choir update." }; }
   event.waitUntil(self.registration.showNotification(payload.title || "Jericho Breakers", {
     body: payload.body || "You have a new update from your choir community.",
-    icon: "/icons/jericho-192.png", badge: "/icons/jericho-192.png",
+    icon: "/brand/jericho-crest.svg", badge: "/brand/jericho-crest.svg",
     data: { url: payload.url || "/" }, tag: payload.tag || "jericho-update"
   }));
 });
