@@ -3,6 +3,7 @@ import {createClient} from "@/lib/supabase/server";
 import ProfileSettings from "@/components/profile-settings";
 import ManagerApplications from "@/components/manager-applications";
 import MemberMessages from "@/components/member-messages";
+import ManagerContentTools from "@/components/manager-content-tools";
 import {canAccessWorkspaceSection,getWorkspaceSectionTitle,isManagerAccount} from "@/lib/role-permissions";
 
 export const dynamic="force-dynamic";
@@ -30,6 +31,9 @@ export default async function MemberSectionPage({params}:{params:Promise<{sectio
   return <MemberMessages viewerId={user.id} viewerName={profile.full_name||user.email||"Choir member"} isVisitor={profile.member_status!=="active"} contacts={contacts??[]} canReplyToVisitors={roleNames.some(role=>["manager","vice_chairperson","secretary","publicity_media"].includes(role))} backHref={profile.member_status==="pending"?"/":"/member/dashboard"}/>;
  }
 
+ if((section==="gallery"||section==="events")&&roleNames.includes("manager")){
+  return <main className="workspace-page member-workspace-page"><div className="workspace-content"><section className="dashboard-welcome"><span className="eyebrow">MEMBER MANAGEMENT</span><h1>{title}</h1><p>{section==="gallery"?"Create albums, upload choir photos and write captions for the public or member gallery.":"Publish events, add event pictures and notify every active member."}</p></section><ManagerContentTools userId={user.id} section={section}/></div></main>;
+ }
  if(section==="my-contributions"){
   const {data:contributor}=await supabase.from("contributors").select("id,full_name").eq("profile_id",user.id).maybeSingle();
   if(!contributor)return <main className="workspace-page member-workspace-page"><div className="workspace-content"><section className="dashboard-welcome"><span className="eyebrow">YOUR CONTRIBUTIONS</span><h1>My contributions</h1><p>Your personal contribution and payment status only.</p></section><section className="dashboard-card" style={{marginTop:20}}><h2>No contribution profile linked yet</h2><p>Choir finance leadership can link your member profile when recording your first contribution. No other members' payment information is visible here.</p></section></div></main>;
