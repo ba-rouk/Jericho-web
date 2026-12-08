@@ -28,7 +28,8 @@ export default function AuthForm({mode}:{mode:"public"|"member"|"signup"}) {
             await supabase.auth.signOut();
             throw new Error("This account is not yet an approved choir member. Apply to join or contact the manager.");
           }
-          router.push("/member/dashboard");
+          const {data:managerRole}=await supabase.from("user_roles").select("role_name").eq("user_id",data.user.id).eq("role_name","manager").maybeSingle();
+          router.push(managerRole?"/manager":"/member/dashboard");
         } else router.push("/community");
         router.refresh();
       }
