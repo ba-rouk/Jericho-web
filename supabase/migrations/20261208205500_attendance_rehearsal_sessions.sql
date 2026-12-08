@@ -1,0 +1,1 @@
+alter table public.attendance_records add column if not exists rehearsal_id uuid references public.rehearsals(id) on delete set null;
