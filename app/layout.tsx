@@ -7,7 +7,7 @@ import MobileDock from "@/components/mobile-dock";
 import FeedbackBox from "@/components/feedback-box";
 
 export const metadata: Metadata = {
-  title: { default: "Jericho Breakers | One voice, one purpose", template: "%s | Jericho Breakers" },
+  title: { default: "Jericho Breakers | Breaking Barriers · Building Faith", template: "%s | Jericho Breakers" },
   description: "Discover Jericho Breakers — a choir community built on music, fellowship and a shared purpose.",
   applicationName: "Jericho Breakers",
   appleWebApp: { capable: true, title: "Jericho Breakers", statusBarStyle: "default" },
