@@ -7,14 +7,13 @@ export default function manifest(): MetadataRoute.Manifest {
     orientation: "portrait-primary", background_color: "#f7fbf8", theme_color: "#087f5b",
     categories: ["music", "social"],
     icons: [
-      { src: "/icons/jericho-192.png", sizes: "192x192", type: "image/png", purpose: "any" },
-      { src: "/icons/jericho-512.png", sizes: "512x512", type: "image/png", purpose: "any" },
-      { src: "/icons/jericho-512.png", sizes: "512x512", type: "image/png", purpose: "maskable" }
+      { src: "/brand/jericho-crest.svg", sizes: "any", type: "image/svg+xml", purpose: "any" },
+      { src: "/brand/jericho-crest.svg", sizes: "any", type: "image/svg+xml", purpose: "maskable" }
     ],
     shortcuts: [
-      { name: "Gallery", short_name: "Gallery", url: "/gallery", icons: [{ src: "/icons/jericho-192.png", sizes: "192x192" }] },
-      { name: "Events", short_name: "Events", url: "/events", icons: [{ src: "/icons/jericho-192.png", sizes: "192x192" }] },
-      { name: "Member sign in", short_name: "Members", url: "/sign-in", icons: [{ src: "/icons/jericho-192.png", sizes: "192x192" }] }
+      { name: "Gallery", short_name: "Gallery", url: "/gallery", icons: [{ src: "/brand/jericho-crest.svg", sizes: "any" }] },
+      { name: "Events", short_name: "Events", url: "/events", icons: [{ src: "/brand/jericho-crest.svg", sizes: "any" }] },
+      { name: "Member sign in", short_name: "Members", url: "/member", icons: [{ src: "/brand/jericho-crest.svg", sizes: "any" }] }
     ]
   };
 }
