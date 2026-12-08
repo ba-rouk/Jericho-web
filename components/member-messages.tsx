@@ -4,9 +4,9 @@ import Link from "next/link";
 import {useCallback,useEffect,useMemo,useState} from "react";
 import {createClient} from "@/lib/supabase/client";
 
-type Contact={id:string;full_name:string|null;email:string|null;avatar_url:string|null};
+type Contact={id:string;full_name:string|null;email:string|null;avatar_url:string|null;voice_part?:string};
 type ChatMessage={id:string;body:string|null;created_at:string;sender_id:string;message_type:string};
-type InboxRow={key:string;kind:"person"|"group"|"support";name:string;email?:string|null;avatar?:string|null;conversationId?:string;preview:string;timestamp?:string;voicePart?:string};
+type InboxRow={key:string;kind:"person"|"group"|"support";name:string;email?:string|null;avatar?:string|null;conversationId?:string;preview:string;timestamp?:string;voicePart?:string;unreadCount?:number};
 
 function initials(value:string){return value.trim().split(/\s+/).slice(0,2).map(x=>x[0]).join("").toUpperCase()||"JB";}
 function relativeTime(value?:string){if(!value)return "";const ms=Date.now()-new Date(value).getTime();const mins=Math.max(0,Math.floor(ms/60000));if(mins<1)return "now";if(mins<60)return `${mins}m`;const hours=Math.floor(mins/60);if(hours<24)return `${hours}h`;const days=Math.floor(hours/24);return `${days}d`;}
@@ -52,8 +52,8 @@ export default function MemberMessages({viewerId,viewerName,isVisitor,contacts,c
     if(active)setRows([{key:"official-support",kind:"support",name:"Jericho Breakers",avatar:"/brand/jericho-crest.svg",conversationId,preview:last?.body||"Official Choir Support · Tap to message us",timestamp:last?.created_at}]);
    }else{
     await supabase.rpc("ensure_member_chat_channels");
-    const {data:memberships}=await supabase.from("conversation_members").select("conversation_id,member_role,conversations(id,title,conversation_type,updated_at,created_by)").eq("user_id",viewerId);
-    const membershipRows=(memberships??[]) as Array<{conversation_id:string;member_role:string;conversations:{id:string;title:string|null;conversation_type:string;updated_at:string;created_by:string}|null}>;
+    const {data:memberships}=await supabase.from("conversation_members").select("conversation_id,member_role,last_read_at,conversations(id,title,conversation_type,updated_at,created_by)").eq("user_id",viewerId);
+    const membershipRows=(memberships??[]) as Array<{conversation_id:string;member_role:string;last_read_at:string|null;conversations:{id:string;title:string|null;conversation_type:string;updated_at:string;created_by:string}|null}>;
     const ids=membershipRows.map(m=>m.conversation_id);
     const {data:latest}=ids.length?await supabase.from("messages").select("conversation_id,body,created_at,sender_id").in("conversation_id",ids).is("deleted_at",null).order("created_at",{ascending:false}).limit(250):{data:[]};
     const latestById=new Map<string,{body:string|null;created_at:string}>();
@@ -61,10 +61,15 @@ export default function MemberMessages({viewerId,viewerName,isVisitor,contacts,c
     const directIds=membershipRows.filter(m=>m.conversations?.conversation_type==="direct").map(m=>m.conversation_id);
     const {data:participants}=directIds.length?await supabase.from("conversation_members").select("conversation_id,user_id").in("conversation_id",directIds).neq("user_id",viewerId):{data:[]};
     const otherByConversation=new Map((participants??[]).map(p=>[p.conversation_id,p.user_id]));
+    const {data:voiceParts}=contacts.length?await supabase.rpc("get_member_voice_parts",{p_user_ids:contacts.map(contact=>contact.id)}):{data:[]};
+    const voiceById=new Map((voiceParts??[]).map(part=>[part.user_id,part.voice_part]));
+    const unreadFor=(conversationId:string|undefined,lastReadAt:string|null)=>conversationId?(latest??[]).filter(message=>message.conversation_id===conversationId&&message.sender_id!==viewerId&&(!lastReadAt||message.created_at>lastReadAt)).length:0;
     const contactRows:InboxRow[]=contacts.map(contact=>{
       const conversation=directIds.find(id=>otherByConversation.get(id)===contact.id);
       const last=conversation?latestById.get(conversation):undefined;
-      return {key:contact.id,kind:"person",name:contact.full_name||contact.email||"Choir member",email:contact.email,avatar:contact.avatar_url,conversationId:conversation,preview:last?.body||"Start a conversation",timestamp:last?.created_at};
+      const membership=membershipRows.find(item=>item.conversation_id===conversation);
+      const unreadCount=unreadFor(conversation,membership?.last_read_at??null);
+      return {key:contact.id,kind:"person",name:contact.full_name||contact.email||"Choir member",email:contact.email,avatar:contact.avatar_url,voicePart:voiceById.get(contact.id)||undefined,conversationId:conversation,preview:unreadCount?unreadCount+" new messages":last?(latest??[]).find(message=>message.conversation_id===conversation)?.sender_id===viewerId?"Sent a message":last.body||"Message":"Start a conversation",timestamp:last?.created_at,unreadCount};
     });
     const supportMemberships=canReplyToVisitors?membershipRows.filter(m=>m.conversations?.conversation_type==="committee"):[]; 
     const supportOwnerIds=[...new Set(supportMemberships.map(m=>m.conversations?.created_by).filter(Boolean))] as string[];
@@ -72,12 +77,16 @@ export default function MemberMessages({viewerId,viewerName,isVisitor,contacts,c
     const ownerById=new Map((supportOwners??[]).map(owner=>[owner.id,owner]));
     const groupRows:InboxRow[]=membershipRows.filter(m=>m.conversations?.conversation_type==="group").map(m=>{
       const last=latestById.get(m.conversation_id);
-      return {key:m.conversation_id,kind:"group",name:m.conversations?.title||"Choir channel",conversationId:m.conversation_id,preview:last?.body||"No messages yet",timestamp:last?.created_at};
+      const unreadCount=unreadFor(m.conversation_id,m.last_read_at);
+      const lastMessage=(latest??[]).find(message=>message.conversation_id===m.conversation_id);
+      return {key:m.conversation_id,kind:"group",name:m.conversations?.title||"Choir channel",conversationId:m.conversation_id,preview:unreadCount?unreadCount+" new messages":lastMessage?(lastMessage.sender_id===viewerId?"Sent a message":lastMessage.body||"Message"):"No messages yet",timestamp:last?.created_at,unreadCount};
     });
     const supportRows:InboxRow[]=supportMemberships.map(m=>{
       const last=latestById.get(m.conversation_id);
       const owner=ownerById.get(m.conversations?.created_by);
-      return {key:m.conversation_id,kind:"group",name:owner?.full_name||owner?.email||"Visitor support request",email:owner?.email,avatar:owner?.avatar_url,conversationId:m.conversation_id,preview:last?.body||"New visitor support conversation",timestamp:last?.created_at};
+      const unreadCount=unreadFor(m.conversation_id,m.last_read_at);
+      const lastMessage=(latest??[]).find(message=>message.conversation_id===m.conversation_id);
+      return {key:m.conversation_id,kind:"group",name:owner?.full_name||owner?.email||"Visitor support request",email:owner?.email,avatar:owner?.avatar_url,conversationId:m.conversation_id,preview:unreadCount?unreadCount+" new messages":lastMessage?(lastMessage.sender_id===viewerId?"Sent a message":lastMessage.body||"Message"):"New visitor support conversation",timestamp:last?.created_at,unreadCount};
     });
     if(active)setRows([...supportRows,...groupRows,...contactRows]);
    }
@@ -123,7 +132,7 @@ export default function MemberMessages({viewerId,viewerName,isVisitor,contacts,c
   </>:<>
    <div className="member-messages-search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input value={search} onChange={e=>setSearch(e.target.value)} placeholder="Search singers or chats..." aria-label="Search singers or chats"/></div>
    <section className="member-inbox-list"><div className="member-inbox-title">Messages</div>
-    {loading?<p className="member-inbox-state">Loading messages…</p>:filtered.length?filtered.map(row=><button type="button" className="member-inbox-row" key={row.key} onClick={()=>void loadThread(row)}>
+    {loading?<p className="member-inbox-state">Loading messages…</p>:filtered.length?filtered.map(row=><button type="button" className={row.unreadCount?"member-inbox-row has-unread":"member-inbox-row"} key={row.key} onClick={()=>void loadThread(row)}>
       <span className="member-chat-avatar">{row.avatar?<img src={row.avatar} alt=""/>:initials(row.name)}</span>
       <span className="member-inbox-copy"><strong>{row.name}{row.kind==="support"&&<span className="member-verified" aria-label="Official account">✓</span>}</strong><small>{row.kind==="support"?"Official Choir Support · Tap to message us":row.kind==="group"?"Choir channel":row.email||"Approved choir member"}</small><span>{row.preview}</span></span>
       <time>{relativeTime(row.timestamp)}</time>
