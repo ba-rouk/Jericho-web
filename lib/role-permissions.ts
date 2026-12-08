@@ -88,6 +88,8 @@ export function canAccessWorkspaceSection(
 ): section is WorkspaceSection {
   if (!DEFINITIONS.some((item) => item.section === section)) return false;
   const roles = new Set(roleNames.map((role) => role.toLowerCase()).filter((role) => role && role !== "unassigned"));
+  // Managers have full workspace access across every member-dashboard section.
+  if (roles.has(ROLE.chair)) return true;
   // Pending/unassigned accounts only receive account settings. Visitor access
   // is limited to profile settings and the official choir inquiry conversation.
   if (memberStatus === "pending" || roles.size === 0) return section === "profile";
@@ -98,6 +100,12 @@ export function canAccessWorkspaceSection(
 
 export function getWorkspaceNavigation(roleNames: string[], basePath: "/manager" | "/member", memberStatus?: string | null): WorkspaceNavItem[] {
   const roles = new Set(roleNames.map((role) => role.toLowerCase()).filter((role) => role && role !== "unassigned"));
+  if (basePath === "/member" && roles.has(ROLE.chair)) {
+    return DEFINITIONS.map((item) => ({
+      ...item,
+      href: item.section === "overview" ? "/member/dashboard" : `/member/${({ applications: "applications", members: "members", songs: "songs", schedule: "events", attendance: "attendance", announcements: "updates", chat: "chat", gallery: "gallery", landing: "updates", finance: "contributions", "my-contributions": "contributions", events: "events", rules: "rules", minutes: "rules", welfare: "welfare", profile: "settings" } as Record<WorkspaceSection,string>)[item.section]}`,
+    }));
+  }
   if (basePath === "/member" && (memberStatus === "pending" || memberStatus === "visitor" || roles.size === 0)) {
     const basicSections: WorkspaceSection[] = memberStatus === "visitor" ? ["profile", "chat"] : ["profile"];
     return DEFINITIONS.filter((item) => basicSections.includes(item.section)).map((item) => ({
@@ -112,7 +120,7 @@ export function getWorkspaceNavigation(roleNames: string[], basePath: "/manager"
   const isVisitor = roles.has(ROLE.visitor);
   const isSingerOnly = isSinger && ![ROLE.chair, ROLE.vice, ROLE.secretary, ROLE.music, ROLE.publicity, ROLE.events, ROLE.welfare, ROLE.chaplain, ROLE.treasurer, ROLE.accountant, ROLE.committee, ...LEADERS].some((role) => roles.has(role));
   const hiddenForSinger: WorkspaceSection[] = ["overview", "applications", "members", "attendance", "landing", "finance", "minutes", "welfare"];
-  const visible = DEFINITIONS.filter((item) => SECTION_ROLES[item.section].some((role) => roles.has(role)))
+  const visible = (roles.has(ROLE.chair) ? DEFINITIONS : DEFINITIONS.filter((item) => SECTION_ROLES[item.section].some((role) => roles.has(role))))
     .filter((item) => !(isSingerOnly && hiddenForSinger.includes(item.section)))
     .filter((item) => !(isVisitor && ["overview", "applications", "members", "attendance", "landing", "finance", "my-contributions", "minutes", "welfare", "songs", "schedule", "announcements"].includes(item.section)));
   return visible.map((item) => {
