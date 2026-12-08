@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import {useEffect,useState} from "react";
-import {useRouter} from "next/navigation";
+import {useRouter,usePathname} from "next/navigation";
 import {createClient} from "@/lib/supabase/client";
 import type {WorkspaceNavItem} from "@/lib/role-permissions";
 
@@ -33,6 +33,7 @@ export default function WorkspaceDrawer({items,role,userLabel,heading="WORKSPACE
  const [open,setOpen]=useState(false);
  const [alertState,setAlertState]=useState<"default"|"enabled"|"denied">("default");
  const router=useRouter();
+ const pathname=usePathname();
  useEffect(()=>{const show=()=>setOpen(true);window.addEventListener("jericho:workspace-menu",show);return()=>window.removeEventListener("jericho:workspace-menu",show)},[]);
  useEffect(()=>{if("Notification" in window){if(Notification.permission==="granted")setAlertState("enabled");else if(Notification.permission==="denied")setAlertState("denied")}},[]);
  useEffect(()=>{if(!open)return;const onKey=(e:KeyboardEvent)=>{if(e.key==="Escape")setOpen(false)};document.addEventListener("keydown",onKey);document.body.style.overflow="hidden";return()=>{document.removeEventListener("keydown",onKey);document.body.style.overflow=""}},[open]);
@@ -45,7 +46,7 @@ export default function WorkspaceDrawer({items,role,userLabel,heading="WORKSPACE
    <nav className="workspace-drawer-nav">
     {items.map((item,index)=><div className="workspace-nav-entry" key={item.href}>
      {(index===0||items[index-1].group!==item.group)&&<div className="workspace-nav-group-label">{item.group}</div>}
-     <Link href={item.href} aria-current={activeHref===item.href?"page":undefined} onClick={()=>setOpen(false)}>
+     <Link href={item.href} aria-current={(activeHref===item.href||(!activeHref&&pathname===item.href))?"page":undefined} onClick={()=>setOpen(false)}>
       <span className="workspace-nav-icon"><NavIcon name={item.icon}/></span><span>{item.label}</span>
      </Link>
     </div>)}

@@ -888,3 +888,13 @@ body {
 body > header { flex: 0 0 auto; }
 body > main { flex: 1 0 auto; }
 body > footer { flex: 0 0 auto; margin-top: auto; }
+
+
+/* Member area: shared deep-green surfaces and a compact mobile drawer. */
+:root { --green:#063B30; --green-dark:#063B30; --green-deep:#063B30; }
+.hero-shell,.section-community,.join-section,.auth-aside,.site-footer,.workspace-drawer,.brand-mark { background-color:#063B30; }
+.site-footer { background:#063B30 !important; }
+.member-layout-shell { min-height:calc(100dvh - 82px); display:flex; flex-direction:column; background:#063B30; }
+.member-workspace-page { flex:1 0 auto; background:#063B30; }
+.member-workspace-page .workspace-content { background:transparent; }
+@media(max-width:720px){ .workspace-drawer.member-workspace-drawer { width:min(252px,76vw); max-width:252px; } }
