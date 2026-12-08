@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import {useCallback,useEffect,useMemo,useState} from "react";
+import {useCallback,useEffect,useMemo,useState,type FormEvent} from "react";
 import {createClient} from "@/lib/supabase/client";
 
 type Contact={id:string;full_name:string|null;email:string|null;avatar_url:string|null;voice_part?:string};
@@ -98,7 +98,7 @@ export default function MemberMessages({viewerId,viewerName,isVisitor,contacts,c
 
  const filtered=useMemo(()=>rows.filter(row=>`${row.name} ${row.email??""} ${row.voicePart??""}`.toLowerCase().includes(search.toLowerCase())),[rows,search]);
 
- const sendMessage=async(e:React.FormEvent)=>{
+ const sendMessage=async(e:FormEvent)=>{
   e.preventDefault();if(!selected||!draft.trim()||sending)return;
   setSending(true);setError("");
   let conversationId=selected.conversationId;
