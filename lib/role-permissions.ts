@@ -93,7 +93,7 @@ export function canAccessWorkspaceSection(
   return SECTION_ROLES[section as WorkspaceSection].some((role) => roles.has(role));
 }
 
-export function getWorkspaceNavigation(roleNames: string[], basePath: "/manager" | "/member/dashboard"): WorkspaceNavItem[] {
+export function getWorkspaceNavigation(roleNames: string[], basePath: "/manager" | "/member"): WorkspaceNavItem[] {
   const roles = new Set(roleNames.map((role) => role.toLowerCase()));
   const isLeader = LEADERS.some((role) => roles.has(role));
   const isSinger = roles.has(ROLE.singer);
@@ -120,7 +120,7 @@ export function getWorkspaceNavigation(roleNames: string[], basePath: "/manager"
       return {
         ...item,
         label,
-        href: item.section === "overview" ? basePath : `${basePath}?section=${item.section}`,
+        href: basePath === "/member" ? (item.section === "overview" ? "/member/dashboard" : `/member/${({ applications: "applications", members: "members", songs: "songs", schedule: "events", attendance: "members", announcements: "updates", chat: "chat", gallery: "gallery", landing: "updates", finance: "contributions", "my-contributions": "contributions", events: "events", rules: "rules", minutes: "rules", welfare: "members", profile: "settings" } as Record<WorkspaceSection,string>)[item.section]}`) : (item.section === "overview" ? basePath : `${basePath}?section=${item.section}`),
       };
     });
 }

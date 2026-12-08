@@ -5,7 +5,7 @@ import {useEffect,useState} from "react";
 import {usePathname} from "next/navigation";
 export function BrandMark({small=false}:{small?:boolean}) {return <span className={small?"brand-mark brand-mark-small":"brand-mark"} aria-hidden="true"><Image src="/brand/jericho-crest.svg" alt="" width={small?34:46} height={small?34:46} priority/></span>;}
 export default function SiteHeader(){
- const [menuOpen,setMenuOpen]=useState(false);const pathname=usePathname();const workspaceRoute=pathname==="/manager"||pathname.startsWith("/manager/")||pathname.startsWith("/member/dashboard");const closeMenu=()=>setMenuOpen(false);useEffect(()=>{setMenuOpen(false)},[pathname]);
+ const [menuOpen,setMenuOpen]=useState(false);const pathname=usePathname();const workspaceRoute=pathname==="/manager"||pathname.startsWith("/manager/")||pathname.startsWith("/member/");const closeMenu=()=>setMenuOpen(false);useEffect(()=>{setMenuOpen(false)},[pathname]);
  const toggleMenu=()=>{if(workspaceRoute){window.dispatchEvent(new CustomEvent("jericho:workspace-menu"));return;}setMenuOpen(v=>!v);};
  return <header className={workspaceRoute?"site-header workspace-site-header":"site-header"}><div className="header-inner">
  <Link href="/" className="brand" aria-label="Jericho Breakers home" onClick={closeMenu}><BrandMark/><span className="brand-copy"><strong>JERICHO BREAKERS</strong><small>BREAKING BARRIERS · BUILDING FAITH</small></span></Link>
