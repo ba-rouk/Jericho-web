@@ -1,3 +1,20 @@
-import type {Metadata} from "next";import Link from "next/link";import {redirect} from "next/navigation";import {createClient} from "@/lib/supabase/server";
-export const metadata:Metadata={title:"Members' chat"};export const dynamic="force-dynamic";
-export default async function MessagesPage(){const supabase=await createClient();const{data:{user}}=await supabase.auth.getUser();if(!user)redirect("/member?next=%2Fmessages");const{data:profile}=await supabase.from("profiles").select("member_status").eq("id",user.id).maybeSingle();if(profile?.member_status!=="active")return <main className="subpage"><section className="subpage-hero"><span className="eyebrow">PRIVATE MEMBERS' SPACE</span><h1>Members' chat</h1><p>Your account must be approved for choir membership before you can use chat.</p><Link href="/staff/apply" className="button button-primary">Apply to join</Link></section></main>;return <main className="subpage"><section className="subpage-hero"><span className="eyebrow">PRIVATE MEMBERS' SPACE</span><h1>Stay in the conversation.</h1><p>Your approved member account is signed in. Messaging will appear here when enabled.</p></section><section className="empty-state"><div className="empty-symbol">◎</div><h2>Chat is being prepared.</h2><p>Private messaging is reserved for approved choir members.</p></section></main>}
+import type {Metadata} from "next";
+import {redirect} from "next/navigation";
+import {createClient} from "@/lib/supabase/server";
+import MemberMessages from "@/components/member-messages";
+
+export const metadata:Metadata={title:"Messages"};
+export const dynamic="force-dynamic";
+
+export default async function MessagesPage(){
+ const supabase=await createClient();
+ const {data:{user}}=await supabase.auth.getUser();
+ if(!user)redirect("/member?next=%2Fmessages");
+ const {data:profile}=await supabase.from("profiles").select("full_name,member_status").eq("id",user.id).maybeSingle();
+ if(!profile||!["active","visitor","pending"].includes(profile.member_status))redirect("/member");
+ const isVisitor=profile.member_status!=="active";
+ const {data:contacts}=!isVisitor
+  ? await supabase.from("profiles").select("id,full_name,email,avatar_url").eq("member_status","active").neq("id",user.id).order("full_name",{ascending:true})
+  : {data:[]};
+ return <MemberMessages viewerId={user.id} viewerName={profile.full_name||user.email||"Choir member"} isVisitor={isVisitor} contacts={contacts??[]} backHref="/"/>;
+}
