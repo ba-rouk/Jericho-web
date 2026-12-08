@@ -23,7 +23,7 @@ export default function MemberWorkspaceTools({section,userId,roles,initialName}:
   setLoading(true);setError("");
   try{
    if(section==="overview"){
-    const [m,a,e,n]=await Promise.all([
+    const [m,a,e,n,rehearsal]=await Promise.all([
      db.from("profiles").select("id",{count:"exact",head:true}).eq("member_status","active"),
      db.from("member_applications").select("id",{count:"exact",head:true}).eq("status","pending"),
      db.from("events").select("id,title,starts_at,location").eq("status","published").gte("starts_at",new Date().toISOString()).order("starts_at").limit(1),
