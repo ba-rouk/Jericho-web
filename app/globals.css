@@ -1114,3 +1114,7 @@ body:has(.member-messages-page) .mobile-dock { background:rgba(8,28,21,.96); bor
  .member-inbox-row { min-height:78px; }
  .member-chat-thread { min-height:calc(100dvh - 165px); }
 }
+
+.member-inbox-row.has-unread .member-inbox-copy > span { color:#F4F7F5; font-weight:800; }
+.member-inbox-row.has-unread .member-inbox-copy strong { color:#FFFFFF; }
+.member-inbox-row.has-unread time { color:#D4AF37; font-weight:800; }
