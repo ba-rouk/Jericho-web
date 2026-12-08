@@ -59,7 +59,7 @@ export default function WorkspaceDrawer({items,role,userLabel,heading="WORKSPACE
       <div className="workspace-nav-group-items">{group.items.map(renderItem)}</div>
      </section>)}
    </nav>
-   <div className="workspace-drawer-footer"><div className="workspace-user"><span className="workspace-user-avatar">{(userLabel||"J").trim().slice(0,1).toUpperCase()}</span><span><strong>{userLabel}</strong><small>{role}</small></span></div>{items.some(item=>item.section!=="profile"&&item.section!=="chat")&&<button type="button" className="workspace-alert-button" onClick={enableAlerts}><i className={alertState==="enabled"?"is-enabled":""}/>{alertState==="enabled"?"Alerts enabled":alertState==="denied"?"Alerts unavailable":"Enable alerts"}</button>}<button type="button" className="workspace-signout-button" onClick={signOut}>Sign out <span aria-hidden="true">↗</span></button></div>
+   <div className="workspace-drawer-footer"><div className="workspace-user"><span className="workspace-user-avatar">{(userLabel||"J").trim().slice(0,1).toUpperCase()}</span><span><strong>{userLabel}</strong><small>{role}</small></span></div>{items.some(item=>item.section!=="profile")&&<button type="button" className="workspace-alert-button" onClick={enableAlerts}><i className={alertState==="enabled"?"is-enabled":""}/>{alertState==="enabled"?"Alerts enabled":alertState==="denied"?"Alerts unavailable":"Enable alerts"}</button>}<button type="button" className="workspace-signout-button" onClick={signOut}>Sign out <span aria-hidden="true">↗</span></button></div>
   </aside>
  </>;
 }
