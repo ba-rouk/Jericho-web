@@ -1,3 +1,4 @@
+@import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Newsreader:opsz,wght@6..72,400;6..72,500;6..72,600;6..72,700&family=Source+Sans+3:wght@400;500;600;700;800&display=swap');
 :root {
   --green: #087f5b;
   --green-dark: #064e3b;
@@ -556,7 +557,6 @@ body > footer { margin-top:auto; }
 @media(max-width:520px) { .member-sidebar nav { grid-template-columns:repeat(2,minmax(0,1fr)); } .profile-grid { grid-template-columns:1fr; } .profile-card { padding:21px; } }
 
 /* Jericho Breakers editorial typography and brand system */
-@import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Newsreader:opsz,wght@6..72,400;6..72,500;6..72,600;6..72,700&family=Source+Sans+3:wght@400;500;600;700;800&display=swap');
 :root{
  --green:#173F2B;--green-dark:#0E291B;--green-deep:#0E291B;--gold:#D4A338;--gold-deep:#77520C;--gold-soft:#F3E8D2;--gold-pale:#FDF6DF;
  --canvas:#FAF8F2;--surface:#FFFFFF;--ink:#1D2620;--muted:#526057;--line:#E5E0D4;
