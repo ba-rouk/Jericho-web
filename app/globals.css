@@ -644,3 +644,8 @@ p{font-family:var(--font-ui)}code,pre,kbd,samp{font-family:var(--font-mono)}
 @media(max-width:720px){.workspace-content .dashboard-welcome{padding:27px 23px}.workspace-content .dashboard-card{padding:24px 21px}.workspace-site-header .header-inner{min-height:68px}.workspace-page{padding-top:16px}}
 
 .workspace-site-header .header-actions{display:none!important}.workspace-page~.mobile-dock{display:none!important}
+
+/* Apply the Vitanova typefaces consistently across every Jericho page. */
+h1,h2,h3,h4,h5,h6,.hero-copy h1 em,.auth-aside h1 em,.section-heading h2 span{font-family:var(--font-editorial)}
+body,button,input,select,textarea,.main-nav a,.header-actions a,.button,.eyebrow,.caption,.form-field,.field-label{font-family:var(--font-ui)}
+pre,code,kbd,samp{font-family:var(--font-mono)}
