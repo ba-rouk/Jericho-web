@@ -8,7 +8,6 @@ export const dynamic="force-dynamic";
 const routeSections:Record<string,string>={updates:"announcements",contributions:"finance",settings:"profile"};
 export default async function MemberSectionPage({params}:{params:Promise<{section:string}>}){
  const {section:slug}=await params;
- const section=routeSections[slug]||slug;
  const supabase=await createClient();
  const {data:{user}}=await supabase.auth.getUser();
  if(!user)redirect(`/sign-in?next=/member/${slug}`);
