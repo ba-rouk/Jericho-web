@@ -1,6 +1,4 @@
 "use client";
-import type {ReactNode} from "react";
-
 export type MemberAction = {
   label: string;
   onSelect: () => void;
