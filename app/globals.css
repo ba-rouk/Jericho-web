@@ -389,3 +389,37 @@ button:focus-visible, a:focus-visible, input:focus-visible { outline: 3px solid 
   .footer-contact { grid-column: 1 / -1; }
   .install-promo { right: 12px; bottom: calc(100px + env(safe-area-inset-bottom)); width: min(355px, calc(100vw - 24px)); padding: 16px; }
 }
+
+/* Official Jericho crest */
+.brand-mark { display:inline-flex; align-items:center; justify-content:center; width:46px; height:46px; flex:0 0 46px; overflow:hidden; border-radius:50%; background:#fff; }
+.brand-mark img { width:100%; height:100%; object-fit:contain; }
+.brand-mark-small { width:34px; height:34px; flex-basis:34px; }
+.brand-inverted .brand-mark { background:#fff; }
+.feedback-widget { position:fixed; z-index:80; right:22px; bottom:24px; display:flex; flex-direction:column; align-items:flex-end; gap:10px; }
+.feedback-trigger { border:0; border-radius:999px; background:var(--green); color:#fff; padding:12px 18px; font-size:12px; font-weight:750; box-shadow:0 12px 32px rgba(6,78,59,.22); cursor:pointer; }
+.feedback-panel { width:min(360px,calc(100vw - 32px)); padding:20px; border:1px solid var(--line); border-radius:20px; background:#fff; color:var(--ink); box-shadow:0 24px 70px rgba(7,60,43,.2); display:flex; flex-direction:column; gap:12px; }
+.feedback-heading { display:flex; justify-content:space-between; align-items:flex-start; }
+.feedback-heading h3 { margin:5px 0 0; font-size:19px; }
+.feedback-heading button { border:0; background:var(--green-pale); border-radius:50%; width:30px; height:30px; font-size:20px; cursor:pointer; }
+.feedback-panel p { color:var(--muted); font-size:11px; line-height:1.6; margin:0; }
+.feedback-panel label { display:flex; flex-direction:column; gap:6px; font-size:11px; font-weight:700; }
+.feedback-panel input,.feedback-panel textarea { width:100%; border:1px solid var(--line); border-radius:10px; padding:10px 12px; color:var(--ink); background:#fff; font:inherit; font-size:12px; resize:vertical; }
+.feedback-status { max-width:340px; padding:10px 14px; border-radius:12px; background:var(--green-pale); color:var(--green-deep); font-size:11px; box-shadow:var(--shadow); }
+.auth-error { color:#b42318; background:#fff1f0; padding:10px 12px; border-radius:10px; font-size:11px; line-height:1.5; }
+.auth-success { color:var(--green-deep); background:var(--green-soft); padding:10px 12px; border-radius:10px; font-size:11px; line-height:1.5; }
+.dashboard-page,.content-page { max-width:1120px; margin:0 auto; padding:72px 24px 110px; min-height:60vh; }
+.dashboard-welcome { padding:36px; border-radius:26px; background:linear-gradient(135deg,#f0faf4,#fff); border:1px solid var(--line); }
+.dashboard-welcome h1,.content-page h1 { font-size:clamp(30px,5vw,48px); margin:10px 0; color:var(--green-deep); }
+.dashboard-welcome p,.content-page>p { color:var(--muted); }
+.role-tags { display:flex; gap:8px; flex-wrap:wrap; margin-top:18px; }
+.role-tags span { padding:7px 12px; border-radius:999px; background:#dff3e8; color:var(--green-deep); font-size:10px; font-weight:750; text-transform:capitalize; }
+.dashboard-grid { display:grid; grid-template-columns:1.6fr 1fr; gap:20px; margin-top:22px; }
+.dashboard-card { display:flex; flex-direction:column; gap:14px; padding:26px; border:1px solid var(--line); border-radius:22px; background:#fff; box-shadow:0 10px 35px rgba(7,60,43,.05); }
+.dashboard-card h2 { margin:0; color:var(--green-deep); font-size:20px; }
+.dashboard-card>a { padding:12px 0; border-bottom:1px solid var(--line); color:var(--green); font-size:13px; font-weight:700; }
+.announcement-item { padding:16px 0; border-bottom:1px solid var(--line); }
+.announcement-item h2,.announcement-item h3 { margin:0 0 8px; color:var(--green-deep); }
+.announcement-item p { margin:0; color:var(--muted); line-height:1.7; font-size:13px; white-space:pre-wrap; }
+.application-form { display:flex; flex-direction:column; gap:14px; }
+.application-form select.form-field,.application-form textarea.form-field { width:100%; border:1px solid var(--line); border-radius:12px; padding:13px 14px; background:#fff; color:var(--ink); font:inherit; }
+@media(max-width:720px){.feedback-widget{right:12px;bottom:calc(92px + env(safe-area-inset-bottom));}.dashboard-page,.content-page{padding:48px 18px 130px}.dashboard-grid{grid-template-columns:1fr}.dashboard-welcome{padding:24px}}
