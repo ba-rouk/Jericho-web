@@ -13,8 +13,10 @@ export default async function MessagesPage(){
  const {data:profile}=await supabase.from("profiles").select("full_name,member_status").eq("id",user.id).maybeSingle();
  if(!profile||!["active","visitor","pending"].includes(profile.member_status))redirect("/member");
  const isVisitor=profile.member_status!=="active";
+ const {data:roles}=!isVisitor?await supabase.from("user_roles").select("role_name").eq("user_id",user.id):{data:[]};
+ const canReplyToVisitors=(roles??[]).some(role=>["manager","vice_chairperson","secretary","publicity_media"].includes(role.role_name));
  const {data:contacts}=!isVisitor
   ? await supabase.from("profiles").select("id,full_name,email,avatar_url").eq("member_status","active").neq("id",user.id).order("full_name",{ascending:true})
   : {data:[]};
- return <MemberMessages viewerId={user.id} viewerName={profile.full_name||user.email||"Choir member"} isVisitor={isVisitor} contacts={contacts??[]} backHref="/"/>;
+ return <MemberMessages viewerId={user.id} viewerName={profile.full_name||user.email||"Choir member"} isVisitor={isVisitor} contacts={contacts??[]} canReplyToVisitors={canReplyToVisitors} backHref="/"/>;
 }
