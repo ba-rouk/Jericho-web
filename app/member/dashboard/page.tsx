@@ -30,8 +30,8 @@ export default async function MemberDashboard({searchParams}:DashboardProps){
  const {data:roles}=await supabase.from("user_roles")
   .select("role_name,choir_roles(display_name,description)")
   .eq("user_id",user.id);
- const roleNames=roles?.map((role)=>role.role_name)??[];
- if(roleNames.length===0)roleNames.push(profile.member_status==="visitor"?"visitor":"singer");
+ const roleNames=profile.member_status==="visitor"?["visitor"]:(roles?.map((role)=>role.role_name)??[]);
+ if(roleNames.length===0)roleNames.push("singer");
 
  if(isChairOrVice(roleNames))redirect("/manager");
 
