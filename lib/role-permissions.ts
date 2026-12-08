@@ -81,6 +81,10 @@ const DEFINITIONS: Array<Omit<WorkspaceNavItem, "href">> = [
   { section: "profile", group: "ACCOUNT", label: "Profile settings", icon: "profile" },
 ];
 
+export function isManagerAccount(email?: string | null) {
+  return email?.trim().toLowerCase() === "jerichobreakersrw@gmail.com";
+}
+
 export function canAccessWorkspaceSection(
   section: string,
   roleNames: string[],
@@ -103,7 +107,7 @@ export function getWorkspaceNavigation(roleNames: string[], basePath: "/manager"
   if (basePath === "/member" && roles.has(ROLE.chair)) {
     return DEFINITIONS.map((item) => ({
       ...item,
-      href: item.section === "overview" ? "/member/dashboard" : `/member/${({ applications: "applications", members: "members", songs: "songs", schedule: "events", attendance: "attendance", announcements: "updates", chat: "chat", gallery: "gallery", landing: "updates", finance: "contributions", "my-contributions": "contributions", events: "events", rules: "rules", minutes: "rules", welfare: "welfare", profile: "settings" } as Record<WorkspaceSection,string>)[item.section]}`,
+      href: item.section === "overview" ? "/member/dashboard" : `/member/${({ applications: "applications", members: "members", songs: "songs", schedule: "schedule", attendance: "attendance", announcements: "updates", chat: "chat", gallery: "gallery", landing: "landing", finance: "contributions", "my-contributions": "my-contributions", events: "events", rules: "rules", minutes: "minutes", welfare: "welfare", profile: "settings" } as Record<WorkspaceSection,string>)[item.section]}`,
     }));
   }
   if (basePath === "/member" && (memberStatus === "pending" || memberStatus === "visitor" || roles.size === 0)) {
