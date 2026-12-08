@@ -829,3 +829,33 @@ h3,.section-community .feature-card h3 { font-size:var(--type-h3); line-height:1
  .workspace-drawer.member-workspace-drawer { width:min(292px,84vw); }
  .member-workspace-page { padding-top:16px; }
 }
+
+
+/* Unified deep-green brand surfaces and member workspace shell. */
+:root {
+  --green: #063B30;
+  --green-dark: #063B30;
+  --green-deep: #063B30;
+}
+.brand-mark { background: #063B30; }
+.hero-shell,
+.section-community,
+.join-section,
+.auth-aside,
+.site-footer,
+.workspace-drawer {
+  background: #063B30;
+}
+.site-footer { background: #063B30 !important; }
+.member-workspace-page {
+  min-height: calc(100vh - 68px);
+  background: #063B30;
+}
+.member-workspace-page .workspace-content {
+  min-height: inherit;
+  background: transparent;
+}
+.workspace-site-header .main-nav,
+.workspace-site-header .main-nav.nav-open {
+  display: none !important;
+}
