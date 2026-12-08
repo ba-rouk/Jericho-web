@@ -8,8 +8,10 @@ export default function ProfileSettings({email,initialName,initialPhone}:{email:
  async function saveProfile(e:FormEvent<HTMLFormElement>){
   e.preventDefault();setBusy(true);setStatus("");setError("");
   try{const supabase=createClient();const {data:{user}}=await supabase.auth.getUser();if(!user)throw new Error("Please sign in again.");
-   const {error}=await supabase.from("profiles").update({full_name:name.trim(),phone:phone.trim()||null,updated_at:new Date().toISOString()}).eq("id",user.id);
-   if(error)throw error;setStatus("Your profile details have been saved.");
+   const {data:savedProfile,error}=await supabase.from("profiles").update({full_name:name.trim(),phone:phone.trim()||null,updated_at:new Date().toISOString()}).eq("id",user.id).select("id,full_name,phone").maybeSingle();
+   if(error)throw error;
+   if(!savedProfile)throw new Error("Your profile was not updated. The database did not return your account row; please sign out and back in, then try again.");
+   setName(savedProfile.full_name);setPhone(savedProfile.phone??"");setStatus("Your profile details have been saved.");
   }catch(e){setError(e instanceof Error?e.message:"Unable to save profile.");}finally{setBusy(false);}
  }
  async function changePassword(e:FormEvent<HTMLFormElement>){
