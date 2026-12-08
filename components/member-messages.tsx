@@ -53,7 +53,7 @@ export default function MemberMessages({viewerId,viewerName,isVisitor,contacts,c
    }else{
     await supabase.rpc("ensure_member_chat_channels");
     const {data:memberships}=await supabase.from("conversation_members").select("conversation_id,member_role,last_read_at,conversations(id,title,conversation_type,updated_at,created_by)").eq("user_id",viewerId);
-    const membershipRows=(memberships??[]) as Array<{conversation_id:string;member_role:string;last_read_at:string|null;conversations:{id:string;title:string|null;conversation_type:string;updated_at:string;created_by:string}|null}>;
+    const membershipRows=(memberships??[]).map((item:any)=>({...item,conversations:Array.isArray(item.conversations)?item.conversations[0]??null:item.conversations})) as unknown as Array<{conversation_id:string;member_role:string;last_read_at:string|null;conversations:{id:string;title:string|null;conversation_type:string;updated_at:string;created_by:string}|null}>;
     const ids=membershipRows.map(m=>m.conversation_id);
     const {data:latest}=ids.length?await supabase.from("messages").select("conversation_id,body,created_at,sender_id").in("conversation_id",ids).is("deleted_at",null).order("created_at",{ascending:false}).limit(250):{data:[]};
     const latestById=new Map<string,{body:string|null;created_at:string}>();
@@ -62,7 +62,8 @@ export default function MemberMessages({viewerId,viewerName,isVisitor,contacts,c
     const {data:participants}=directIds.length?await supabase.from("conversation_members").select("conversation_id,user_id").in("conversation_id",directIds).neq("user_id",viewerId):{data:[]};
     const otherByConversation=new Map((participants??[]).map(p=>[p.conversation_id,p.user_id]));
     const {data:voiceParts}=contacts.length?await supabase.rpc("get_member_voice_parts",{p_user_ids:contacts.map(contact=>contact.id)}):{data:[]};
-    const voiceById=new Map((voiceParts??[]).map(part=>[part.user_id,part.voice_part]));
+    const voiceRows=(voiceParts??[]) as Array<{user_id:string;voice_part:string}>;
+    const voiceById=new Map<string,string>(voiceRows.map(part=>[part.user_id,part.voice_part]));
     const unreadFor=(conversationId:string|undefined,lastReadAt:string|null)=>conversationId?(latest??[]).filter(message=>message.conversation_id===conversationId&&message.sender_id!==viewerId&&(!lastReadAt||message.created_at>lastReadAt)).length:0;
     const contactRows:InboxRow[]=contacts.map(contact=>{
       const conversation=directIds.find(id=>otherByConversation.get(id)===contact.id);
