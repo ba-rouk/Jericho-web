@@ -134,6 +134,7 @@ with check (
  ))
 );
 
+drop policy if exists "Managers and vice chair update member status" on public.profiles;
 drop policy if exists "Directory editors update member profiles" on public.profiles;
 create policy "Directory editors update member profiles" on public.profiles for update to authenticated
 using (app_private.can_edit_member_directory() and (app_private.member_has_any_role(array['manager']) or not exists(select 1 from public.user_roles target_role where target_role.user_id=profiles.id and target_role.role_name='manager')))
