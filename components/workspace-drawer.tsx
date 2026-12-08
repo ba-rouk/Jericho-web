@@ -1,30 +1,15 @@
 "use client";
-
-import Link from "next/link";
-import {useEffect,useState} from "react";
-import {useRouter} from "next/navigation";
-import {createClient} from "@/lib/supabase/client";
-
+import Link from "next/link";import {useEffect,useState} from "react";import {useRouter} from "next/navigation";import {createClient} from "@/lib/supabase/client";
 type Item={href:string;label:string;icon:string};
-export default function WorkspaceDrawer({items,role,userLabel,heading="WORKSPACE",activeHref}:{items:Item[];role:string;userLabel:string;heading?:string;activeHref:string}){
-  const [open,setOpen]=useState(false);
-  const [alertState,setAlertState]=useState<"default"|"enabled"|"denied">("default");
-  const router=useRouter();
-  useEffect(()=>{if("Notification" in window){if(Notification.permission==="granted")setAlertState("enabled");else if(Notification.permission==="denied")setAlertState("denied");}},[]);
-  useEffect(()=>{if(!open)return;const onKey=(e:KeyboardEvent)=>{if(e.key==="Escape")setOpen(false)};document.addEventListener("keydown",onKey);document.body.style.overflow="hidden";return()=>{document.removeEventListener("keydown",onKey);document.body.style.overflow=""}},[open]);
-  const enableAlerts=async()=>{if(!("Notification" in window)){setAlertState("denied");return;}const permission=await Notification.requestPermission();setAlertState(permission==="granted"?"enabled":"denied");};
-  const signOut=async()=>{const supabase=createClient();await supabase.auth.signOut();router.replace("/member");router.refresh();};
-  return <>
-    <div className="workspace-toolbar"><button type="button" className="workspace-menu-button" aria-label="Open workspace menu" aria-expanded={open} onClick={()=>setOpen(true)}><span/><span/><span/></button></div>
-    <div className={open?"workspace-drawer-backdrop is-open":"workspace-drawer-backdrop"} onClick={()=>setOpen(false)} aria-hidden="true"/>
-    <aside className={open?"workspace-drawer is-open":"workspace-drawer"} aria-label="Workspace navigation" aria-hidden={!open}>
-      <div className="workspace-drawer-head"><span>{heading}</span><button type="button" className="workspace-drawer-close" onClick={()=>setOpen(false)} aria-label="Close menu">×</button></div>
-      <nav className="workspace-drawer-nav">{items.map(item=><Link key={item.href} href={item.href} aria-current={activeHref===item.href?"page":undefined} onClick={()=>setOpen(false)}><span className="workspace-nav-icon" aria-hidden="true">{item.icon}</span><span>{item.label}</span><span className="workspace-nav-arrow" aria-hidden="true">›</span></Link>)}</nav>
-      <div className="workspace-drawer-footer">
-        <div className="workspace-user"><span className="workspace-user-avatar">{(userLabel||"J").trim().slice(0,1).toUpperCase()}</span><span><strong>{userLabel}</strong><small>{role}</small></span></div>
-        <button type="button" className="workspace-alert-button" onClick={enableAlerts}><i className={alertState==="enabled"?"is-enabled":""}/>{alertState==="enabled"?"Alerts enabled":alertState==="denied"?"Alerts unavailable":"Enable alerts"}</button>
-        <button type="button" className="workspace-signout-button" onClick={signOut}>Sign out <span aria-hidden="true">↗</span></button>
-      </div>
-    </aside>
-  </>;
-}
+function NavIcon({name}:{name:string}){const common={width:25,height:25,viewBox:"0 0 24 24",fill:"none",stroke:"currentColor",strokeWidth:1.7,strokeLinecap:"round" as const,strokeLinejoin:"round" as const,"aria-hidden":true as const};switch(name){case "overview":return <svg {...common}><rect x="3.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.5"/></svg>;case "updates":return <svg {...common}><path d="M4 5.5h16v13H4z"/><path d="M7.5 9h9M7.5 12.5h9M7.5 16h5"/></svg>;case "events":return <svg {...common}><rect x="3.5" y="5" width="17" height="15.5" rx="2"/><path d="M7.5 3v4M16.5 3v4M3.5 9.5h17M8 13h3M8 16.5h3M14 13h2.5"/></svg>;case "gallery":return <svg {...common}><rect x="3.5" y="3.5" width="17" height="17" rx="2"/><circle cx="9" cy="9" r="1.7"/><path d="m20.5 15-5-5-8.5 9"/></svg>;default:return <svg {...common}><circle cx="12" cy="8" r="3.5"/><path d="M5 20c.7-3.5 3-5.2 7-5.2s6.3 1.7 7 5.2"/></svg>;}}
+export default function WorkspaceDrawer({items,role,userLabel,heading="WORKSPACE",activeHref}:{items:Item[];role:string;userLabel:string;heading?:string;activeHref:string}){const [open,setOpen]=useState(false);const [alertState,setAlertState]=useState<"default"|"enabled"|"denied">("default");const router=useRouter();
+ useEffect(()=>{const show=()=>setOpen(true);window.addEventListener("jericho:workspace-menu",show);return()=>window.removeEventListener("jericho:workspace-menu",show)},[]);
+ useEffect(()=>{if("Notification" in window){if(Notification.permission==="granted")setAlertState("enabled");else if(Notification.permission==="denied")setAlertState("denied")}},[]);
+ useEffect(()=>{if(!open)return;const onKey=(e:KeyboardEvent)=>{if(e.key==="Escape")setOpen(false)};document.addEventListener("keydown",onKey);document.body.style.overflow="hidden";return()=>{document.removeEventListener("keydown",onKey);document.body.style.overflow=""}},[open]);
+ const enableAlerts=async()=>{if(!("Notification" in window)){setAlertState("denied");return}const permission=await Notification.requestPermission();setAlertState(permission==="granted"?"enabled":"denied")};
+ const signOut=async()=>{const supabase=createClient();await supabase.auth.signOut();router.replace("/member");router.refresh()};
+ return <><div className={open?"workspace-drawer-backdrop is-open":"workspace-drawer-backdrop"} onClick={()=>setOpen(false)} aria-hidden="true"/><aside className={open?"workspace-drawer is-open":"workspace-drawer"} aria-label="Workspace navigation" aria-hidden={!open}>
+ <div className="workspace-drawer-head"><span>{heading}</span><button type="button" className="workspace-drawer-close" onClick={()=>setOpen(false)} aria-label="Close menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div>
+ <nav className="workspace-drawer-nav">{items.map(item=><Link key={item.href} href={item.href} aria-current={activeHref===item.href?"page":undefined} onClick={()=>setOpen(false)}><span className="workspace-nav-icon"><NavIcon name={item.icon}/></span><span>{item.label}</span></Link>)}</nav>
+ <div className="workspace-drawer-footer"><div className="workspace-user"><span className="workspace-user-avatar">{(userLabel||"J").trim().slice(0,1).toUpperCase()}</span><span><strong>{userLabel}</strong><small>{role}</small></span></div><button type="button" className="workspace-alert-button" onClick={enableAlerts}><i className={alertState==="enabled"?"is-enabled":""}/>{alertState==="enabled"?"Alerts enabled":alertState==="denied"?"Alerts unavailable":"Enable alerts"}</button><button type="button" className="workspace-signout-button" onClick={signOut}>Sign out <span aria-hidden="true">↗</span></button></div>
+ </aside></>;}
