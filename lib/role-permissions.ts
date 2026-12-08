@@ -57,7 +57,6 @@ export function isManagerAccount(email?: string | null) {
 export function canAccessWorkspaceSection(section: string, roleNames: string[], status?: string | null): section is WorkspaceSection {
   if (!definitions.some(x=>x.section===section)) return false;
   const roles = new Set(roleNames.map(x=>x.toLowerCase()));
-  if (roles.has(R.chair)) return true;
   if (status==="pending") return section==="profile";
   if (status==="visitor") return ["gallery","events","rules","profile"].includes(section);
   if (status!=="active") return false;
@@ -65,8 +64,7 @@ export function canAccessWorkspaceSection(section: string, roleNames: string[], 
 }
 export function canWriteWorkspaceSection(section: string, roles: string[]) {
   const r=new Set(roles);
-  if(r.has(R.chair)) return true;
-  if(section==="applications") return r.has(R.vice);
+  if(section==="applications") return r.has(R.chair)||r.has(R.vice);
   if(section==="members") return [R.vice,R.secretary,R.spiritual].some(x=>r.has(x));
   if(section==="songs"||section==="schedule") return r.has(R.director);
   if(section==="attendance") return [R.secretary,R.director,R.discipline,...leaders].some(x=>r.has(x));
