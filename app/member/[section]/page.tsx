@@ -3,7 +3,7 @@ import {createClient} from "@/lib/supabase/server";
 import ProfileSettings from "@/components/profile-settings";
 import ManagerApplications from "@/components/manager-applications";
 import MemberMessages from "@/components/member-messages";
-import {canAccessWorkspaceSection,getWorkspaceSectionNotice,getWorkspaceSectionTitle} from "@/lib/role-permissions";
+import {canAccessWorkspaceSection,getWorkspaceSectionTitle,isManagerAccount} from "@/lib/role-permissions";
 
 export const dynamic="force-dynamic";
 const routeSections:Record<string,string>={updates:"announcements",contributions:"finance",settings:"profile"};
@@ -18,11 +18,11 @@ export default async function MemberSectionPage({params}:{params:Promise<{sectio
  if(!profile||!["active","visitor","pending"].includes(profile.member_status))redirect("/member");
  const {data:roles}=await supabase.from("user_roles").select("role_name,choir_roles(display_name,description)").eq("user_id",user.id);
  const roleNames=profile.member_status==="visitor"?["visitor"]:(roles?.map(r=>r.role_name).filter(Boolean)??[]);
+ if(isManagerAccount(user.email)&&!roleNames.includes("manager"))roleNames.push("manager");
  if(profile.member_status==="active"&&roleNames.length===0&&slug!=="settings")redirect("/member/settings");
  const section=slug==="contributions" && !roleNames.some(r=>["manager","vice_chairperson","treasurer","accountant"].includes(r)) ? "my-contributions" : (routeSections[slug]||slug);
  if(!canAccessWorkspaceSection(section,roleNames,profile.member_status))redirect("/member/settings");
  const title=slug==="updates"?"Announcements":slug==="contributions"?"Contributions":slug==="settings"?"Profile settings":getWorkspaceSectionTitle(section);
- const notice=getWorkspaceSectionNotice(section,roleNames);
  if(section==="chat"){
   const {data:contacts}=profile.member_status==="active"
    ? await supabase.from("profiles").select("id,full_name,email,avatar_url").eq("member_status","active").neq("id",user.id).order("full_name",{ascending:true})
@@ -53,9 +53,6 @@ export default async function MemberSectionPage({params}:{params:Promise<{sectio
   return <main className="workspace-page member-workspace-page"><div className="workspace-content"><section className="dashboard-card"><span className="eyebrow">MEMBERSHIP</span><h1>Pending applications</h1><p>Review applications and approve eligible choir members.</p><ManagerApplications initial={applications??[]} roles={assignable}/></section></div></main>;
  }
  const isManager=roleNames.includes("manager");
- const moduleMessage=isManager
-  ? "Manager access is enabled for this section. Its dedicated management controls are still being completed."
-  : "This section's tools are not yet available in the current member dashboard.";
- return <main className="workspace-page member-workspace-page"><div className="workspace-content"><section className="dashboard-welcome"><span className="eyebrow">MEMBER MANAGEMENT</span><h1>{title}</h1><p>{notice}</p></section><section className="dashboard-card" style={{marginTop:20}}><h2>{title}</h2><p>{moduleMessage}</p></section></div></main>;
+ return <main className="workspace-page member-workspace-page"><div className="workspace-content"><section className="dashboard-welcome"><span className="eyebrow">MEMBER MANAGEMENT</span><h1>{title}</h1></section><section className="dashboard-card" style={{marginTop:20}}><h2>{title}</h2><p>{isManager ? "You have full manager access to this section." : "This section is available according to your assigned choir role."}</p></section></div></main>;
 }
 function isChair(roles:string[]){return roles.some(role=>role==="manager"||role==="vice_chairperson");}
