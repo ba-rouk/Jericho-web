@@ -47,10 +47,10 @@ export default function ManagerContentTools({userId,section}:{userId:string;sect
    const itemRows=(i??[]) as GalleryItem[];
    const resolved=await Promise.all(itemRows.map(async item=>{
     const bucket=item.visibility==="public"?"jericho-public-gallery":"jericho-member-gallery";
-    const result=item.visibility==="public"
-      ? supabase.storage.from(bucket).getPublicUrl(item.media_url)
-      : await supabase.storage.from(bucket).createSignedUrl(item.media_url,3600);
-    return {...item,imageUrl:item.visibility==="public"?result.data.publicUrl:("data" in result?result.data?.signedUrl:undefined)};
+    const imageUrl=item.visibility==="public"
+      ? supabase.storage.from(bucket).getPublicUrl(item.media_url).data.publicUrl
+      : (await supabase.storage.from(bucket).createSignedUrl(item.media_url,3600)).data?.signedUrl;
+    return {...item,imageUrl};
    }));
    setAlbums(albumRows);setItems(resolved);
    if(!selectedAlbum&&albumRows[0])setSelectedAlbum(albumRows[0].id);
