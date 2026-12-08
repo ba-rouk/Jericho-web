@@ -12,9 +12,9 @@ export default function AuthForm({mode}:{mode:"public"|"member"|"signup"}) {
     try {
       const supabase=createClient();
       if(mode==="signup") {
-        const {data,error}=await supabase.auth.signUp({email,password,options:{emailRedirectTo:`${window.location.origin}/auth/callback?next=/member/dashboard`,data:{full_name:fullName}}});
+        const {data,error}=await supabase.auth.signUp({email,password,options:{emailRedirectTo:`${window.location.origin}/auth/callback?next=/community`,data:{full_name:fullName}}});
         if(error) throw error;
-        if(data.session) router.push("/member/dashboard");
+        if(data.session) router.push("/community");
         else setNotice("Check your email to confirm your account, then sign in.");
       } else {
         const {data,error}=await supabase.auth.signInWithPassword({email,password});
