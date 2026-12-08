@@ -98,7 +98,8 @@ export default function MemberWorkspaceTools({section,userId,roles,initialName}:
    result=editId?await db.from("announcements").update({title,body,category,updated_by:userId,updated_at:new Date().toISOString()}).eq("id",editId):await db.from("announcements").insert({title,body,category,visibility:"members",status:"published",published_at:new Date().toISOString(),created_by:userId});
   }else if(section==="gallery"){
    if(editId){
-    const {error}=await db.from("gallery_albums").update({title:title.trim(),description:body,updated_at:new Date().toISOString()}).eq("id",editId);if(error)throw error;
+    if(editId.startsWith("legacy:")){const {error}=await db.from("gallery_items").update({title:title.trim(),caption:body}).eq("id",editId.slice(7));if(error)throw error;}
+    else{const {error}=await db.from("gallery_albums").update({title:title.trim(),description:body,updated_at:new Date().toISOString()}).eq("id",editId);if(error)throw error;}
    }else{
     if(!title.trim())throw new Error("Enter a title for this gallery post.");if(!galleryFiles.length)throw new Error("Choose at least one image for this post.");
     if(galleryFiles.some(f=>!f.type.startsWith("image/")))throw new Error("Gallery carousel posts accept image files only.");
