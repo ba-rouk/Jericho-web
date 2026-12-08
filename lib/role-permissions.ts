@@ -93,6 +93,8 @@ export function canAccessWorkspaceSection(
   if (memberStatus === "pending" || roles.size === 0) return section === "profile";
   if (memberStatus === "visitor") return section === "profile" || section === "chat";
   if (memberStatus !== "active") return false;
+  // The manager is the top-level workspace administrator and can access every section.
+  if (roles.has(ROLE.chair)) return true;
   return SECTION_ROLES[section as WorkspaceSection].some((role) => roles.has(role));
 }
 
@@ -112,7 +114,7 @@ export function getWorkspaceNavigation(roleNames: string[], basePath: "/manager"
   const isVisitor = roles.has(ROLE.visitor);
   const isSingerOnly = isSinger && ![ROLE.chair, ROLE.vice, ROLE.secretary, ROLE.music, ROLE.publicity, ROLE.events, ROLE.welfare, ROLE.chaplain, ROLE.treasurer, ROLE.accountant, ROLE.committee, ...LEADERS].some((role) => roles.has(role));
   const hiddenForSinger: WorkspaceSection[] = ["overview", "applications", "members", "attendance", "landing", "finance", "minutes", "welfare"];
-  const visible = DEFINITIONS.filter((item) => SECTION_ROLES[item.section].some((role) => roles.has(role)))
+  const visible = (roles.has(ROLE.chair) ? DEFINITIONS : DEFINITIONS.filter((item) => SECTION_ROLES[item.section].some((role) => roles.has(role))))
     .filter((item) => !(isSingerOnly && hiddenForSinger.includes(item.section)))
     .filter((item) => !(isVisitor && ["overview", "applications", "members", "attendance", "landing", "finance", "my-contributions", "minutes", "welfare", "songs", "schedule", "announcements"].includes(item.section)));
   return visible.map((item) => {
