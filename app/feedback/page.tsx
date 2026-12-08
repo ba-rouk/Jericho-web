@@ -1,0 +1,1 @@
+import FeedbackBox from "@/components/feedback-box";export default function FeedbackPage(){return <main className="content-page"><span className="eyebrow">YOUR VOICE MATTERS</span><h1>Feedback</h1><p>Share your ideas, report an issue or suggest improvements to the Jericho Breakers website.</p><FeedbackBox/></main>}
