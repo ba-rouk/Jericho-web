@@ -52,6 +52,10 @@ export default async function MemberSectionPage({params}:{params:Promise<{sectio
   const assignable=(roleOptions??[]).filter(r=>roleNames.includes("manager")||r.role_name!=="manager");
   return <main className="workspace-page member-workspace-page"><div className="workspace-content"><section className="dashboard-card"><span className="eyebrow">MEMBERSHIP</span><h1>Pending applications</h1><p>Review applications and approve eligible choir members.</p><ManagerApplications initial={applications??[]} roles={assignable}/></section></div></main>;
  }
- return <main className="workspace-page member-workspace-page"><div className="workspace-content"><section className="dashboard-welcome"><span className="eyebrow">MEMBER MANAGEMENT</span><h1>{title}</h1><p>{notice}</p></section><section className="dashboard-card" style={{marginTop:20}}><h2>{title}</h2><p>This area is restricted according to your assigned choir role. Authorized management tools for this section can be added here without exposing public-page editing routes.</p></section></div></main>;
+ const isManager=roleNames.includes("manager");
+ const moduleMessage=isManager
+  ? "Manager access is enabled for this section. Its dedicated management controls are still being completed."
+  : "This section's tools are not yet available in the current member dashboard.";
+ return <main className="workspace-page member-workspace-page"><div className="workspace-content"><section className="dashboard-welcome"><span className="eyebrow">MEMBER MANAGEMENT</span><h1>{title}</h1><p>{notice}</p></section><section className="dashboard-card" style={{marginTop:20}}><h2>{title}</h2><p>{moduleMessage}</p></section></div></main>;
 }
 function isChair(roles:string[]){return roles.some(role=>role==="manager"||role==="vice_chairperson");}
