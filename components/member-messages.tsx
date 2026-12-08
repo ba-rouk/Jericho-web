@@ -11,7 +11,7 @@ function initials(value:string){return value.trim().split(/\s+/).slice(0,2).map(
 function relativeTime(value?:string){if(!value)return "";const ms=Date.now()-new Date(value).getTime();const mins=Math.max(0,Math.floor(ms/60000));if(mins<1)return "now";if(mins<60)return `${mins}m`;const hours=Math.floor(mins/60);if(hours<24)return `${hours}h`;const days=Math.floor(hours/24);return `${days}d`;}
 
 export default function MemberMessages({viewerId,isVisitor,contacts,canReplyToVisitors=false}:{
- viewerId:string;viewerName:string;isVisitor:boolean;contacts:Contact[];canReplyToVisitors?:boolean;backHref?:string;
+ viewerId:string;viewerName?:string;isVisitor:boolean;contacts:Contact[];canReplyToVisitors?:boolean;backHref?:string;
 }){
  const supabase=useMemo(()=>createClient(),[]);
  const [rows,setRows]=useState<InboxRow[]>([]);
