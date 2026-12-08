@@ -20,7 +20,7 @@ export default function GalleryAlbumFilter({albums}:{albums:GalleryAlbum[]}) {
   {visible.length?visible.map(album=><section key={album.id} className="section" style={{paddingTop:28,paddingBottom:12}}>
    <div className="section-heading"><span className="eyebrow">{album.visibility==="public"?"PUBLIC GALLERY POST":"MEMBERS GALLERY POST"}</span></div>
    <div className="jericho-gallery-post-list">
-    <GalleryPostCarousel images={album.photos.filter(photo=>photo.url).map(photo=>({url:photo.url!,alt:photo.title||album.title,media_type:photo.media_type}))} title={album.title} description={album.description}/>
+    <GalleryPostCarousel images={album.photos.filter(photo=>photo.url).map(photo=>({url:photo.url!,alt:photo.title||album.title,media_type:photo.media_type??undefined}))} title={album.title} description={album.description}/>
    </div>
   </section>):<section className="empty-state"><h2>No photos in this album yet.</h2></section>}
  </>;
