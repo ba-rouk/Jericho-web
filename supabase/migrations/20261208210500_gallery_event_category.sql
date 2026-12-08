@@ -1,0 +1,1 @@
+alter table public.gallery_items add column if not exists event_category text not null default 'general';

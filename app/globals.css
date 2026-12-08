@@ -1224,3 +1224,32 @@ body:has(.member-layout-shell) .workspace-nav-group-toggle:focus-visible {
 .member-notification-item p{margin:6px 0;color:var(--muted,#a1a1aa)}
 .member-notification-item small{color:var(--muted,#a1a1aa)}
 .member-notification-item button{border:1px solid var(--line,rgba(255,255,255,.15));background:transparent;color:inherit;border-radius:9px;padding:8px 10px;white-space:nowrap;cursor:pointer}
+
+
+/* Gallery post cards and Instagram-style image carousel */
+.jericho-gallery-post{width:100%;overflow:hidden;border:1px solid rgba(212,175,55,.18);border-radius:18px;background:#0E2A20;color:#fff;box-shadow:0 12px 32px rgba(0,0,0,.16)}
+.jericho-gallery-carousel-wrap{position:relative;background:#081C15;overflow:hidden}
+.jericho-gallery-carousel{display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scroll-behavior:smooth;overscroll-behavior-x:contain;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.jericho-gallery-carousel::-webkit-scrollbar{display:none}
+.jericho-gallery-slide{flex:0 0 100%;width:100%;aspect-ratio:4/3;scroll-snap-align:start;scroll-snap-stop:always;display:flex;align-items:center;justify-content:center;background:#081C15}
+.jericho-gallery-slide img,.jericho-gallery-slide video{display:block;width:100%;height:100%;object-fit:contain;background:#081C15}
+.jericho-gallery-counter{position:absolute;top:12px;right:12px;padding:5px 10px;border-radius:999px;background:rgba(8,28,21,.82);border:1px solid rgba(255,255,255,.18);color:#fff;font-size:12px;font-weight:600;backdrop-filter:blur(8px)}
+.jericho-gallery-arrow{position:absolute;top:50%;transform:translateY(-50%);width:36px;height:36px;border:1px solid rgba(255,255,255,.24);border-radius:50%;background:rgba(8,28,21,.72);color:#fff;font-size:25px;line-height:1;cursor:pointer;display:grid;place-items:center}
+.jericho-gallery-arrow:disabled{opacity:.28;cursor:default}
+.jericho-gallery-arrow.prev{left:12px}.jericho-gallery-arrow.next{right:12px}
+.jericho-gallery-dots{display:flex;justify-content:center;align-items:center;gap:7px;padding:12px 10px 2px;background:#0E2A20}
+.jericho-gallery-dots button{width:7px;height:7px;padding:0;border:0;border-radius:50%;background:rgba(255,255,255,.36);cursor:pointer;transition:background .18s ease,transform .18s ease}
+.jericho-gallery-dots button.active{background:#D4AF37;transform:scale(1.25)}
+.jericho-gallery-caption{padding:14px 16px 16px;background:#0E2A20;color:#fff}
+.jericho-gallery-caption strong{display:block;color:#fff;font-size:1rem;font-weight:700;line-height:1.4}
+.jericho-gallery-caption p{margin:6px 0 0;color:#A3B8AE;font-size:.92rem;line-height:1.55;white-space:pre-wrap}
+.jericho-gallery-admin-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:18px;margin-top:16px}
+.jericho-gallery-admin-post{min-width:0}
+.jericho-gallery-post-actions{display:flex;gap:8px;justify-content:flex-end;padding:10px 2px}
+.jericho-gallery-previews{display:grid;grid-template-columns:repeat(auto-fill,minmax(115px,1fr));gap:10px;margin:12px 0 18px}
+.jericho-gallery-previews>div{min-width:0;display:flex;flex-direction:column;gap:6px;padding:8px;border:1px solid rgba(212,175,55,.2);border-radius:12px;background:#0E2A20;color:#fff}
+.jericho-gallery-previews img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:8px}
+.jericho-gallery-previews span{font-size:11px;overflow-wrap:anywhere;color:#A3B8AE}
+.jericho-gallery-previews .button{padding:6px 8px;font-size:12px}
+.jericho-gallery-post-list{max-width:760px;margin:0 auto}
+@media(max-width:640px){.jericho-gallery-slide{aspect-ratio:1/1}.jericho-gallery-arrow{width:32px;height:32px}.jericho-gallery-caption{padding:12px}.jericho-gallery-admin-grid{grid-template-columns:1fr}}
