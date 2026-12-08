@@ -14,7 +14,7 @@ export async function POST(request: Request) {
       ? body.pagePath.slice(0, 300)
       : "/";
 
-    if (!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email) || email.length > 254) {
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 254) {
       return NextResponse.json({ error: "Enter a valid email address." }, { status: 400 });
     }
     if (message.length < 10 || message.length > 1500) {
