@@ -49,7 +49,7 @@ const SECTION_ROLES: Record<WorkspaceSection, string[]> = {
     ...CHAIR_AND_VICE, ROLE.secretary, ROLE.music, ROLE.publicity,
     ROLE.events, ROLE.chaplain, ROLE.treasurer, ROLE.accountant, ROLE.singer,
   ],
-  chat: ACTIVE_CHAT,
+  chat: ALL_LOGGED_IN,
   gallery: ALL_LOGGED_IN,
   landing: [...CHAIR_AND_VICE, ROLE.publicity],
   finance: [...CHAIR_AND_VICE, ROLE.treasurer, ROLE.accountant],
