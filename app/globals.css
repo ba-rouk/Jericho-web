@@ -806,3 +806,26 @@ input,select,textarea,.form-field { font-size: 1rem; }
 p:not(.hero-description):not(.footer-brand p) { font-size:var(--type-body); line-height:1.6; }
 h3,.section-community .feature-card h3 { font-size:var(--type-h3); line-height:1.25; }
 .role-tags span { color:var(--green-deep); background:var(--gold-100); }
+
+/* Member workspace drawer: match the deep-green workspace surface and keep it compact. */
+.workspace-drawer.member-workspace-drawer {
+  width: min(292px, 84vw);
+  background: var(--green-deep, #063B30);
+  border-right-color: rgba(232,206,116,.28);
+  color: #F4F1E8;
+}
+.workspace-drawer.member-workspace-drawer .workspace-drawer-head { color: var(--gold-300,#E8CE74); }
+.workspace-drawer.member-workspace-drawer .workspace-drawer-nav a { color: rgba(255,255,255,.84); }
+.workspace-drawer.member-workspace-drawer .workspace-drawer-nav a:hover { background: rgba(255,255,255,.10); color:#fff; }
+.workspace-drawer.member-workspace-drawer .workspace-drawer-nav a[aria-current=page] { color:#FBF1D0; background:rgba(232,206,116,.17); }
+.workspace-drawer.member-workspace-drawer .workspace-drawer-nav a[aria-current=page]::before { background:var(--gold-300,#E8CE74); }
+.workspace-drawer.member-workspace-drawer .workspace-nav-icon { color:var(--gold-300,#E8CE74); }
+.workspace-drawer.member-workspace-drawer .workspace-user strong { color:#F4F1E8; }
+.workspace-drawer.member-workspace-drawer .workspace-user small { color:rgba(255,255,255,.72); }
+.workspace-site-header .header-actions { display:flex !important; }
+.workspace-site-header .menu-toggle.workspace-header-menu { display:inline-flex !important; }
+.member-profile-settings .profile-card { margin-bottom:18px; }
+@media(max-width:720px) {
+ .workspace-drawer.member-workspace-drawer { width:min(292px,84vw); }
+ .member-workspace-page { padding-top:16px; }
+}
