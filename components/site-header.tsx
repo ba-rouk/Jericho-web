@@ -1,29 +1,6 @@
 "use client";
 import Link from "next/link";
+import Image from "next/image";
 import { useState } from "react";
-
-export function BrandMark({ small = false }: { small?: boolean }) {
-  return <span className={small ? "brand-mark brand-mark-small" : "brand-mark"} aria-hidden="true">
-    <svg viewBox="0 0 40 40"><path d="M20 5v30M5 20h30" className="brand-cross" /><path d="M8 27c3-5 5-5 8 0s5 5 8 0 5-5 8 0" className="brand-wave" /></svg>
-  </span>;
-}
-
-export default function SiteHeader() {
-  const [menuOpen, setMenuOpen] = useState(false);
-  const closeMenu = () => setMenuOpen(false);
-  return <header className="site-header"><div className="header-inner">
-    <Link href="/" className="brand" aria-label="Jericho Breakers home" onClick={closeMenu}>
-      <BrandMark /><span className="brand-copy"><strong>JERICHO BREAKERS</strong><small>ONE VOICE · ONE PURPOSE</small></span>
-    </Link>
-    <button className="menu-toggle" aria-label={menuOpen ? "Close navigation" : "Open navigation"} aria-expanded={menuOpen} onClick={() => setMenuOpen(!menuOpen)} type="button">{menuOpen ? "×" : "☰"}</button>
-    <nav className={menuOpen ? "main-nav nav-open" : "main-nav"} aria-label="Main navigation">
-      <Link href="/" onClick={closeMenu}>Home</Link>
-      <Link href="/#about" onClick={closeMenu}>Our story</Link>
-      <Link href="/events" onClick={closeMenu}>Events</Link>
-      <Link href="/gallery" onClick={closeMenu}>Gallery</Link>
-    </nav>
-    <div className="header-actions">
-      <Link className="header-signin" href="/sign-in" onClick={closeMenu}>Sign in</Link>
-    </div>
-  </div></header>;
-}
+export function BrandMark({small=false}:{small?:boolean}){return <span className={small?"brand-mark brand-mark-small":"brand-mark"} aria-hidden="true"><Image src="/brand/jericho-crest.svg" alt="" width={small?34:46} height={small?34:46} priority/></span>}
+export default function SiteHeader(){const[menuOpen,setMenuOpen]=useState(false);const closeMenu=()=>setMenuOpen(false);return <header className="site-header"><div className="header-inner"><Link href="/" className="brand" aria-label="Jericho Breakers home" onClick={closeMenu}><BrandMark/><span className="brand-copy"><strong>JERICHO BREAKERS</strong><small>ONE VOICE · ONE PURPOSE</small></span></Link><button className="menu-toggle" aria-label={menuOpen?"Close navigation":"Open navigation"} aria-expanded={menuOpen} onClick={()=>setMenuOpen(!menuOpen)} type="button">{menuOpen?"×":"☰"}</button><nav className={menuOpen?"main-nav nav-open":"main-nav"} aria-label="Main navigation"><Link href="/" onClick={closeMenu}>Home</Link><Link href="/#about" onClick={closeMenu}>Our story</Link><Link href="/events" onClick={closeMenu}>Events</Link><Link href="/gallery" onClick={closeMenu}>Gallery</Link></nav><div className="header-actions"><Link className="header-signin" href="/sign-in" onClick={closeMenu}>Sign in</Link></div></div></header>}
