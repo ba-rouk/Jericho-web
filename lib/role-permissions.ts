@@ -120,7 +120,7 @@ export function getWorkspaceNavigation(roleNames: string[], basePath: "/manager"
       return {
         ...item,
         label,
-        href: basePath === "/member" ? (item.section === "overview" ? "/member/dashboard" : `/member/${({ applications: "applications", members: "members", songs: "songs", schedule: "events", attendance: "members", announcements: "updates", chat: "chat", gallery: "gallery", landing: "updates", finance: "contributions", "my-contributions": "contributions", events: "events", rules: "rules", minutes: "rules", welfare: "members", profile: "settings" } as Record<WorkspaceSection,string>)[item.section]}`) : (item.section === "overview" ? basePath : `${basePath}?section=${item.section}`),
+        href: basePath === "/member" ? (item.section === "overview" ? "/member/dashboard" : `/member/${({ applications: "applications", members: "members", songs: "songs", schedule: "events", attendance: "attendance", announcements: "updates", chat: "chat", gallery: "gallery", landing: "updates", finance: "contributions", "my-contributions": "contributions", events: "events", rules: "rules", minutes: "rules", welfare: "welfare", profile: "settings" } as Record<WorkspaceSection,string>)[item.section]}`) : (item.section === "overview" ? basePath : `${basePath}?section=${item.section}`),
       };
     });
 }
