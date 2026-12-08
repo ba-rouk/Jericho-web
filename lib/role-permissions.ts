@@ -88,6 +88,8 @@ export function canAccessWorkspaceSection(
 ): section is WorkspaceSection {
   if (!DEFINITIONS.some((item) => item.section === section)) return false;
   const roles = new Set(roleNames.map((role) => role.toLowerCase()).filter((role) => role && role !== "unassigned"));
+  // Managers have full workspace access across every member-dashboard section.
+  if (roles.has(ROLE.chair)) return true;
   // Pending/unassigned accounts only receive account settings. Visitor access
   // is limited to profile settings and the official choir inquiry conversation.
   if (memberStatus === "pending" || roles.size === 0) return section === "profile";
