@@ -1,7 +1,7 @@
 const CACHE_NAME = "jericho-public-v1";
 const OFFLINE_URL = "/offline";
 const PUBLIC_PATHS = new Set(["/", "/gallery", "/events", "/offline"]);
-const PRIVATE_PREFIXES = ["/member", "/members", "/portal", "/dashboard", "/account", "/auth", "/api"];
+const PRIVATE_PREFIXES = ["/member", "/members", "/portal", "/dashboard", "/account", "/auth", "/api", "/messages"];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(caches.open(CACHE_NAME).then((cache) => cache.addAll([OFFLINE_URL, "/"])).then(() => self.skipWaiting()));

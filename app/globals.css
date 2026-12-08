@@ -291,3 +291,30 @@ button:focus-visible, a:focus-visible, input:focus-visible { outline: 3px solid 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; }
 }
+
+.mobile-dock { display: none; }
+@media (max-width: 720px) {
+  body { padding-bottom: calc(83px + env(safe-area-inset-bottom)); }
+  .mobile-dock {
+    position: fixed;
+    z-index: 40;
+    right: 15px;
+    bottom: max(12px, env(safe-area-inset-bottom));
+    left: 15px;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 3px;
+    max-width: 430px;
+    margin: 0 auto;
+    padding: 8px 8px calc(8px + env(safe-area-inset-bottom) * .15);
+    border: 1px solid rgba(220, 234, 226, .94);
+    border-radius: 19px;
+    background: rgba(255,255,255,.96);
+    box-shadow: 0 12px 38px rgba(4, 55, 36, .17);
+    backdrop-filter: blur(18px);
+  }
+  .dock-item { display: flex; min-height: 48px; flex-direction: column; align-items: center; justify-content: center; gap: 4px; border-radius: 12px; color: #7b8c82; font-size: 9px; font-weight: 700; }
+  .dock-item svg { width: 19px; height: 19px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+  .dock-item.dock-active { color: var(--green); background: #edf8f1; }
+  .dock-active svg { stroke-width: 2; }
+}

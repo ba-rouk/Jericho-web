@@ -3,6 +3,7 @@ import "./globals.css";
 import SiteHeader from "@/components/site-header";
 import SiteFooter from "@/components/site-footer";
 import PwaRegister from "@/components/pwa-register";
+import MobileDock from "@/components/mobile-dock";
 
 export const metadata: Metadata = {
   title: { default: "Jericho Breakers | One voice, one purpose", template: "%s | Jericho Breakers" },
@@ -21,5 +22,5 @@ export const metadata: Metadata = {
 };
 export const viewport: Viewport = { themeColor: "#087f5b", colorScheme: "light", width: "device-width", initialScale: 1 };
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
-  return <html lang="en"><body><PwaRegister /><SiteHeader />{children}<SiteFooter /></body></html>;
+  return <html lang="en"><body><PwaRegister /><SiteHeader />{children}<SiteFooter /><MobileDock /></body></html>;
 }
