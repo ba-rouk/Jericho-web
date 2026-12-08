@@ -1,0 +1,147 @@
+export type WorkspaceSection =
+  | "overview" | "applications" | "members" | "songs" | "schedule"
+  | "attendance" | "announcements" | "chat" | "gallery" | "landing"
+  | "finance" | "my-contributions" | "events" | "rules" | "minutes"
+  | "welfare" | "profile";
+
+export type WorkspaceNavItem = {
+  href: string;
+  label: string;
+  icon: string;
+  group: string;
+  section: WorkspaceSection;
+};
+
+const ROLE = {
+  chair: "manager",
+  vice: "vice_chairperson",
+  secretary: "secretary",
+  music: "music_director",
+  publicity: "publicity_media",
+  events: "events_logistics",
+  welfare: "discipline_welfare",
+  chaplain: "chaplain",
+  treasurer: "treasurer",
+  accountant: "accountant",
+  singer: "singer",
+  committee: "committee",
+  soprano: "soprano_leader",
+  alto: "alto_leader",
+  tenor: "tenor_leader",
+  bass: "bass_leader",
+  visitor: "visitor",
+} as const;
+
+const LEADERS = [ROLE.soprano, ROLE.alto, ROLE.tenor, ROLE.bass];
+const CHAIR = [ROLE.chair];
+const CHAIR_AND_VICE = [ROLE.chair, ROLE.vice];
+const ALL_LOGGED_IN = Object.values(ROLE);
+const ACTIVE_CHAT = ALL_LOGGED_IN.filter((role) => role !== ROLE.visitor);
+
+const SECTION_ROLES: Record<WorkspaceSection, string[]> = {
+  overview: ALL_LOGGED_IN,
+  applications: CHAIR_AND_VICE,
+  members: [...CHAIR_AND_VICE, ROLE.secretary, ROLE.chaplain],
+  songs: [...CHAIR_AND_VICE, ROLE.music, ...LEADERS, ROLE.singer, ROLE.chaplain],
+  schedule: [...CHAIR_AND_VICE, ROLE.music, ...LEADERS, ROLE.singer, ROLE.chaplain],
+  attendance: [ROLE.secretary, ROLE.music, ROLE.welfare, ...LEADERS],
+  announcements: [
+    ...CHAIR_AND_VICE, ROLE.secretary, ROLE.music, ROLE.publicity,
+    ROLE.events, ROLE.chaplain, ROLE.treasurer, ROLE.accountant, ROLE.singer,
+  ],
+  chat: ACTIVE_CHAT,
+  gallery: ALL_LOGGED_IN,
+  landing: [...CHAIR_AND_VICE, ROLE.publicity],
+  finance: [...CHAIR_AND_VICE, ROLE.treasurer, ROLE.accountant, ROLE.singer],
+  "my-contributions": [ROLE.singer],
+  events: ALL_LOGGED_IN,
+  rules: [...CHAIR_AND_VICE, ROLE.secretary, ROLE.chaplain, ROLE.singer, ROLE.visitor],
+  minutes: [...CHAIR_AND_VICE, ROLE.secretary, ROLE.chaplain],
+  welfare: [...CHAIR_AND_VICE, ROLE.welfare, ROLE.chaplain],
+  profile: ALL_LOGGED_IN,
+};
+
+const DEFINITIONS: Array<Omit<WorkspaceNavItem, "href">> = [
+  { section: "overview", group: "MAIN & OVERVIEW", label: "Overview", icon: "overview" },
+  { section: "applications", group: "MAIN & OVERVIEW", label: "Pending applications", icon: "applications" },
+  { section: "members", group: "MAIN & OVERVIEW", label: "Members & roles", icon: "members" },
+  { section: "songs", group: "MUSIC & ATTENDANCE", label: "Songs & repertoire", icon: "songs" },
+  { section: "schedule", group: "MUSIC & ATTENDANCE", label: "Rehearsal schedule", icon: "schedule" },
+  { section: "attendance", group: "MUSIC & ATTENDANCE", label: "Attendance", icon: "attendance" },
+  { section: "announcements", group: "COMMUNICATION & CONTENT", label: "Announcements", icon: "updates" },
+  { section: "chat", group: "COMMUNICATION & CONTENT", label: "Section & member chat", icon: "chat" },
+  { section: "gallery", group: "COMMUNICATION & CONTENT", label: "Gallery", icon: "gallery" },
+  { section: "landing", group: "COMMUNICATION & CONTENT", label: "Landing page editor", icon: "landing" },
+  { section: "finance", group: "FINANCE & OPERATIONS", label: "Contributions & finance", icon: "finance" },
+  { section: "my-contributions", group: "FINANCE & OPERATIONS", label: "My contributions", icon: "finance" },
+  { section: "events", group: "FINANCE & OPERATIONS", label: "Events & logistics", icon: "events" },
+  { section: "rules", group: "FINANCE & OPERATIONS", label: "Choir rules", icon: "rules" },
+  { section: "minutes", group: "FINANCE & OPERATIONS", label: "Meeting minutes", icon: "minutes" },
+  { section: "welfare", group: "FINANCE & OPERATIONS", label: "Discipline & welfare", icon: "welfare" },
+  { section: "profile", group: "ACCOUNT", label: "Profile settings", icon: "profile" },
+];
+
+export function canAccessWorkspaceSection(
+  section: string,
+  roleNames: string[],
+  memberStatus?: string | null,
+): section is WorkspaceSection {
+  if (!DEFINITIONS.some((item) => item.section === section)) return false;
+  const roles = new Set(roleNames.map((role) => role.toLowerCase()));
+  if (memberStatus === "visitor" && roles.size === 0) roles.add(ROLE.visitor);
+  if (memberStatus === "active" && roles.size === 0) roles.add(ROLE.singer);
+  return SECTION_ROLES[section as WorkspaceSection].some((role) => roles.has(role));
+}
+
+export function getWorkspaceNavigation(roleNames: string[], basePath: "/manager" | "/member/dashboard"): WorkspaceNavItem[] {
+  const roles = new Set(roleNames.map((role) => role.toLowerCase()));
+  const isLeader = LEADERS.some((role) => roles.has(role));
+  const isSinger = roles.has(ROLE.singer);
+  const isTreasurerOnly = (roles.has(ROLE.treasurer) || roles.has(ROLE.accountant))
+    && ![ROLE.chair, ROLE.vice, ROLE.secretary, ROLE.music, ROLE.publicity, ROLE.events, ROLE.chaplain].some((role) => roles.has(role));
+  return DEFINITIONS.filter((item) => SECTION_ROLES[item.section].some((role) => roles.has(role)))
+    .map((item) => {
+      let label = item.label;
+      if (item.section === "members") {
+        if (roles.has(ROLE.secretary) && !roles.has(ROLE.chair) && !roles.has(ROLE.vice)) label = "Member directory";
+        if (roles.has(ROLE.chaplain) && !roles.has(ROLE.chair) && !roles.has(ROLE.vice) && !roles.has(ROLE.secretary)) label = "Member directory (view)";
+      }
+      if (item.section === "attendance" && isLeader) label = "My section attendance";
+      if (item.section === "announcements" && isTreasurerOnly) label = "Payment announcements";
+      if (item.section === "chat" && isLeader) label = "Section chat";
+      if (item.section === "finance" && isSinger && !roles.has(ROLE.treasurer) && !roles.has(ROLE.accountant) && !roles.has(ROLE.chair) && !roles.has(ROLE.vice)) label = "My contributions";
+      if (item.section === "events" && ![ROLE.chair, ROLE.vice, ROLE.events].some((role) => roles.has(role))) label = "Events calendar";
+      if (item.section === "gallery" && ![ROLE.chair, ROLE.vice, ROLE.publicity].some((role) => roles.has(role))) label = "Gallery (view)";
+      if (item.section === "songs" && !roles.has(ROLE.music)) label = "Songs & repertoire (view)";
+      if (item.section === "schedule" && !roles.has(ROLE.music)) label = "Rehearsal schedule (view)";
+      if (item.section === "rules" && ![ROLE.chair, ROLE.vice, ROLE.secretary].some((role) => roles.has(role))) label = "Choir rules (view)";
+      if (item.section === "minutes" && ![ROLE.chair, ROLE.vice, ROLE.secretary].some((role) => roles.has(role))) label = "Meeting minutes (view)";
+      if (item.section === "welfare" && ![ROLE.chair, ROLE.vice, ROLE.welfare].some((role) => roles.has(role))) label = "Discipline & welfare (view)";
+      return {
+        ...item,
+        label,
+        href: item.section === "overview" ? basePath : `${basePath}?section=${item.section}`,
+      };
+    });
+}
+
+export function isChairOrVice(roleNames: string[]) {
+  return roleNames.some((role) => role === ROLE.chair || role === ROLE.vice);
+}
+
+export function getWorkspaceSectionTitle(section: string) {
+  return DEFINITIONS.find((item) => item.section === section)?.label ?? "Workspace";
+}
+
+export function getWorkspaceSectionNotice(section: string, roleNames: string[]) {
+  const roles = new Set(roleNames);
+  if (section === "applications") return "Review applications and approve eligible choir members.";
+  if (section === "members") return roles.has(ROLE.secretary) ? "Member details are available here; role assignment remains restricted to choir leadership." : "Member information is shown according to your assigned access.";
+  if (section === "attendance" && LEADERS.some((role) => roles.has(role))) return "Your attendance access is limited to your assigned voice section.";
+  if (section === "announcements" && (roles.has(ROLE.treasurer) || roles.has(ROLE.accountant)) && !roles.has(ROLE.chair) && !roles.has(ROLE.vice)) return "Your publishing access is limited to payment-related announcements.";
+  if (section === "finance" && roles.has(ROLE.singer) && !roles.has(ROLE.treasurer) && !roles.has(ROLE.accountant) && !roles.has(ROLE.chair) && !roles.has(ROLE.vice)) return "You can view your own contribution status only.";
+  if (section === "gallery" && ![ROLE.chair, ROLE.vice, ROLE.publicity].some((role) => roles.has(role))) return "You have view-only gallery access.";
+  if (section === "events" && ![ROLE.chair, ROLE.vice, ROLE.events].some((role) => roles.has(role))) return "You have view-only access to published events.";
+  if (section === "welfare" && roles.has(ROLE.chaplain) && !roles.has(ROLE.welfare) && !roles.has(ROLE.chair) && !roles.has(ROLE.vice)) return "You have read-only access to discipline and welfare information.";
+  return "Your navigation and access are determined by your assigned choir role.";
+}
