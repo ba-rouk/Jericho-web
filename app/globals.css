@@ -1153,3 +1153,18 @@ body {
   html, body, .site-app-shell { background-color: #081C15; }
   body { padding-bottom: 0 !important; }
 }
+
+
+/* Member dashboard accordion headings match the white workspace typography. */
+body:has(.member-layout-shell) .workspace-nav-group-toggle,
+body:has(.member-layout-shell) .workspace-nav-group-label {
+  color: #F4F7F5 !important;
+}
+body:has(.member-layout-shell) .workspace-nav-group-toggle svg {
+  color: #F4F7F5 !important;
+  stroke: currentColor;
+}
+body:has(.member-layout-shell) .workspace-nav-group-toggle:hover,
+body:has(.member-layout-shell) .workspace-nav-group-toggle:focus-visible {
+  color: #FFFFFF !important;
+}
