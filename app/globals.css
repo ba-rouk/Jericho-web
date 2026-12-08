@@ -423,3 +423,77 @@ button:focus-visible, a:focus-visible, input:focus-visible { outline: 3px solid 
 .application-form { display:flex; flex-direction:column; gap:14px; }
 .application-form select.form-field,.application-form textarea.form-field { width:100%; border:1px solid var(--line); border-radius:12px; padding:13px 14px; background:#fff; color:var(--ink); font:inherit; }
 @media(max-width:720px){.feedback-widget{right:12px;bottom:calc(92px + env(safe-area-inset-bottom));}.dashboard-page,.content-page{padding:48px 18px 130px}.dashboard-grid{grid-template-columns:1fr}.dashboard-welcome{padding:24px}}
+
+
+/* Feedback form is a normal section below the landing-page footer, never a floating widget. */
+.landing-feedback {
+  padding: 64px 24px 78px;
+  border-top: 1px solid var(--line);
+  background: #f7fbf8;
+}
+.landing-feedback-inner {
+  width: min(1080px, 100%);
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: .9fr 1.1fr;
+  align-items: start;
+  gap: clamp(32px, 7vw, 90px);
+}
+.landing-feedback-copy h2 {
+  margin: 12px 0;
+  color: var(--green-deep);
+  font-size: clamp(28px, 4vw, 40px);
+  letter-spacing: -.04em;
+}
+.landing-feedback-copy p {
+  max-width: 390px;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.8;
+}
+.landing-feedback-form {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  padding: 26px;
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  background: #fff;
+  box-shadow: 0 12px 40px rgba(7,60,43,.06);
+}
+.landing-feedback-form label {
+  margin-top: 5px;
+  color: var(--green-deep);
+  font-size: 11px;
+  font-weight: 750;
+}
+.landing-feedback-form input,
+.landing-feedback-form textarea {
+  width: 100%;
+  border: 1px solid var(--line);
+  border-radius: 11px;
+  padding: 13px 14px;
+  color: var(--ink);
+  background: #fff;
+  font: inherit;
+  font-size: 13px;
+}
+.landing-feedback-form textarea { min-height: 130px; resize: vertical; line-height: 1.6; }
+.landing-feedback-form input:focus,
+.landing-feedback-form textarea:focus {
+  outline: 2px solid rgba(16, 137, 91, .18);
+  border-color: var(--green);
+}
+.landing-feedback-form .button { align-self: flex-start; margin-top: 7px; }
+.landing-feedback-status {
+  margin: 4px 0 0;
+  color: var(--green-deep);
+  font-size: 12px;
+  line-height: 1.6;
+}
+@media (max-width: 720px) {
+  .landing-feedback { padding: 48px 20px 58px; }
+  .landing-feedback-inner { grid-template-columns: 1fr; gap: 22px; }
+  .landing-feedback-form { padding: 20px; }
+  .landing-feedback-form .button { width: 100%; }
+}
