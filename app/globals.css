@@ -642,3 +642,5 @@ p{font-family:var(--font-ui)}code,pre,kbd,samp{font-family:var(--font-mono)}
 .workspace-drawer-head,.workspace-drawer-footer button{font-family:var(--font-ui)}
 .brand-copy small{font-family:var(--font-ui);font-size:8px;letter-spacing:.16em;font-weight:700}
 @media(max-width:720px){.workspace-content .dashboard-welcome{padding:27px 23px}.workspace-content .dashboard-card{padding:24px 21px}.workspace-site-header .header-inner{min-height:68px}.workspace-page{padding-top:16px}}
+
+.workspace-site-header .header-actions{display:none!important}.workspace-page~.mobile-dock{display:none!important}
