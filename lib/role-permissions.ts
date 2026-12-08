@@ -88,7 +88,7 @@ export function canAccessWorkspaceSection(
 ): section is WorkspaceSection {
   if (!DEFINITIONS.some((item) => item.section === section)) return false;
   const roles = new Set(roleNames.map((role) => role.toLowerCase()));
-  if (memberStatus === "visitor" && roles.size === 0) roles.add(ROLE.visitor);
+  if (memberStatus === "visitor") { roles.clear(); roles.add(ROLE.visitor); }
   if (memberStatus === "active" && roles.size === 0) roles.add(ROLE.singer);
   return SECTION_ROLES[section as WorkspaceSection].some((role) => roles.has(role));
 }
@@ -139,6 +139,7 @@ export function getWorkspaceSectionNotice(section: string, roleNames: string[]) 
   if (section === "members") return roles.has(ROLE.secretary) ? "Member details are available here; role assignment remains restricted to choir leadership." : "Member information is shown according to your assigned access.";
   if (section === "attendance" && LEADERS.some((role) => roles.has(role))) return "Your attendance access is limited to your assigned voice section.";
   if (section === "announcements" && (roles.has(ROLE.treasurer) || roles.has(ROLE.accountant)) && !roles.has(ROLE.chair) && !roles.has(ROLE.vice)) return "Your publishing access is limited to payment-related announcements.";
+  if (section === "my-contributions") return "You can view your own contribution and payment status only.";
   if (section === "finance" && roles.has(ROLE.singer) && !roles.has(ROLE.treasurer) && !roles.has(ROLE.accountant) && !roles.has(ROLE.chair) && !roles.has(ROLE.vice)) return "You can view your own contribution status only.";
   if (section === "gallery" && ![ROLE.chair, ROLE.vice, ROLE.publicity].some((role) => roles.has(role))) return "You have view-only gallery access.";
   if (section === "events" && ![ROLE.chair, ROLE.vice, ROLE.events].some((role) => roles.has(role))) return "You have view-only access to published events.";
