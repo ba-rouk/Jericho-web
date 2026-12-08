@@ -10,7 +10,7 @@ export type WorkspaceNavItem = {
 const R = {
   chair: "manager", vice: "vice_chairperson", secretary: "secretary",
   director: "music_director", publicity: "publicity_media", events: "events_logistics",
-  discipline: "discipline_welfare", spiritual: "chaplain", treasurer: "treasurer",
+  discipline: "discipline_welfare", spiritual: "chaplain", treasurer: "treasurer", accountant: "accountant", committee: "committee",
   singer: "singer", soprano: "soprano_leader", alto: "alto_leader",
   tenor: "tenor_leader", bass: "bass_leader", visitor: "visitor",
 };
@@ -42,7 +42,7 @@ const access: Record<WorkspaceSection,string[]> = {
   gallery: all,
   finance: [...chairVice,R.treasurer],
   events: all,
-  rules: [...chairVice,R.secretary,R.spiritual,R.singer,R.visitor],
+  rules: all,
   profile: all,
 };
 const hrefs: Record<WorkspaceSection,string> = {
