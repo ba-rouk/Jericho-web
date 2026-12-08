@@ -49,7 +49,7 @@ export default async function MemberDashboard({searchParams}:DashboardProps){
 
  const items=getWorkspaceNavigation(roleNames,"/member/dashboard");
  const activeHref=section==="overview"?"/member/dashboard":`/member/dashboard?section=${section}`;
- const roleLabel=roles?.map((role)=>role.role_name==="manager"?"Chairperson":role.choir_roles?.display_name||role.role_name.replaceAll("_"," ")).join(" · ")
+ const roleLabel=roles?.map((role)=>role.role_name==="manager"?"Chairperson":role.choir_roles?.[0]?.display_name||role.role_name.replaceAll("_"," ")).join(" · ")
   ||(profile.member_status==="visitor"?"Visitor":"Singer");
  const userLabel=profile.full_name||user.email||"Choir member";
 
@@ -58,7 +58,7 @@ export default async function MemberDashboard({searchParams}:DashboardProps){
   <div className="workspace-content">
    {section==="overview"&&<>
     <section className="dashboard-welcome"><span className="eyebrow">MEMBER SPACE</span><h1>Welcome, {profile.full_name||user.email}</h1><p>Your choir updates, announcements and member tools.</p><div className="role-tags">{roleNames.map((role)=> <span key={role}>{role==="manager"?"Chairperson":role.replaceAll("_"," ")}</span>)}</div></section>
-    {profile.member_status==="active"&&<section className="dashboard-card role-duties" style={{marginTop:20}}><span className="eyebrow">YOUR ASSIGNED RESPONSIBILITIES</span><h2>What your role includes</h2>{roles?.length?roles.map((role)=><article className="announcement-item" key={role.role_name}><h3>{role.choir_roles?.display_name||role.role_name.replaceAll("_"," ")}</h3><p>{role.choir_roles?.description||"Your duties are assigned by choir leadership."}</p></article>):<p>Your member access is ready.</p>}</section>}
+    {profile.member_status==="active"&&<section className="dashboard-card role-duties" style={{marginTop:20}}><span className="eyebrow">YOUR ASSIGNED RESPONSIBILITIES</span><h2>What your role includes</h2>{roles?.length?roles.map((role)=><article className="announcement-item" key={role.role_name}><h3>{role.choir_roles?.display_name||role.role_name.replaceAll("_"," ")}</h3><p>{role.choir_roles?.[0]?.description||"Your duties are assigned by choir leadership."}</p></article>):<p>Your member access is ready.</p>}</section>}
     <section className="dashboard-card" style={{marginTop:20}}><span className="eyebrow">YOUR COMMUNITY</span><h2>Choir announcements</h2>{announcements?.length?announcements.map((announcement)=><div className="announcement-item" key={announcement.id}><h3>{announcement.title}</h3><p>{announcement.body}</p></div>):<p>No announcements have been published yet.</p>}</section>
    </>}
    {section==="chat"&&<><section className="dashboard-welcome"><span className="eyebrow">PRIVATE MEMBERS' SPACE</span><h1>Members' chat</h1><p>Your approved member space for choir conversations.</p></section><section className="dashboard-card" style={{marginTop:20}}><h2>Chat is being prepared.</h2><p>Private messaging is reserved for approved choir members. Section leaders are limited to their own section conversations.</p></section></>}
