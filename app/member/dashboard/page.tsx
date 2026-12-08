@@ -49,8 +49,7 @@ export default async function MemberDashboard({searchParams}:DashboardProps){
 
  const items=getWorkspaceNavigation(roleNames,"/member/dashboard");
  const activeHref=section==="overview"?"/member/dashboard":`/member/dashboard?section=${section}`;
- const roleLabel=roles?.map((role)=>role.role_name==="manager"?"Chairperson":role.choir_roles?.[0]?.display_name||role.role_name.replaceAll("_"," ")).join(" · ")
-  ||(profile.member_status==="visitor"?"Visitor":"Singer");
+ const roleLabel=profile.member_status==="visitor"?"Visitor":roles?.map((role)=>role.role_name==="manager"?"Chairperson":role.choir_roles?.[0]?.display_name||role.role_name.replaceAll("_"," ")).join(" · ")||"Singer";
  const userLabel=profile.full_name||user.email||"Choir member";
 
  return <main className="workspace-page member-workspace-page">
