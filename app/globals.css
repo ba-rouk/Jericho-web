@@ -745,7 +745,7 @@ input,select,textarea,.form-field { font-size: 1rem; }
 .subpage p,.dashboard-page p,.content-page p { color: #43564B; }
 .mobile-dock { padding-bottom: 8px; }
 .dock-item { min-height: 54px; color: #52645A; font-family: var(--font-ui); font-size: .75rem; font-weight: 500; }
-.dock-item svg { width: 24px; height: 24px; viewBox: 0 0 24 24; stroke-width: 1.75; }
+.dock-item svg { width: 24px; height: 24px; stroke-width: 1.75; }
 .dock-item.dock-active { color: var(--green-deep); background: linear-gradient(135deg,var(--gold-100),var(--gold-300)); }
 .mobile-dock { border-color: rgba(138,100,16,.35); }
 @media (max-width: 720px) {
@@ -782,4 +782,23 @@ input,select,textarea,.form-field { font-size: 1rem; }
   .section-community,.hero-shell,.join-section,.auth-aside,.site-footer,.workspace-drawer { color: var(--text-on-dark); }
   .section-community h2,.section-community h3,.site-footer .brand-copy strong,.site-footer .footer-links strong { color: #F4F1E8; }
   .section-community .feature-card p,.community-top > p { color: rgba(255,255,255,.78); }
+}
+
+/* Final contrast and component refinements */
+.feature-icon svg,.strip-icon svg,.about-card-symbol svg,.caption-icon svg,.floating-note svg { width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round; }
+.floating-note svg { width:26px;height:26px; }
+.footer-logo-badge { width:46px;height:46px;flex:0 0 46px;display:grid;place-items:center;border-radius:50%;background:#fff; }
+.footer-logo-badge img { display:block;width:36px;height:36px;object-fit:contain; }
+.subpage-hero { background:linear-gradient(112deg,rgba(251,241,208,.92),rgba(232,206,116,.42)); }
+.workspace-content .dashboard-welcome { background:linear-gradient(112deg,#FBF1D0 0%,#fff 78%); }
+.workspace-content .dashboard-welcome p { color:#43564B; }
+@media (prefers-color-scheme: dark) {
+  :root[data-theme="auto"] .workspace-content .dashboard-card p,
+  :root[data-theme="auto"] .workspace-content .dashboard-card li,
+  :root[data-theme="auto"] .workspace-content .announcement-item p { color:#F4F1E8; }
+  :root[data-theme="auto"] .workspace-content .dashboard-card h2,
+  :root[data-theme="auto"] .workspace-content .dashboard-card h3 { color:#E8CE74; }
+  :root[data-theme="auto"] .subpage p,
+  :root[data-theme="auto"] .dashboard-page p,
+  :root[data-theme="auto"] .content-page p { color:#F4F1E8; }
 }
