@@ -1289,3 +1289,12 @@ body:has(.member-layout-shell) .workspace-nav-group-toggle:focus-visible {
 .jericho-gallery-admin-post .jericho-gallery-carousel-wrap{width:100%}
 .jericho-gallery-post-actions{position:absolute;z-index:10;top:8px;right:8px;padding:0}
 @media(max-width:640px){.member-management-table{min-width:660px}.gallery-album-filter{margin-left:12px;margin-right:12px}.gallery-album-filter span{margin-left:0}}
+
+
+.member-directory-filters{display:grid;grid-template-columns:minmax(220px,1fr) minmax(180px,.45fr);gap:12px;align-items:end;margin:14px 0}
+.member-directory-filters .field-label{margin:0}
+.member-management-form .field-label{margin-top:12px}
+.member-management-form input[type=checkbox]{accent-color:#D4AF37}
+.jericho-gallery-admin-grid .jericho-gallery-carousel-wrap{border-radius:14px 14px 0 0}
+.jericho-gallery-admin-grid .jericho-gallery-caption{border-radius:0 0 14px 14px}
+@media(max-width:640px){.member-directory-filters{grid-template-columns:1fr}}
