@@ -1,0 +1,95 @@
+/* Public/member theme boundary.
+   The public site keeps its light canvas; only the authenticated member shell
+   uses the deep forest surface. The public footer intentionally stays green. */
+html, body {
+  min-height: 100%;
+  background: #FFFFFF !important;
+}
+body {
+  color: #14241E;
+}
+.site-app-shell {
+  background: #FFFFFF !important;
+  min-height: 100vh;
+  min-height: 100dvh;
+}
+.site-app-shell > main { flex: 1 0 auto; }
+.site-app-shell > footer { margin-top: auto; }
+.site-footer {
+  background: #081C15 !important;
+  color: #F4F7F5;
+}
+
+/* Restore the original light treatment for the values strip and WHO WE ARE. */
+.intro-strip {
+  background: #FFFFFF;
+  color: #14241E;
+  border-bottom-color: #E4ECE7;
+}
+.intro-strip strong { color: #114232; }
+.intro-strip small { color: #4B5563; }
+.section-about {
+  background: #FAFBF9;
+  color: #14241E;
+}
+.section-about .eyebrow { color: #B48A1E; }
+.section-about .section-heading h2 { color: #114232; }
+.section-about .section-heading h2 span { color: #0E3B2B; }
+.section-about .about-copy p { color: #4B5563; }
+.section-about .about-copy .lead { color: #374151; }
+.section-about .text-link { color: #B48A1E; }
+.section-about .text-link:hover { color: #8F6B12; }
+
+/* Deep-green canvas and cool-white borders are isolated to /member layouts. */
+body:has(.member-layout-shell),
+body:has(.member-layout-shell) .site-app-shell {
+  background: #081C15 !important;
+  color: #F4F7F5;
+}
+body:has(.member-layout-shell) .member-layout-shell,
+body:has(.member-layout-shell) .member-workspace-page {
+  background: #081C15 !important;
+  color: #F4F7F5;
+}
+body:has(.member-layout-shell) .workspace-drawer.member-workspace-drawer {
+  width: 292px;
+  max-width: min(292px, 84vw);
+  background: #081C15 !important;
+  color: #F4F7F5;
+  border-right: 1px solid rgba(255,255,255,.14);
+}
+body:has(.member-layout-shell) .workspace-drawer.member-workspace-drawer .workspace-drawer-head {
+  color: #D4AF37;
+  border-bottom-color: rgba(255,255,255,.14);
+}
+body:has(.member-layout-shell) .workspace-drawer.member-workspace-drawer .workspace-drawer-nav a {
+  color: rgba(244,247,245,.86);
+}
+body:has(.member-layout-shell) .workspace-drawer.member-workspace-drawer .workspace-drawer-nav a:hover {
+  color: #FFFFFF;
+  background: rgba(255,255,255,.08);
+}
+body:has(.member-layout-shell) .workspace-drawer.member-workspace-drawer .workspace-drawer-nav a[aria-current="page"] {
+  color: #F4F7F5;
+  background: rgba(212,175,55,.15);
+}
+body:has(.member-layout-shell) .workspace-drawer.member-workspace-drawer .workspace-nav-group-label,
+body:has(.member-layout-shell) .workspace-drawer.member-workspace-drawer .workspace-nav-group-toggle,
+body:has(.member-layout-shell) .workspace-drawer.member-workspace-drawer .workspace-nav-icon {
+  color: #D4AF37;
+}
+body:has(.member-layout-shell) .workspace-drawer.member-workspace-drawer .workspace-user strong {
+  color: #F4F7F5;
+}
+body:has(.member-layout-shell) .workspace-drawer.member-workspace-drawer .workspace-user small {
+  color: #A3B8AE;
+}
+body:has(.member-layout-shell) .workspace-drawer.member-workspace-drawer .workspace-drawer-footer {
+  border-top-color: rgba(255,255,255,.14);
+}
+@media (max-width: 720px) {
+  body:has(.member-layout-shell) .workspace-drawer.member-workspace-drawer {
+    width: min(292px, 84vw);
+    max-width: 292px;
+  }
+}
