@@ -9,7 +9,7 @@ export default function SiteFooter() {
       <p>A community brought together by music, fellowship and a shared purpose.</p>
     </div>
     <div className="footer-links"><strong>Explore</strong><Link href="/#about">Our story</Link><Link href="/events">Events</Link><Link href="/gallery">Gallery</Link></div>
-    <div className="footer-links"><strong>Community</strong><Link href="/sign-in">Sign in</Link><Link href="/staff/apply">Apply to join</Link></div>
+    <div className="footer-links"><strong>Community</strong><Link href="/sign-in">Sign in</Link><Link href="/staff/apply">Apply to join</Link><Link href="/privacy">Privacy policy</Link><Link href="/terms">Terms of service</Link></div>
     <div className="footer-links footer-contact"><strong>Contact</strong><a href="mailto:jerichobreakersrw@gmail.com">jerichobreakersrw@gmail.com</a></div>
   </div><div className="footer-bottom"><span>© {new Date().getFullYear()} Jericho Breakers. All rights reserved.</span><span>Made for community, shaped by harmony.</span></div></footer>;
 }
