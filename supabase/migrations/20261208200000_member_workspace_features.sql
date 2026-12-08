@@ -86,9 +86,13 @@ with check (app_private.member_has_any_role(array['music_director']) and created
 
 create policy "Choir rules readable by members and visitors" on public.choir_rules for select to authenticated
 using (app_private.is_active_member() or app_private.member_is_visitor());
-create policy "Secretary and leadership manage choir rules" on public.choir_rules for all to authenticated
-using (app_private.member_has_any_role(array['manager','vice_chairperson','secretary']))
+create policy "Secretary and leadership create choir rules" on public.choir_rules for insert to authenticated
 with check (app_private.member_has_any_role(array['manager','vice_chairperson','secretary']) and created_by=(select auth.uid()));
+create policy "Secretary and leadership edit choir rules" on public.choir_rules for update to authenticated
+using (app_private.member_has_any_role(array['manager','vice_chairperson','secretary']))
+with check (app_private.member_has_any_role(array['manager','vice_chairperson','secretary']));
+create policy "Secretary and leadership delete choir rules" on public.choir_rules for delete to authenticated
+using (app_private.member_has_any_role(array['manager','vice_chairperson','secretary']));
 
 -- Replace broad legacy content policies with the requested role matrix.
 drop policy if exists "Committee manages announcements" on public.announcements;
