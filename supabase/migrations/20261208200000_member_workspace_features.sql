@@ -41,7 +41,7 @@ create table if not exists public.choir_rules (
 create or replace function app_private.member_has_any_role(p_roles text[])
 returns boolean language sql stable security definer set search_path = ''
 as $$
- select exists(select 1 from public.user_roles ur where ur.user_id=(select auth.uid()) and ur.role_name=any(coalesce(p_roles,'{}'::text[])));
+ select exists(select 1 from public.user_roles ur join public.profiles p on p.id=ur.user_id where ur.user_id=(select auth.uid()) and p.member_status='active' and ur.role_name=any(coalesce(p_roles,'{}'::text[])));
 $$;
 create or replace function app_private.member_is_visitor()
 returns boolean language sql stable security definer set search_path = ''
@@ -134,9 +134,10 @@ with check (
  ))
 );
 
+drop policy if exists "Directory editors update member profiles" on public.profiles;
 create policy "Directory editors update member profiles" on public.profiles for update to authenticated
-using (app_private.can_edit_member_directory())
-with check (app_private.can_edit_member_directory());
+using (app_private.can_edit_member_directory() and (app_private.member_has_any_role(array['manager']) or not exists(select 1 from public.user_roles target_role where target_role.user_id=profiles.id and target_role.role_name='manager')))
+with check (app_private.can_edit_member_directory() and (app_private.member_has_any_role(array['manager']) or not exists(select 1 from public.user_roles target_role where target_role.user_id=profiles.id and target_role.role_name='manager')));
 
 drop policy if exists "Managers assign roles" on public.user_roles;
 drop policy if exists "Managers revoke roles" on public.user_roles;
