@@ -1118,3 +1118,38 @@ body:has(.member-messages-page) .mobile-dock { background:rgba(8,28,21,.96); bor
 .member-inbox-row.has-unread .member-inbox-copy > span { color:#F4F7F5; font-weight:800; }
 .member-inbox-row.has-unread .member-inbox-copy strong { color:#FFFFFF; }
 .member-inbox-row.has-unread time { color:#D4AF37; font-weight:800; }
+
+
+/* Keep the document canvas forest-green so mobile viewport/safe-area gaps
+   can never reveal the browser's default white background. */
+html {
+  min-height: 100%;
+  background: #081C15;
+  overscroll-behavior-x: none;
+}
+body {
+  min-height: 100%;
+  margin: 0;
+  padding: 0 !important;
+  overflow-x: hidden;
+  background: #081C15;
+}
+.site-app-shell {
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  overflow-x: clip;
+  background: #081C15;
+}
+.site-app-shell > main { flex: 1 0 auto; }
+.site-app-shell > footer { margin-top: auto; }
+@supports (height: 100dvh) {
+  .site-app-shell { min-height: 100dvh; }
+}
+/* Any space beneath the footer, including mobile safe-area space, inherits
+   the same dark green rather than a white canvas. */
+@media (max-width: 720px) {
+  html, body, .site-app-shell { background-color: #081C15; }
+  body { padding-bottom: 0 !important; }
+}
