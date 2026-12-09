@@ -4,8 +4,6 @@ import webpush from "web-push";
 import {createClient} from "@/lib/supabase/server";
 
 export const runtime="nodejs";
-const siteUrl=(process.env.NEXT_PUBLIC_SITE_URL||"https://jerichobreakers.onrender.com").replace(/\/$/,"");
-const reviewerRoles=["manager","vice_chairperson","secretary"];
 const announcementRoles=["manager","vice_chairperson","secretary","music_director","publicity_media","events_logistics","chaplain"];
 
 export async function POST(request:Request){
