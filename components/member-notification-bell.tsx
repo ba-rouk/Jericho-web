@@ -23,7 +23,7 @@ export default function MemberNotificationBell(){
    };
    channel=db.channel("member-notification-bell-"+user.id)
     .on("postgres_changes",{event:"*",schema:"public",table:"notifications",filter:"recipient_id=eq."+user.id},()=>void refreshCount())
-    .subscribe();
+    .subscribe((status:string)=>{if(status==="SUBSCRIBED")void refreshCount();});
    await refreshCount();
    const {data:roles}=await db.from("user_roles").select("role_name").eq("user_id",user.id);
    const canReceivePush=isManagerAccount(user.email)||(roles??[]).some((row:any)=>["manager","vice_chairperson"].includes(row.role_name));
