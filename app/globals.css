@@ -1712,3 +1712,15 @@ body:has(.member-layout-shell) .workspace-nav-group-toggle:focus-visible {
 }
 
 .member-role-modal-backdrop{position:fixed;z-index:420;inset:0;display:flex;align-items:center;justify-content:center;padding:18px;background:rgba(0,0,0,.64);backdrop-filter:blur(7px);-webkit-backdrop-filter:blur(7px)}
+
+/* Themed dropdown sheets on touch devices; desktop keeps the anchored popover. */
+.custom-select-sheet-backdrop{display:none}
+@media(max-width:640px){
+ .custom-select-sheet-backdrop{position:fixed;inset:0;z-index:170;display:block;width:100%;height:100%;padding:0;border:0;background:rgba(0,0,0,.62);backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px)}
+ .custom-select-sheet-backdrop.is-member{background:rgba(0,0,0,.66)}
+ .custom-select-sheet-backdrop.is-public{background:rgba(15,24,19,.38)}
+ .custom-select-popover{position:fixed!important;z-index:180!important;top:auto!important;bottom:max(12px,env(safe-area-inset-bottom))!important;left:12px!important;right:12px!important;width:auto!important;max-height:min(68vh,520px)!important;padding:12px!important;border-radius:20px!important;box-shadow:0 24px 70px rgba(0,0,0,.38)!important}
+ .custom-select-options{max-height:calc(min(68vh,520px) - 68px)!important}
+ .custom-select-search{min-height:44px!important;border-radius:12px!important;font-size:14px!important}
+ .custom-select-options>button{min-height:44px!important;font-size:14px!important}
+}
