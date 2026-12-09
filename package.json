@@ -31,7 +31,6 @@
     "samsung >= 14",
     "chrome >= 87",
     "and_chr >= 87",
-    "android >= 87",
     "ios_saf >= 14",
     "not dead"
   ]
