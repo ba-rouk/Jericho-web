@@ -72,7 +72,7 @@ export default function MemberWorkspaceTools({section,userId,roles,initialName}:
     const [{data:p,error:pe},{data:r,error:re},{data:a,error:ae}]=await Promise.all([
      db.from("profiles").select("id,full_name,email,phone,phone_number,whatsapp_number,avatar_url,voice_part,member_status,roles").in("member_status",["active","visitor","pending"]).order("full_name"),
      db.from("user_roles").select("user_id,role_name"),
-     db.from("member_applications").select("id,user_id,status,approved_roles,approved_role").eq("status","pending").order("created_at",{ascending:false})
+     db.from("member_applications").select("id,user_id,status,approved_roles,approved_role").order("created_at",{ascending:false})
     ]);
     if(pe)throw pe;if(re)throw re;if(ae)throw ae;
     setMembers(p??[]);const map:Record<string,string[]>={};(p??[]).forEach((member:Row)=>{map[member.id]=Array.isArray(member.roles)?member.roles:[];});(r??[]).forEach((x:Row)=>{map[x.user_id]=[...new Set([...(map[x.user_id]||[]),x.role_name])];});
@@ -240,8 +240,8 @@ export default function MemberWorkspaceTools({section,userId,roles,initialName}:
    setBusy(true);setError("");
    try{
     const application=pendingApplicationsByUser[selected];
-    if(application){
-     const {error:e}=await db.from("member_applications").update({status:"approved",approved_roles:desired,approved_role:desired[0],reviewed_by:userId,reviewed_at:new Date().toISOString()}).eq("id",application.id).eq("status","pending");
+    if(application&&application.status!=="approved"){
+     const {error:e}=await db.from("member_applications").update({status:"approved",approved_roles:desired,approved_role:desired[0],reviewed_by:userId,reviewed_at:new Date().toISOString()}).eq("id",application.id);
      if(e)throw e;
     }else{
      const existing=rolesByMember[selected]||[];
