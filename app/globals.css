@@ -1621,3 +1621,92 @@ body:has(.member-layout-shell) .workspace-nav-group-toggle:focus-visible {
  .member-application-pdf-sheet{position:absolute!important;left:0!important;top:0!important;width:100%!important;max-width:none!important;margin:0!important;padding:0!important;overflow:visible!important;box-shadow:none!important}
  .member-application-pdf-sheet img{print-color-adjust:exact;-webkit-print-color-adjust:exact}
 }
+
+
+/* Two-theme custom dropdowns */
+.custom-select{position:relative;display:block;min-width:0;width:100%}
+.custom-select-trigger{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:42px;padding:9px 12px;border:1px solid;border-radius:12px;text-align:left;font:inherit;font-size:12px;line-height:1.35;cursor:pointer;transition:border-color .15s ease,box-shadow .15s ease,background .15s ease}
+.custom-select-trigger:focus-visible{outline:0;box-shadow:0 0 0 3px rgba(212,175,55,.16)}
+.custom-select-trigger:disabled{opacity:.55;cursor:not-allowed}
+.custom-select-member .custom-select-trigger{border-color:rgba(255,255,255,.15);background:#081c15;color:#f4f7f5}
+.custom-select-member .custom-select-trigger:hover,.custom-select-member .custom-select-trigger[aria-expanded="true"]{border-color:rgba(212,175,55,.7);background:#0e2a20}
+.custom-select-public .custom-select-trigger{border-color:rgba(212,175,55,.35);background:#fff;color:#1f2937}
+.custom-select-public .custom-select-trigger:hover,.custom-select-public .custom-select-trigger[aria-expanded="true"]{border-color:#c9a227;background:#fafbf9}
+.custom-select-placeholder{opacity:.7}
+.custom-select-chevron{flex:0 0 auto;color:#d4af37;font-size:16px;line-height:1}
+.custom-select-popover{position:absolute;z-index:180;top:calc(100% + 7px);left:0;right:0;max-height:310px;overflow:hidden;padding:7px;border:1px solid;border-radius:16px;box-shadow:0 22px 55px rgba(0,0,0,.33);animation:customSelectIn .12s ease-out}
+.custom-select-member .custom-select-popover{border-color:rgba(255,255,255,.15);background:#0e2a20;color:#f4f7f5}
+.custom-select-public .custom-select-popover{border-color:rgba(212,175,55,.35);background:#fff;color:#1f2937;box-shadow:0 18px 45px rgba(35,48,39,.18)}
+.custom-select-search{width:100%;height:37px;margin-bottom:6px;padding:0 10px;border:1px solid;border-radius:9px;font-size:12px;outline:0}
+.custom-select-member .custom-select-search{border-color:rgba(255,255,255,.15);background:#081c15;color:#f4f7f5}
+.custom-select-public .custom-select-search{border-color:rgba(212,175,55,.28);background:#fafbf9;color:#1f2937}
+.custom-select-options{max-height:260px;overflow:auto;overscroll-behavior:contain}
+.custom-select-options>button{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:36px;padding:8px 10px;border:0;border-radius:9px;background:transparent;text-align:left;font-size:12px;cursor:pointer}
+.custom-select-member .custom-select-options>button{color:#e8f0eb}
+.custom-select-member .custom-select-options>button:hover,.custom-select-member .custom-select-options>button.is-selected{background:rgba(212,175,55,.12);color:#f0d989}
+.custom-select-public .custom-select-options>button{color:#1f2937}
+.custom-select-public .custom-select-options>button:hover,.custom-select-public .custom-select-options>button.is-selected{background:#f8f2df;color:#805f11}
+.custom-select-options>button:disabled{opacity:.45;cursor:not-allowed}
+.custom-select-check{color:#d4af37;font-weight:800}
+.custom-select-empty{padding:10px;color:#8da297;font-size:11px;text-align:center}
+@keyframes customSelectIn{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:translateY(0)}}
+
+/* Matching confirmation modals instead of browser confirm/alert sheets */
+.confirm-dialog-backdrop{position:fixed;z-index:500;inset:0;display:grid;place-items:center;padding:18px;background:rgba(0,0,0,.62);backdrop-filter:blur(7px);-webkit-backdrop-filter:blur(7px)}
+.confirm-dialog-card{width:min(420px,100%);padding:23px;border:1px solid;border-radius:18px;box-shadow:0 28px 80px rgba(0,0,0,.48);animation:customSelectIn .14s ease-out}
+.confirm-dialog-member .confirm-dialog-card{border-color:rgba(255,255,255,.15);background:#0e2a20;color:#f4f7f5}
+.confirm-dialog-public .confirm-dialog-card{border-color:rgba(212,175,55,.35);background:#fff;color:#1f2937;box-shadow:0 25px 60px rgba(31,41,55,.2)}
+.confirm-dialog-mark{display:grid;place-items:center;width:36px;height:36px;margin-bottom:13px;border:1px solid rgba(212,175,55,.45);border-radius:50%;background:rgba(212,175,55,.12);color:#d4af37;font-weight:800}
+.confirm-dialog-card h2{margin:0 0 9px;font-size:18px;font-weight:700}
+.confirm-dialog-member .confirm-dialog-card h2{color:#f4f7f5}
+.confirm-dialog-public .confirm-dialog-card h2{color:#0e3b2b}
+.confirm-dialog-card p{margin:0;color:#a7b8ad;font-size:12px;line-height:1.65;white-space:pre-wrap}
+.confirm-dialog-public .confirm-dialog-card p{color:#59655f}
+.confirm-dialog-actions{display:flex;justify-content:flex-end;gap:9px;margin-top:21px}
+.confirm-dialog-actions button{min-height:38px;padding:8px 13px;border:1px solid;border-radius:10px;font-size:12px;font-weight:650;cursor:pointer}
+.confirm-dialog-member .confirm-dialog-cancel{border-color:rgba(255,255,255,.16);background:transparent;color:#f4f7f5}
+.confirm-dialog-public .confirm-dialog-cancel{border-color:rgba(14,59,43,.18);background:#fafbf9;color:#1f2937}
+.confirm-dialog-accept{border-color:#d4af37;background:#d4af37;color:#14261c}
+.confirm-dialog-accept.is-destructive{border-color:#b65c57;background:#b65c57;color:white}
+.confirm-dialog-public .confirm-dialog-accept{border-color:#c9a227;background:#c9a227;color:#103b2b}
+
+/* Multi-role assignment checkboxes and role badges */
+.role-checkbox-picker{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:9px}
+.role-checkbox-option{position:relative;display:flex;align-items:center;gap:10px;min-width:0;padding:10px 11px;border:1px solid;border-radius:12px;cursor:pointer;transition:border-color .15s ease,background .15s ease}
+.role-picker-member .role-checkbox-option{border-color:rgba(255,255,255,.12);background:#081c15;color:#f4f7f5}
+.role-picker-member .role-checkbox-option.is-checked{border-color:rgba(212,175,55,.52);background:rgba(212,175,55,.09)}
+.role-checkbox-option input{width:16px;height:16px;flex:0 0 16px;margin:0;accent-color:#d4af37}
+.role-checkbox-copy{display:grid;gap:2px;min-width:0}
+.role-checkbox-copy strong{color:inherit;font-size:11px;font-weight:650}
+.role-checkbox-copy small{color:#94a99d;font-size:9px;line-height:1.35}
+.role-checkbox-option input:disabled{opacity:.45}
+.role-checkbox-mark{margin-left:auto;color:#d4af37;font-size:13px;font-weight:800}
+.role-checkbox-option:has(input:disabled){opacity:.65;cursor:not-allowed}
+.member-role-assignment-modal{width:min(570px,100%);max-height:90vh;overflow:auto;padding:22px;border:1px solid rgba(255,255,255,.15);border-radius:18px;background:#0e2a20;color:#f4f7f5;box-shadow:0 28px 80px rgba(0,0,0,.5)}
+.member-role-assignment-modal h2{margin:6px 0;color:#f4f7f5;font-size:21px}
+.member-role-assignment-modal>p{margin:0 0 12px;color:#a5b7ac;font-size:12px}
+.member-role-assignment-actions{display:flex;justify-content:flex-end;gap:9px;margin-top:20px}
+.member-role-badges,.member-profile-role-badges{display:flex;flex-wrap:wrap;align-items:center;gap:5px}
+.member-role-badge,.member-profile-role-badge{display:inline-flex;align-items:center;max-width:160px;padding:4px 8px;overflow:hidden;border:1px solid rgba(212,175,55,.3);border-radius:999px;background:rgba(212,175,55,.08);color:#ddc46f;font-size:9px;font-weight:650;line-height:1.35;text-overflow:ellipsis;white-space:nowrap}
+.member-role-badge.is-muted{border-color:rgba(255,255,255,.12);background:rgba(255,255,255,.04);color:#9eb0a5}
+.member-profile-role-badges{margin-top:8px}
+.member-profile-role-badge{max-width:none;padding:5px 9px;font-size:10px}
+
+/* White theme for public membership country-code sheets */
+.phone-number-field-public .phone-number-control{border-color:rgba(212,175,55,.35);background:#fff}
+.phone-number-field-public .phone-number-control:focus-within{border-color:#c9a227;box-shadow:0 0 0 3px rgba(201,162,39,.12)}
+.phone-number-field-public .phone-code-trigger{border-right-color:rgba(212,175,55,.25);background:#fafbf9;color:#1f2937}
+.phone-number-field-public .phone-code-trigger strong{color:#0e3b2b}
+.phone-number-field-public .phone-number-control>input{background:#fff!important;color:#1f2937!important}
+.phone-number-field-public .phone-number-control>input::placeholder{color:#7b867f}
+.phone-number-field-public .phone-code-popover{border-color:rgba(212,175,55,.35);background:#fff;color:#1f2937;box-shadow:0 20px 48px rgba(31,41,55,.18)}
+.phone-number-field-public .phone-code-popover>input{border-color:rgba(212,175,55,.3);background:#fafbf9;color:#1f2937}
+.phone-number-field-public .phone-code-options button{color:#1f2937}
+.phone-number-field-public .phone-code-options button:hover{background:#f8f2df}
+.phone-number-field-public .phone-code-options button strong{color:#0e3b2b}
+
+@media(max-width:600px){
+ .role-checkbox-picker{grid-template-columns:1fr}
+ .member-role-assignment-modal{max-height:94vh;padding:17px}
+ .confirm-dialog-card{padding:20px}
+}
