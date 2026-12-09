@@ -48,7 +48,8 @@ export default function WorkspaceDrawer({items,role,userLabel,heading="WORKSPACE
   const channel=supabase.channel("manager-application-alerts-"+userId)
    .on("postgres_changes",{event:"INSERT",schema:"public",table:"notifications",filter:"recipient_id=eq."+userId},(payload)=>{
     const item=payload.new as {title?:string;body?:string;kind?:string;related_id?:string};
-    if(item.kind==="application"&&!isManager)return;\n    if(!["application","event","announcement"].includes(item.kind||""))return;
+    if(item.kind==="application"&&!isManager)return;
+    if(!["application","event","announcement"].includes(item.kind||""))return;
     const options={body:item.body||"A new membership application is waiting for review.",icon:"/brand/jericho-crest.svg",badge:"/brand/jericho-crest.svg",tag:"jericho-"+(item.kind||"update")+"-"+(item.related_id||"new"),data:{url:item.kind==="application"?"/member/applications":item.kind==="event"?"/events":"/member/announcements"}};
     if("serviceWorker" in navigator)void navigator.serviceWorker.ready.then(registration=>registration.showNotification(item.title||"Jericho Breakers — New Member Application",options)).catch(()=>new Notification(item.title||"Jericho Breakers — New Member Application",options));
     else new Notification(item.title||"Jericho Breakers — New Member Application",options);
