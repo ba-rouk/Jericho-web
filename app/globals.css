@@ -1678,7 +1678,7 @@ body.has-member-layout-shell .workspace-nav-group-toggle:focus-visible {
 .role-checkbox-copy small{color:#94a99d;font-size:9px;line-height:1.35}
 .role-checkbox-option input:disabled{opacity:.45}
 .role-checkbox-mark{margin-left:auto;color:#d4af37;font-size:13px;font-weight:800}
-.role-checkbox-option:has(input:disabled){opacity:.65;cursor:not-allowed}
+.role-checkbox-option input:disabled{opacity:.65;cursor:not-allowed}
 .member-role-assignment-modal{width:min(570px,100%);max-height:90vh;overflow:auto;padding:22px;border:1px solid rgba(255,255,255,.15);border-radius:18px;background:#0e2a20;color:#f4f7f5;box-shadow:0 28px 80px rgba(0,0,0,.5)}
 .member-role-assignment-modal h2{margin:6px 0;color:#f4f7f5;font-size:21px}
 .member-role-assignment-modal>p{margin:0 0 12px;color:#a5b7ac;font-size:12px}
@@ -1999,12 +1999,12 @@ body.has-member-notifications-inbox .brand-copy strong,
 body.has-member-notifications-inbox .brand-copy small{color:#F4F1E8}
 body.has-member-notifications-inbox .site-footer{display:none}
 body.has-member-notifications-inbox .mobile-dock{background:rgba(8,28,21,.97);border-color:rgba(212,175,55,.24)}
-.member-workspace-page:has(.member-notifications-inbox){background:#081C15!important;color:#F4F1E8}
-.member-workspace-page:has(.member-notifications-inbox) .dashboard-welcome{
+body.has-member-notifications-inbox .member-workspace-page{background:#081C15!important;color:#F4F1E8}
+body.has-member-notifications-inbox .member-workspace-page .dashboard-welcome{
   background:linear-gradient(130deg,#0E2A20,#081C15)!important;border:1px solid rgba(212,175,55,.18);
 }
-.member-workspace-page:has(.member-notifications-inbox) .dashboard-welcome h1{color:#F4F1E8}
-.member-workspace-page:has(.member-notifications-inbox) .dashboard-welcome p{color:#B9C9BD}
+body.has-member-notifications-inbox .member-workspace-page .dashboard-welcome h1{color:#F4F1E8}
+body.has-member-notifications-inbox .member-workspace-page .dashboard-welcome p{color:#B9C9BD}
 .member-notifications-inbox{
   display:flex;flex-direction:column;gap:0;margin-top:18px;overflow:hidden;
   border:1px solid rgba(212,175,55,.22);border-radius:18px;background:#0E2A20;color:#F4F1E8;
