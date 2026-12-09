@@ -126,14 +126,16 @@ export default function MemberGalleryManager({userId,roles}:{userId:string;roles
   if(!canManage||busy)return;
   setBusy(true);setError("");setNotice("");
   try{
-   const albumId=creatingAlbum?await createAlbum():selectedAlbumId;
+   const wasCreatingAlbum=creatingAlbum;
+   const albumId=wasCreatingAlbum?await createAlbum():selectedAlbumId;
    if(!albumId)throw new Error("Select an album or create a new one first.");
-   if(!files.length)throw new Error("Choose one or more images to upload.");
+   if(!files.length){if(wasCreatingAlbum){setNotice("Album created. You can add its photos at any time.");return;}throw new Error("Choose one or more images to upload.");}
    if(files.some(file=>!file.type.startsWith("image/")))throw new Error("Only image files are accepted.");
    if(files.some(file=>file.size>50*1024*1024))throw new Error("Each image must be 50 MB or smaller.");
    const targetAlbum=albums.find(album=>album.id===albumId);
-   const visibility=creatingAlbum?newVisibility:(targetAlbum?.visibility||"public");
-   const firstOrder=albumPhotos.reduce((max,photo)=>Math.max(max,photo.sort_order),-1)+1;
+   const visibility=wasCreatingAlbum?newVisibility:(targetAlbum?.visibility||"public");
+   const hadAlbumCover=wasCreatingAlbum?Boolean(newCover):Boolean(targetAlbum?.cover_url);
+   const firstOrder=photos.filter(photo=>photo.album_id===albumId).reduce((max,photo)=>Math.max(max,photo.sort_order),-1)+1;
    const uploaded:string[]=[];
    const errors:string[]=[];
    for(let start=0;start<files.length;start+=3){
@@ -144,9 +146,7 @@ export default function MemberGalleryManager({userId,roles}:{userId:string;roles
     const rows=uploaded.map((path,index)=>({album_id:albumId,media_url:path,visibility,is_published:true,sort_order:firstOrder+index,uploaded_by:userId}));
     const {error:insertError}=await db.from("gallery_photos").insert(rows);
     if(insertError){await db.storage.from(getBucket(visibility)).remove(uploaded);throw insertError;}
-    if(!targetAlbum?.cover_url&&!creatingAlbum){
-     await db.from("gallery_albums").update({cover_url:uploaded[0]}).eq("id",albumId);
-    }
+    if(!hadAlbumCover)await db.from("gallery_albums").update({cover_url:uploaded[0]}).eq("id",albumId);
    }
    if(errors.length)throw new Error(`${uploaded.length} photos uploaded; ${errors.length} failed. ${errors[0]}`);
    setFiles([]);setNotice(`${uploaded.length} independent photo${uploaded.length===1?"":"s"} added to the album.`);
@@ -243,6 +243,9 @@ export default function MemberGalleryManager({userId,roles}:{userId:string;roles
    const {error:updateError}=await db.from("gallery_photos").update({album_id:target.id,visibility:target.visibility,media_url:nextPath,sort_order:lastOrder,updated_at:new Date().toISOString()}).eq("id",photo.id);
    if(updateError){if(nextPath!==photo.media_url)await db.storage.from(getBucket(target.visibility)).remove([nextPath]);throw updateError;}
    if(nextPath!==photo.media_url)await db.storage.from(getBucket(photo.visibility)).remove([photo.media_url]);
+   const sourceAlbum=albums.find(album=>album.id===photo.album_id);
+   if(sourceAlbum?.cover_url===photo.media_url){const replacement=photos.find(item=>item.album_id===photo.album_id&&item.id!==photo.id);await db.from("gallery_albums").update({cover_url:replacement?.media_url||null}).eq("id",photo.album_id);}
+   if(!target.cover_url)await db.from("gallery_albums").update({cover_url:nextPath}).eq("id",target.id);
    setMovePhotoId("");setMoveAlbumId("");setNotice("Photo moved to the selected album.");await refresh(target.id);
   }catch(e){setError(e instanceof Error?e.message:"Photo could not be moved.");}
   finally{setBusy(false);}
@@ -280,7 +283,7 @@ export default function MemberGalleryManager({userId,roles}:{userId:string;roles
     <label className="field-label">Album visibility<select className={input} value={newVisibility} onChange={event=>setNewVisibility(event.target.value as "public"|"members")}><option value="public">Public</option><option value="members">Members only</option></select></label>
     <label className="field-label">Album cover image<input className={input} type="file" accept="image/*" onChange={event=>setNewCover(event.target.files?.[0]||null)}/></label>
    </div>}
-   {fieldFiles()}
+   <p className="member-gallery-upload-hint">Select an album, then add as many images as you need. Large files are optimized before upload to make publishing faster.</p>
    <label className="field-label">Choose photos<input className={input} type="file" accept="image/*" multiple onChange={event=>setFiles(Array.from(event.target.files||[]))}/></label>
    {previews.length>0&&<div className="member-gallery-upload-previews">{previews.map((item,index)=><div key={item.url}><img src={item.url} alt={item.file.name}/><span>{index+1}. {item.file.name}</span><button type="button" onClick={()=>setFiles(current=>current.filter((_,i)=>i!==index))}>Remove</button></div>)}</div>}
    <button type="button" className="button button-primary" disabled={busy} onClick={()=>void uploadSelectedPhotos()}>{busy?"Uploading…":"Upload photos to album"}</button>
@@ -306,5 +309,4 @@ export default function MemberGalleryManager({userId,roles}:{userId:string;roles
   {movePhotoId&&<div className="member-management-modal-backdrop" role="presentation" onClick={event=>{if(event.target===event.currentTarget)setMovePhotoId("");}}><div className="member-management-form member-management-modal" role="dialog" aria-modal="true" aria-label="Move photo to another album"><h3>Move photo</h3><label className="field-label">Destination album<select className={input} value={moveAlbumId} onChange={event=>setMoveAlbumId(event.target.value)}>{albums.filter(album=>album.id!==photos.find(photo=>photo.id===movePhotoId)?.album_id).map(album=><option key={album.id} value={album.id}>{album.title}</option>)}</select></label><div className="manager-actions"><button type="button" className="button button-primary" disabled={busy||!moveAlbumId} onClick={()=>void movePhoto()}>Move photo</button><button type="button" className="button button-secondary" onClick={()=>setMovePhotoId("")}>Cancel</button></div></div></div>}
  </section>;
 
- function fieldFiles(){return <p className="member-gallery-upload-hint">Select an album, then add as many images as you need. Large files are optimized before upload to make publishing faster.</p>;}
 }
