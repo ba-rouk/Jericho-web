@@ -18,6 +18,7 @@ function favoriteStorageKey(scope:string){return "jericho:gallery-favorites:"+sc
 export default function GalleryLightbox({photos,initialIndex,title,favoriteScope,onClose}:Props){
  const [index,setIndex]=useState(()=>getNextGalleryPhotoIndex(initialIndex,0,photos.length));
  const [favorites,setFavorites]=useState<string[]>([]);
+ const [favoritesReady,setFavoritesReady]=useState(false);
  const [notice,setNotice]=useState("");
  const touchStartX=useRef<number|null>(null);
  const current=photos[index]??null;
@@ -30,11 +31,13 @@ export default function GalleryLightbox({photos,initialIndex,title,favoriteScope
    const parsed=stored?JSON.parse(stored):[];
    if(Array.isArray(parsed))setFavorites(parsed.filter((value):value is string=>typeof value==="string"));
   }catch{setFavorites([]);}
+  finally{setFavoritesReady(true);}
  },[favoriteScope]);
 
  useEffect(()=>{
+  if(!favoritesReady)return;
   try{window.localStorage.setItem(favoriteStorageKey(favoriteScope),JSON.stringify(favorites));}catch{}
- },[favorites,favoriteScope]);
+ },[favorites,favoritesReady,favoriteScope]);
 
  useEffect(()=>{
   const previous=document.body.style.overflow;
@@ -101,7 +104,7 @@ export default function GalleryLightbox({photos,initialIndex,title,favoriteScope
     <button type="button" onClick={()=>void share()} aria-label="Share photo"><span aria-hidden="true">↪</span></button>
    </div>
   </header>
-  <div className="gallery-lightbox-stage" onTouchStart={event=>{touchStartX.current=event.changedTouches[0]?.clientX??null;}} onTouchEnd={event=>swipeEnd(event.changedTouches[0]?.clientX??0)} onPointerDown={event=>{if(event.pointerType!=="mouse")touchStartX.current=event.clientX;}} onPointerUp={event=>{if(event.pointerType!=="mouse")swipeEnd(event.clientX);}}>
+  <div className="gallery-lightbox-stage" onTouchStart={event=>{touchStartX.current=event.changedTouches[0]?.clientX??null;}} onTouchEnd={event=>swipeEnd(event.changedTouches[0]?.clientX??0)}>
    <button className="gallery-lightbox-arrow prev" type="button" onClick={()=>setIndex(value=>getNextGalleryPhotoIndex(value,-1,photos.length))} disabled={index<=0} aria-label="Previous photo">‹</button>
    <img className="gallery-lightbox-image" src={current.url} alt={current.alt||title||"Gallery photograph"} draggable={false}/>
    <button className="gallery-lightbox-arrow next" type="button" onClick={()=>setIndex(value=>getNextGalleryPhotoIndex(value,1,photos.length))} disabled={index>=photos.length-1} aria-label="Next photo">›</button>
