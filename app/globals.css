@@ -1862,3 +1862,17 @@ body:has(.member-layout-shell) .workspace-nav-group-toggle:focus-visible {
  .member-event-row{min-width:180px}
  .member-event-row>img{width:66px;height:58px}
 }
+
+
+/* Action menus render in a body portal so table overflow never clips them. */
+.member-action-menu{position:relative;display:inline-flex;vertical-align:middle}
+.member-action-menu-trigger{list-style:none;cursor:pointer;width:32px;height:32px;display:grid;place-items:center;border:1px solid rgba(255,255,255,.16);border-radius:9px;color:#fff;background:#0E2A20;font-size:21px;line-height:1}
+.member-action-menu-trigger[aria-expanded=true]{border-color:rgba(212,175,55,.65);color:#D4AF37}
+.member-action-menu-popover.member-action-menu-portal{z-index:10050;min-width:200px;max-width:min(280px,calc(100vw - 24px));max-height:min(280px,calc(100vh - 24px));overflow-y:auto;padding:5px;border:1px solid rgba(255,255,255,.16);border-radius:11px;background:#0B2119;box-shadow:0 18px 42px rgba(0,0,0,.5)}
+.jericho-event-card--cover{position:relative;isolation:isolate;display:flex;align-items:flex-end;min-height:320px;aspect-ratio:4/3;background-color:#102d22;background-position:center;background-size:cover;color:#fff}
+.jericho-event-card--cover .jericho-event-shade{position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,rgba(4,18,13,.12) 0%,rgba(4,18,13,.38) 38%,rgba(4,18,13,.9) 100%)}
+.jericho-event-card--cover .jericho-event-content{width:100%;padding:22px;color:#fff}
+.jericho-event-card--cover .jericho-event-content .eyebrow,.jericho-event-card--cover .jericho-event-content h2,.jericho-event-card--cover .jericho-event-content p,.jericho-event-card--cover .jericho-event-content small{color:#fff;text-shadow:0 1px 10px rgba(0,0,0,.35)}
+.jericho-event-card--cover .jericho-event-content h2{font-size:clamp(23px,3vw,34px);line-height:1.1}
+.jericho-event-card--cover .jericho-event-content p{max-width:54ch;margin:8px 0 14px}
+@media(max-width:640px){.jericho-event-card--cover{min-height:300px;aspect-ratio:3/4}.jericho-event-card--cover .jericho-event-content{padding:18px}}
