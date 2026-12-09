@@ -1362,8 +1362,8 @@ body:has(.member-layout-shell) .workspace-nav-group-toggle:focus-visible {
 .album-lightbox-arrow.prev{left:22px}.album-lightbox-arrow.next{right:22px}
 .album-lightbox-download{position:absolute;bottom:22px;left:50%;transform:translateX(-50%);padding:11px 18px;border:1px solid rgba(255,255,255,.55);background:transparent;color:white;font-size:10px;font-weight:700;letter-spacing:.18em;cursor:pointer}
 .album-lightbox-download span{margin-right:7px;font-size:15px}
-@media(min-width:768px){.album-masonry-grid{column-count:3;column-gap:10px}.album-masonry-item{margin-bottom:10px}.album-photos-section{padding:42px 30px 100px}}
-@media(min-width:1280px){.album-masonry-grid{column-count:4;column-gap:12px}.album-masonry-item{margin-bottom:12px}}
+@media(min-width:768px){.album-masonry-grid{column-count:3;column-gap:8px}.album-masonry-item{margin-bottom:8px}.album-photos-section{padding:42px 30px 100px}}
+@media(min-width:1024px){.album-masonry-grid{column-count:4;column-gap:8px}.album-masonry-item{margin-bottom:8px}}
 @media(max-width:640px){
  .album-hero{height:74svh;min-height:520px;max-height:760px}
  .album-hero-copy{width:calc(100% - 44px)}
@@ -1956,8 +1956,8 @@ body:has(.member-layout-shell) .workspace-nav-group-toggle:focus-visible {
 .member-gallery-photo-menu .member-action-menu>summary {
   background:rgba(5,19,13,.84);border-color:rgba(255,255,255,.25);backdrop-filter:blur(10px);
 }
-@media(min-width:768px){.member-gallery-photo-grid{column-count:3;column-gap:10px}.member-gallery-photo-card{margin-bottom:10px}}
-@media(min-width:1280px){.member-gallery-photo-grid{column-count:4;column-gap:12px}.member-gallery-photo-card{margin-bottom:12px}}
+@media(min-width:768px){.member-gallery-photo-grid{column-count:3;column-gap:8px}.member-gallery-photo-card{margin-bottom:8px}}
+@media(min-width:1024px){.member-gallery-photo-grid{column-count:4;column-gap:8px}.member-gallery-photo-card{margin-bottom:8px}}
 @media(max-width:640px){
  .gallery-lightbox-header{flex-basis:60px;min-height:60px;padding:0 12px}
  .gallery-lightbox-stage{padding:12px 44px}
@@ -1968,8 +1968,8 @@ body:has(.member-layout-shell) .workspace-nav-group-toggle:focus-visible {
  .gallery-lightbox-icon.back small{display:none}
  .gallery-lightbox-actions{gap:6px}
  .gallery-lightbox-actions button{width:38px;min-width:38px;min-height:38px}
- .member-gallery-photo-grid{column-gap:6px}
- .member-gallery-photo-card{margin-bottom:6px}
+ .member-gallery-photo-grid{column-gap:8px}
+ .member-gallery-photo-card{margin-bottom:8px}
 }
 
 
