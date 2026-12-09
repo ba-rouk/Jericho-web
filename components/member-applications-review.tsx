@@ -35,6 +35,7 @@ export default function MemberApplicationsReview({initial,roles}:{initial:Applic
    if(error)throw error;
    setItems(previous=>previous.filter(application=>application.id!==item.id));
    setPreview(current=>current?.id===item.id?null:current);
+   setAssigning(current=>current?.id===item.id?null:current);
    setNotice(status==="approved"?"Application approved. The selected roles have been assigned.":"Application rejected.");
   }catch(error){setNotice(error instanceof Error?error.message:"Could not update the application.");}
   finally{setBusy("");}
