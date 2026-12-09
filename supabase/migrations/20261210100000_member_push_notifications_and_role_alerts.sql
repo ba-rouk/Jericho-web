@@ -88,13 +88,13 @@ $$;
 
 drop trigger if exists events_notify_active_members on public.events;
 create trigger events_notify_active_members
-after insert or update of status on public.events
+after insert or update on public.events
 for each row
 execute function app_private.notify_active_members_about_published_content();
 
 drop trigger if exists announcements_notify_active_members on public.announcements;
 create trigger announcements_notify_active_members
-after insert or update of status on public.announcements
+after insert or update on public.announcements
 for each row
 execute function app_private.notify_active_members_about_published_content();
 
