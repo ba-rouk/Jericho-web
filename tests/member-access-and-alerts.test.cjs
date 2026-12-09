@@ -89,7 +89,7 @@ test("public and member galleries share the full-screen lightbox and preserve im
   assert.match(publicGallery, /<GalleryLightbox/);
   assert.match(memberGallery, /<GalleryLightbox/);
   assert.match(styles, /\.album-masonry-grid\{column-count:2/);
-  assert.match(styles, /\.member-gallery-photo-grid\{column-count:2/);
+  assert.match(styles, /\.member-gallery-photo-grid\\s*\\{[^}]*column-count:2/);
   assert.doesNotMatch(styles, /\.member-gallery-photo-card\{[^}]*aspect-ratio:4\/3/);
 });
 
