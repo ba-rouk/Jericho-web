@@ -1876,3 +1876,15 @@ body:has(.member-layout-shell) .workspace-nav-group-toggle:focus-visible {
 .jericho-event-card--cover .jericho-event-content h2{font-size:clamp(23px,3vw,34px);line-height:1.1}
 .jericho-event-card--cover .jericho-event-content p{max-width:54ch;margin:8px 0 14px}
 @media(max-width:640px){.jericho-event-card--cover{min-height:300px;aspect-ratio:3/4}.jericho-event-card--cover .jericho-event-content{padding:18px}}
+
+.member-event-image-preview{display:flex;align-items:flex-start;gap:12px;flex-wrap:wrap;margin:12px 0 4px}
+.member-event-preview-card{position:relative;isolation:isolate;display:flex;align-items:flex-end;width:min(100%,520px);min-height:250px;aspect-ratio:16/9;overflow:hidden;border:1px solid rgba(255,255,255,.16);border-radius:14px;background-color:#102d22;background-position:center;background-size:cover}
+.member-event-preview-shade{position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,rgba(4,18,13,.12),rgba(4,18,13,.9))}
+.member-event-preview-copy{width:100%;padding:18px;color:#fff}
+.member-event-preview-copy span{display:block;color:#e6d7a8;font-size:10px;font-weight:700;letter-spacing:.14em;text-transform:uppercase}
+.member-event-preview-copy strong{display:block;margin:8px 0;color:#fff;font-family:Georgia,"Times New Roman",serif;font-size:clamp(22px,4vw,32px);line-height:1.1}
+.member-event-preview-copy p{margin:0 0 10px;color:rgba(255,255,255,.92);font-size:13px}
+.member-event-preview-copy small{color:rgba(255,255,255,.88);font-size:11px}
+.choir-rules-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.choir-rules-heading h3{margin-top:8px}
+@media(max-width:600px){.member-event-preview-card{aspect-ratio:3/4;min-height:280px}.choir-rules-heading{flex-wrap:wrap}}
