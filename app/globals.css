@@ -1827,3 +1827,38 @@ body:has(.member-layout-shell) .workspace-nav-group-toggle:focus-visible {
  .custom-date-weekday{height:30px;font-size:10px}
  .custom-time-options button{min-height:40px;font-size:12px}
 }
+
+
+/* Member directory creation, approvals, event posters and live rule management. */
+.member-directory-heading{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:10px}
+.member-directory-heading h2{margin:0;color:#F4F7F5}
+.member-directory-heading .button{flex:0 0 auto}
+.member-status-pill{display:inline-flex;align-items:center;padding:4px 8px;border:1px solid rgba(255,255,255,.14);border-radius:999px;background:rgba(255,255,255,.05);color:#C5D2CB;font-size:10px;font-weight:650;text-transform:capitalize}
+.member-status-pill.is-active{border-color:rgba(16,185,129,.35);background:rgba(16,185,129,.1);color:#8CE0B9}
+.member-status-pill.is-pending{border-color:rgba(212,175,55,.36);background:rgba(212,175,55,.1);color:#E7D28C}
+.member-create-account-modal{width:min(600px,100%);max-height:min(92vh,820px);overflow:auto;padding:22px}
+.member-create-account-modal h3{margin:5px 0 18px;color:#F4F7F5;font-size:21px}
+.member-create-account-modal .field-label{display:block;margin:12px 0 7px;color:#D4AF37;font-size:12px;font-weight:650}
+.member-create-account-modal .form-field{width:100%;background:#081C15;color:#F4F7F5;border:1px solid rgba(255,255,255,.16);border-radius:10px}
+.member-create-account-modal .manager-actions{display:flex;justify-content:flex-end;gap:9px;margin-top:20px}
+.member-role-assignment-modal>p{margin:0 0 12px;color:#A3B8AE}
+.member-role-assignment-modal .manager-actions{display:flex;justify-content:flex-end;gap:9px;margin-top:20px}
+.member-event-image-preview{display:flex;align-items:flex-start;gap:12px;flex-wrap:wrap;margin:12px 0 4px}
+.member-event-image-preview img{display:block;width:min(100%,360px);max-height:220px;object-fit:cover;border:1px solid rgba(255,255,255,.16);border-radius:14px;background:#081C15}
+.member-event-row{display:flex;align-items:flex-start;gap:11px;min-width:220px}
+.member-event-row>img{width:82px;height:66px;flex:0 0 auto;object-fit:cover;border:1px solid rgba(255,255,255,.15);border-radius:9px;background:#081C15}
+.member-event-row>div{min-width:0}
+.member-event-row strong{display:block;color:#F4F7F5}
+.member-event-row small{display:block;margin-top:5px;color:#A3B8AE!important;white-space:normal;max-width:360px}
+.member-rule-active-toggle{display:flex;align-items:center;gap:9px;margin:12px 0;color:#D4AF37;font-size:12px;cursor:pointer}
+.member-rule-active-toggle input{width:16px;height:16px;accent-color:#D4AF37}
+.member-announcement-title{display:block;color:#F4F7F5!important;font-size:13px;font-weight:700}
+.member-announcement-body{display:block;margin-top:5px;color:#A3B8AE!important;font-size:11px;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere}
+.member-workspace-page .member-management-table td .member-announcement-title{color:#F4F7F5!important}
+.member-workspace-page .member-management-table td .member-announcement-body{color:#A3B8AE!important}
+@media(max-width:600px){
+ .member-directory-heading{align-items:flex-start;flex-wrap:wrap}
+ .member-create-account-modal{max-height:95vh;padding:16px}
+ .member-event-row{min-width:180px}
+ .member-event-row>img{width:66px;height:58px}
+}
