@@ -2,6 +2,7 @@
 import {FormEvent,useState} from "react";
 import {createClient} from "@/lib/supabase/client";
 import PhoneNumberField from "@/components/phone-number-field";
+import CustomSelect from "@/components/custom-select";
 
 const rules=[
  ["Be on time","Arrive early enough to settle, warm up and be ready when rehearsal or an event begins."],
@@ -40,10 +41,10 @@ export default function MemberApplicationForm(){
  }
  return <form className="application-form" onSubmit={submit}>
   <label className="field-label">Full name<input className="form-field" required maxLength={120} value={name} onChange={e=>setName(e.target.value)} autoComplete="name"/></label>
-  <PhoneNumberField label="Phone number" value={phone} onChange={updatePhone} required placeholder="Enter phone number"/>
-  <PhoneNumberField label="WhatsApp number" value={whatsapp} onChange={value=>{setWhatsapp(value);setSameAsPhone(false);}} placeholder="Enter WhatsApp number"/>
+  <PhoneNumberField theme="public" label="Phone number" value={phone} onChange={updatePhone} required placeholder="Enter phone number"/>
+  <PhoneNumberField theme="public" label="WhatsApp number" value={whatsapp} onChange={value=>{setWhatsapp(value);setSameAsPhone(false);}} placeholder="Enter WhatsApp number"/>
   <label className="same-phone-option"><input type="checkbox" checked={sameAsPhone} onChange={e=>{setSameAsPhone(e.target.checked);if(e.target.checked)setWhatsapp(phone);}}/><span>Same as phone number</span></label>
-  <label className="field-label">Voice part<select className="form-field" value={part} onChange={e=>setPart(e.target.value)}><option value="soprano">Soprano</option><option value="alto">Alto</option><option value="tenor">Tenor</option><option value="bass">Bass</option><option value="other">Not sure / Other</option></select></label>
+  <label className="field-label">Voice part<CustomSelect theme="public" value={part} onChange={setPart} options={[{value:"soprano",label:"Soprano"},{value:"alto",label:"Alto"},{value:"tenor",label:"Tenor"},{value:"bass",label:"Bass"},{value:"other",label:"Not sure / Other"}]}/></label>
   <label className="field-label">Tell us about yourself<textarea className="form-field" rows={4} maxLength={1500} value={message} onChange={e=>setMessage(e.target.value)} placeholder="Your experience, motivation or anything the choir should know…"/></label>
   <section className="choir-rules"><span className="eyebrow">CHOIR COMMITMENT</span><h3>Read and agree to our choir rules</h3><p>These expectations support discipline, unity and musical growth. The discipline committee may review and update the wording as choir needs evolve.</p>
    {rules.map(([title,description],i)=><label className="rule-check" key={title}><input type="checkbox" checked={accepted.includes(title)} onChange={e=>toggle(title,e.target.checked)}/><span><strong>{i+1}. {title}</strong><small>{description}</small></span></label>)}
