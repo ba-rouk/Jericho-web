@@ -48,8 +48,8 @@ export default function ProfileSettings({email,initialName,initialPhone,initialP
   setAlertBusy(true);setError("");setStatus("");
   try{
    const supabase=createClient();const {data:{user}}=await supabase.auth.getUser();if(!user)throw new Error("Please sign in again.");
-   if(alertsEnabled){await disableManagerBrowserAlerts(supabase,user.id);setAlertsEnabled(false);setStatus("Manager alerts are disabled for this account.");}
-   else{const result=await enableManagerBrowserAlerts(supabase,user.id);setAlertsEnabled(true);setStatus(result.pushReady?"Background browser push is enabled on this device.":"Browser alerts are enabled. Background push delivery becomes available when VAPID server keys are configured.");}
+   if(alertsEnabled){await disableManagerBrowserAlerts(supabase,user.id);setAlertsEnabled(false);window.dispatchEvent(new CustomEvent("jericho:alerts-updated",{detail:{enabled:false}}));setStatus("Manager alerts are disabled for this account.");}
+   else{const result=await enableManagerBrowserAlerts(supabase,user.id);setAlertsEnabled(true);window.dispatchEvent(new CustomEvent("jericho:alerts-updated",{detail:{enabled:true}}));setStatus(result.pushReady?"Background browser push is enabled on this device.":"Browser alerts are enabled. Background push delivery becomes available when VAPID server keys are configured.");}
   }catch(e){setError(e instanceof Error?e.message:"Could not update notification settings.");}
   finally{setAlertBusy(false);}
  }
