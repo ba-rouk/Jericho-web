@@ -15,14 +15,14 @@ function splitPhone(value:string){
  const match=[...countryCodes].sort((a,b)=>b.code.length-a.code.length).find(country=>trimmed.startsWith(country.code));
  return match?{code:match.code,number:trimmed.slice(match.code.length).replace(/\D/g,"")}: {code:"+250",number:trimmed.replace(/^\+/,"").replace(/\D/g,"")};
 }
-export default function PhoneNumberField({label,value,onChange,required=false,placeholder="Phone number"}:{label:string;value:string;onChange:(value:string)=>void;required?:boolean;placeholder?:string}){
+export default function PhoneNumberField({label,value,onChange,required=false,placeholder="Phone number",theme="member"}:{label:string;value:string;onChange:(value:string)=>void;required?:boolean;placeholder?:string;theme?:"member"|"public"}){
  const parsed=useMemo(()=>splitPhone(value),[value]);
  const [code,setCode]=useState(parsed.code),[number,setNumber]=useState(parsed.number),[open,setOpen]=useState(false),[search,setSearch]=useState("");
  useEffect(()=>{setCode(parsed.code);setNumber(parsed.number);},[parsed.code,parsed.number]);
  const selected=countryCodes.find(country=>country.code===code)??countryCodes[0];
  const matches=countryCodes.filter(country=>(country.name+" "+country.code).toLowerCase().includes(search.toLowerCase())).slice(0,12);
  const publish=(nextCode:string,nextNumber:string)=>onChange(nextNumber?nextCode+nextNumber.replace(/\D/g,""):"");
- return <div className="phone-number-field">
+ return <div className={["phone-number-field",theme==="public"?"phone-number-field-public":"phone-number-field-member"].join(" ")}>
   <span className="field-label-text">{label}</span>
   <div className="phone-number-control">
    <div className="phone-code-wrap">
