@@ -1,6 +1,8 @@
 "use client";
 import {useEffect,useState,type KeyboardEvent} from "react";
 import {createClient} from "@/lib/supabase/client";
+import RoleCheckboxPicker,{type RoleChoice} from "@/components/role-checkbox-picker";
+import ConfirmDialog,{useConfirmDialog} from "@/components/confirm-dialog";
 
 type Application={
  id:string;user_id:string;full_name:string;phone:string|null;phone_number?:string|null;whatsapp_number?:string|null;
@@ -16,7 +18,7 @@ export default function MemberApplicationsReview({initial,roles}:{initial:Applic
  const [items,setItems]=useState(initial),[selectedRole,setSelectedRole]=useState<Record<string,string>>({}),[busy,setBusy]=useState(""),[notice,setNotice]=useState("");
  const [preview,setPreview]=useState<Application|null>(null),[autoPrint,setAutoPrint]=useState(false);
  useEffect(()=>{if(autoPrint&&preview){setAutoPrint(false);requestAnimationFrame(()=>window.print());}},[autoPrint,preview]);
- async function review(item:Application,status:"approved"|"rejected"){
+ async function review(item:Application,status:"approved"|"rejected",roleSelection:string[]=[]){
   setBusy(item.id);setNotice("");
   try{
    const supabase=createClient();const {data:{user}}=await supabase.auth.getUser();if(!user)throw new Error("Please sign in again.");
@@ -26,7 +28,7 @@ export default function MemberApplicationsReview({initial,roles}:{initial:Applic
    if(error)throw error;
    setItems(previous=>previous.filter(application=>application.id!==item.id));
    setPreview(current=>current?.id===item.id?null:current);
-   setNotice(status==="approved"?"Application approved. The member profile is now active and the selected choir role has been assigned.":"Application rejected.");
+   setNotice(status==="approved"?"Application approved. The selected roles have been assigned.":"Application rejected.");
   }catch(error){setNotice(error instanceof Error?error.message:"Could not update the application.");}
   finally{setBusy("");}
  }
@@ -37,7 +39,7 @@ export default function MemberApplicationsReview({initial,roles}:{initial:Applic
    {items.map(item=><tr key={item.id} tabIndex={0} role="button" aria-label={"View application for "+item.full_name} onClick={()=>setPreview(item)} onKeyDown={event=>rowKeyDown(event,item)}>
     <td><div className="member-directory-person">{item.profiles?.avatar_url?<img src={item.profiles.avatar_url} alt=""/>:<span className="member-directory-avatar">{(item.full_name||"A").trim().slice(0,1).toUpperCase()}</span>}<div><strong title={item.full_name}>{item.full_name}</strong><small title={applicationEmail(item)}>{applicationEmail(item)}</small></div></div></td>
     <td>{item.voice_part||"—"}</td><td>{new Date(item.created_at).toLocaleDateString()}</td><td><span className="application-status-pill">Pending</span></td>
-    <td className="member-action-cell" onClick={event=>event.stopPropagation()}><details className="member-application-actions-menu"><summary aria-label={"Actions for "+item.full_name}>⋮</summary><div className="member-action-menu-popover member-application-actions-popover"><label>Assign role<select className="form-field" value={selectedRole[item.id]||"singer"} onChange={event=>setSelectedRole(current=>({...current,[item.id]:event.target.value}))}>{roleOptions.filter(role=>roles.includes("manager")||role!=="manager").map(role=><option key={role} value={role}>{roleName(role)}</option>)}</select></label><button type="button" disabled={!!busy} onClick={()=>void review(item,"approved")}>{busy===item.id?"Saving…":"Approve & assign role"}</button><button type="button" className="is-destructive" disabled={!!busy} onClick={()=>{if(confirm("Reject this membership application?"))void review(item,"rejected");}}>Reject application</button><button type="button" disabled={!!busy} onClick={()=>{setPreview(item);setAutoPrint(true);}}>Download PDF</button></div></details></td>
+    <td className="member-action-cell" onClick={event=>event.stopPropagation()}><details className="member-application-actions-menu"><summary aria-label={"Actions for "+item.full_name}>⋮</summary><div className="member-action-menu-popover member-application-actions-popover"><button type="button" disabled={!!busy} onClick={()=>{setSelectedRoles(current=>({...current,[item.id]:current[item.id]||["singer"]}));setAssigning(item);}}>Approve & assign roles</button><button type="button" className="is-destructive" disabled={!!busy} onClick={async()=>{if(await confirm("Reject this membership application?",{title:"Reject application",confirmLabel:"Reject application"}))await review(item,"rejected");}}>Reject application</button><button type="button" disabled={!!busy} onClick={()=>{setPreview(item);setAutoPrint(true);}}>Download PDF</button></div></details></td>
    </tr>)}
   </tbody></table></div>
   {!items.length&&<p className="member-applications-empty">No pending applications. New applications will appear here automatically.</p>}
@@ -60,5 +62,13 @@ export default function MemberApplicationsReview({initial,roles}:{initial:Applic
     </article>
    </div>
   </div>}
+  {assigning&&<div className="member-role-modal-backdrop" role="presentation" onMouseDown={event=>{if(event.target===event.currentTarget)setAssigning(null);}}>
+   <section className="member-role-assignment-modal" role="dialog" aria-modal="true" aria-labelledby="application-role-heading">
+    <span className="eyebrow">MEMBERSHIP APPROVAL</span><h2 id="application-role-heading">Assign roles</h2><p>{assigning.full_name}</p>
+    <RoleCheckboxPicker options={roleChoices} value={selectedRoles[assigning.id]||["singer"]} onChange={value=>setSelectedRoles(current=>({...current,[assigning.id]:value}))} disabledValues={roles.includes("manager")?[]:["manager"]}/>
+    <div className="member-role-assignment-actions"><button type="button" className="button button-secondary" onClick={()=>setAssigning(null)}>Cancel</button><button type="button" className="button button-primary" disabled={!!busy||!(selectedRoles[assigning.id]||["singer"]).length} onClick={()=>void review(assigning,"approved",selectedRoles[assigning.id]||["singer"])}>{busy===assigning.id?"Approving…":"Approve member"}</button></div>
+   </section>
+  </div>}
+  <ConfirmDialog dialog={confirmDialog} onResolve={resolveConfirm}/>
  </section>;
 }
