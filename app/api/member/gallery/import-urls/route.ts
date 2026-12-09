@@ -89,9 +89,9 @@ export async function POST(request:Request){
     const path=`albums/${albumId}/import-${Date.now()}-${index+offset}.${image.extension}`;
     const {error:storageError}=await supabase.storage.from(bucket).upload(path,new Uint8Array(image.buffer),{upsert:false,contentType:image.contentType});
     if(storageError)throw storageError;
-    if(!firstImportedPath)firstImportedPath=path;
     const {error:rowError}=await supabase.from("gallery_photos").insert({album_id:albumId,media_url:path,visibility,is_published:true,sort_order:nextOrder++,uploaded_by:user.id});
     if(rowError){await supabase.storage.from(bucket).remove([path]);throw rowError;}
+    if(!firstImportedPath)firstImportedPath=path;
     uploaded++;
    }));
    for(const item of batch)if(item.status==="rejected")failures.push(item.reason instanceof Error?item.reason.message:"An image URL could not be imported.");
