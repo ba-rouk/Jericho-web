@@ -72,11 +72,11 @@ async function dispatchManagerAlerts(application:any){
  }
  const publicVapid=process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY;
  const privateVapid=process.env.VAPID_PRIVATE_KEY;
- const vapidPublic=process.env.VAPID_PUBLIC_KEY||publicVapid;
+ const vapidSubject=process.env.VAPID_SUBJECT;
  const targets=managers.filter(manager=>manager.alerts_enabled).map(manager=>manager.userId);
- if(targets.length&&publicVapid&&privateVapid&&vapidPublic){
+ if(targets.length&&publicVapid&&privateVapid&&vapidSubject){
   try{
-   webpush.setVapidDetails(process.env.VAPID_SUBJECT||"mailto:admin@jerichobreakers.org",vapidPublic,privateVapid);
+   webpush.setVapidDetails(vapidSubject,publicVapid,privateVapid);
    const {data:subscriptions,error:subscriptionError}=await admin.from("push_subscriptions").select("id,user_id,endpoint,p256dh,auth_secret").in("user_id",targets);
    if(subscriptionError)throw subscriptionError;
    const payload=JSON.stringify({title:"Jericho Breakers — New Member Application",body:application.full_name+" applied to join as "+application.voice_part+". Tap to review.",url:"/member/applications",tag:"member-application-"+application.id});
