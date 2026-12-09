@@ -2,6 +2,7 @@
 import {useState,type FormEvent} from "react";
 import {createClient} from "@/lib/supabase/client";
 import PhoneNumberField from "@/components/phone-number-field";
+import CustomSelect from "@/components/custom-select";
 import {disableManagerBrowserAlerts,enableManagerBrowserAlerts} from "@/lib/push-client";
 
 type Props={
@@ -61,7 +62,7 @@ export default function ProfileSettings({email,initialName,initialPhone,initialP
     <label className="field-label">Email address<input className="form-field" value={email} disabled readOnly/></label>
     <div className="profile-settings-two-col"><PhoneNumberField label="Phone number" value={phone} onChange={value=>{setPhone(value);if(sameAsPhone)setWhatsapp(value);}} placeholder="Phone number"/><PhoneNumberField label="WhatsApp number" value={whatsapp} onChange={value=>{setWhatsapp(value);setSameAsPhone(false);}} placeholder="WhatsApp number"/></div>
     <label className="same-phone-option"><input type="checkbox" checked={sameAsPhone} onChange={e=>{setSameAsPhone(e.target.checked);if(e.target.checked)setWhatsapp(phone);}}/><span>Same as phone number</span></label>
-    <label className="field-label">Voice part<select className="form-field" value={voicePart} onChange={e=>setVoicePart(e.target.value)}><option value="">Not assigned</option>{["soprano","alto","tenor","bass","other"].map(x=><option key={x} value={x}>{x[0].toUpperCase()+x.slice(1)}</option>)}</select></label>
+    <label className="field-label">Voice part<CustomSelect value={voicePart} onChange={setVoicePart} placeholder="Not assigned" options={[{value:"",label:"Not assigned"},...["soprano","alto","tenor","bass","other"].map(x=>({value:x,label:x[0].toUpperCase()+x.slice(1)}))]}/></label>
     <label className="field-label">Short bio<textarea className="form-field" rows={3} maxLength={500} value={bio} onChange={e=>setBio(e.target.value)} placeholder="A short introduction about you…"/></label>
     <label className="field-label">Scripture verse (optional)<input className="form-field" maxLength={240} value={verse} onChange={e=>setVerse(e.target.value)} placeholder="Your favourite verse or scripture reference"/></label>
     <button className="button button-primary" disabled={busy}>{busy?"Saving…":"Save profile"}</button>
