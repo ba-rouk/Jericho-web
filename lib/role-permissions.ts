@@ -50,7 +50,7 @@ const hrefs: Record<WorkspaceSection,string> = {
   overview:"/member/overview", applications:"/member/applications", members:"/member/members",
   songs:"/member/songs", schedule:"/member/schedule", attendance:"/member/attendance",
   announcements:"/member/announcements", gallery:"/member/gallery", finance:"/member/finance",
-  events:"/member/events", rules:"/member/rules", profile:"/member/settings",
+  events:"/member/events", rules:"/member/rules", profile:"/member/profile", settings:"/member/settings",
 };
 export function isManagerAccount(email?: string | null) {
   return email?.trim().toLowerCase() === "jerichobreakersrw@gmail.com";
