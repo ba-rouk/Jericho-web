@@ -1,7 +1,7 @@
 export type WorkspaceSection =
   | "overview" | "applications" | "members" | "songs" | "schedule"
   | "attendance" | "announcements" | "gallery" | "finance" | "events"
-  | "rules" | "profile";
+  | "rules" | "profile" | "settings";
 
 export type WorkspaceNavItem = {
   href: string; label: string; icon: string; group: string; section: WorkspaceSection;
@@ -29,7 +29,8 @@ const definitions: Array<Omit<WorkspaceNavItem, "href">> = [
   {section:"finance",group:"FINANCE & OPERATIONS",label:"Contributions & finance",icon:"finance"},
   {section:"events",group:"FINANCE & OPERATIONS",label:"Events & logistics",icon:"events"},
   {section:"rules",group:"FINANCE & OPERATIONS",label:"Choir rules",icon:"rules"},
-  {section:"profile",group:"ACCOUNT",label:"Profile settings",icon:"profile"},
+  {section:"profile",group:"ACCOUNT",label:"My profile",icon:"profile"},
+  {section:"settings",group:"ACCOUNT",label:"Account settings",icon:"profile"},
 ];
 const access: Record<WorkspaceSection,string[]> = {
   overview: all.filter(x=>x!==R.visitor),
@@ -43,13 +44,13 @@ const access: Record<WorkspaceSection,string[]> = {
   finance: [...chairVice,R.treasurer],
   events: all,
   rules: all,
-  profile: all,
+  profile: all, settings: all,
 };
 const hrefs: Record<WorkspaceSection,string> = {
   overview:"/member/overview", applications:"/member/applications", members:"/member/members",
   songs:"/member/songs", schedule:"/member/schedule", attendance:"/member/attendance",
   announcements:"/member/announcements", gallery:"/member/gallery", finance:"/member/finance",
-  events:"/member/events", rules:"/member/rules", profile:"/member/settings",
+  events:"/member/events", rules:"/member/rules", profile:"/member/profile", settings:"/member/settings",
 };
 export function isManagerAccount(email?: string | null) {
   return email?.trim().toLowerCase() === "jerichobreakersrw@gmail.com";
@@ -57,8 +58,8 @@ export function isManagerAccount(email?: string | null) {
 export function canAccessWorkspaceSection(section: string, roleNames: string[], status?: string | null): section is WorkspaceSection {
   if (!definitions.some(x=>x.section===section)) return false;
   const roles = new Set(roleNames.map(x=>x.toLowerCase()));
-  if (status==="pending") return section==="profile";
-  if (status==="visitor") return ["gallery","events","rules","profile"].includes(section);
+  if (status==="pending") return section==="profile" || section==="settings";
+  if (status==="visitor") return ["gallery","events","rules","profile","settings"].includes(section);
   if (status!=="active") return false;
   return access[section as WorkspaceSection].some(x=>roles.has(x));
 }
