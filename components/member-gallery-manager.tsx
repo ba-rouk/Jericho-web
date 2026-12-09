@@ -6,6 +6,7 @@ import MemberActionMenu from "@/components/member-action-menu";
 import CustomSelect from "@/components/custom-select";
 import CustomDatePicker from "@/components/custom-date-picker";
 import ConfirmDialog,{useConfirmDialog} from "@/components/confirm-dialog";
+import GalleryLightbox from "@/components/gallery-lightbox";
 
 type Row=Record<string,any>;
 type Album={id:string;title:string;event_date:string|null;visibility:"public"|"members";cover_url:string|null;is_published:boolean;created_at:string;coverUrl:string|null};
@@ -52,12 +53,14 @@ export default function MemberGalleryManager({userId,roles}:{userId:string;roles
  const [notice,setNotice]=useState("");
  const replaceInput=useRef<HTMLInputElement>(null);
  const [replacePhotoId,setReplacePhotoId]=useState("");
+ const [lightboxIndex,setLightboxIndex]=useState<number|null>(null);
  const {dialog,confirm,onResolve}=useConfirmDialog();
  const previews=useMemo(()=>files.map(file=>({file,url:URL.createObjectURL(file)})),[files]);
  useEffect(()=>()=>previews.forEach(item=>URL.revokeObjectURL(item.url)),[previews]);
 
  const activeAlbum=albums.find(album=>album.id===selectedAlbumId)??null;
  const albumPhotos=photos.filter(photo=>photo.album_id===selectedAlbumId);
+ const viewablePhotos=albumPhotos.filter((photo):photo is Photo&{url:string}=>Boolean(photo.url));
  const getBucket=(visibility:string)=>visibility==="public"?"jericho-public-gallery":"jericho-member-gallery";
 
  const refresh=useCallback(async(preferredAlbumId?:string)=>{
@@ -294,7 +297,9 @@ export default function MemberGalleryManager({userId,roles}:{userId:string;roles
 
   {activeAlbum&&<div className="member-gallery-selected-album">
    <div className="member-gallery-selected-heading">{activeAlbum.coverUrl?<img src={activeAlbum.coverUrl} alt=""/>:<div className="member-gallery-cover-empty">✦</div>}<div><span className="eyebrow">{activeAlbum.visibility==="public"?"PUBLIC ALBUM":"MEMBERS ALBUM"}</span><h3>{activeAlbum.title}</h3></div></div>
-   {albumPhotos.length?<div className="member-gallery-photo-grid">{albumPhotos.map(photo=><article className="member-gallery-photo-card" key={photo.id}>{photo.url&&<img src={photo.url} alt={activeAlbum.title+" photo"}/> }{canManage&&<div className="member-gallery-photo-menu"><MemberActionMenu items={[{label:"Replace image",onSelect:()=>{setReplacePhotoId(photo.id);replaceInput.current?.click();}},{label:"Move to another album",onSelect:()=>{setMovePhotoId(photo.id);setMoveAlbumId(albums.find(album=>album.id!==photo.album_id)?.id||"");}},{label:"Delete photo",destructive:true,onSelect:()=>void deletePhoto(photo)}]}/></div>}</article>)}</div>:<div className="member-gallery-no-photos"><h3>No individual photos in this album yet.</h3></div>}
+   {albumPhotos.length?<div className="member-gallery-photo-grid">{albumPhotos.map(photo=><article className="member-gallery-photo-card" key={photo.id}>{photo.url&&<button type="button" className="member-gallery-photo-open" onClick={()=>setLightboxIndex(viewablePhotos.findIndex(item=>item.id===photo.id))} aria-label={"Open "+activeAlbum.title+" photograph"}><img src={photo.url} alt={activeAlbum.title+" photograph"}/></button>}{canManage&&<div className="member-gallery-photo-menu"><MemberActionMenu items={[{label:"Replace image",onSelect:()=>{setReplacePhotoId(photo.id);replaceInput.current?.click();}},{label:"Move to another album",onSelect:()=>{setMovePhotoId(photo.id);setMoveAlbumId(albums.find(album=>album.id!==photo.album_id)?.id||"");}},{label:"Delete photo",destructive:true,onSelect:()=>void deletePhoto(photo)}]}/></div>}</article>)}</div>:<div className="member-gallery-no-photos"><h3>No individual photos in this album yet.</h3></div>}
+   {lightboxIndex!==null&&activeAlbum&&<GalleryLightbox photos={viewablePhotos.map(photo=>({id:photo.id,url:photo.url,alt:activeAlbum.title+" photograph"}))} initialIndex={lightboxIndex} title={activeAlbum.title} favoriteScope={"member:"+activeAlbum.id} onClose={()=>setLightboxIndex(null)}/>}
+
   </div>}
   {!albums.length&&!loading&&<div className="member-gallery-no-photos"><h3>No albums yet.</h3></div>}
   {loading&&<div className="member-gallery-loading" role="status" aria-label="Loading gallery albums"><span/></div>}
