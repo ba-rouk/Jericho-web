@@ -90,7 +90,7 @@ Deno.serve(async (request: Request) => {
     const raw = await request.text();
     if (raw.length > 12_000) return json({ error: "Feedback is too large." }, 413, origin);
     const body = JSON.parse(raw);
-    const email = typeof body.email === "string" ? body.email.trim().toLowerCase() : "";
+    const email = typeof body.email === "string" ? body.email.trim() : "";
     const message = typeof body.message === "string" ? body.message.trim() : "";
     const pagePath = typeof body.pagePath === "string" && body.pagePath.startsWith("/")
       ? body.pagePath.slice(0, 300)

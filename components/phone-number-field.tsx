@@ -1,5 +1,5 @@
 "use client";
-import {useEffect,useMemo,useState} from "react";
+import {useEffect,useMemo,useRef,useState} from "react";
 
 type CountryCode={name:string;flag:string;code:string};
 const countryCodes:CountryCode[]=[
@@ -18,16 +18,33 @@ function splitPhone(value:string){
 export default function PhoneNumberField({label,value,onChange,required=false,placeholder="Phone number",theme="member"}:{label:string;value:string;onChange:(value:string)=>void;required?:boolean;placeholder?:string;theme?:"member"|"public"}){
  const parsed=useMemo(()=>splitPhone(value),[value]);
  const [code,setCode]=useState(parsed.code),[number,setNumber]=useState(parsed.number),[open,setOpen]=useState(false),[search,setSearch]=useState("");
+ const root=useRef<HTMLDivElement>(null);
  useEffect(()=>{setCode(parsed.code);setNumber(parsed.number);},[parsed.code,parsed.number]);
+ useEffect(()=>{
+  if(!open)return;
+  const outside=(event:PointerEvent)=>{if(!root.current?.contains(event.target as Node))closePicker();};
+  const key=(event:KeyboardEvent)=>{if(event.key==="Escape")closePicker();};
+  document.addEventListener("pointerdown",outside);
+  document.addEventListener("keydown",key);
+  return()=>{document.removeEventListener("pointerdown",outside);document.removeEventListener("keydown",key);};
+ },[open]);
+ const closePicker=()=>{setOpen(false);setSearch("");};
  const selected=countryCodes.find(country=>country.code===code)??countryCodes[0];
  const matches=countryCodes.filter(country=>(country.name+" "+country.code).toLowerCase().includes(search.toLowerCase())).slice(0,12);
  const publish=(nextCode:string,nextNumber:string)=>onChange(nextNumber?nextCode+nextNumber.replace(/\D/g,""):"");
- return <div className={["phone-number-field",theme==="public"?"phone-number-field-public":"phone-number-field-member"].join(" ")}>
+ return <div ref={root} className={["phone-number-field",theme==="public"?"phone-number-field-public":"phone-number-field-member"].join(" ")}>
   <span className="field-label-text">{label}</span>
   <div className="phone-number-control">
    <div className="phone-code-wrap">
-    <button type="button" className="phone-code-trigger" aria-label="Choose country calling code" aria-expanded={open} onClick={()=>setOpen(current=>!current)}><span>{selected.flag}</span><strong>{selected.code}</strong><span aria-hidden="true">⌄</span></button>
-    {open&&<div className="phone-code-popover"><input autoFocus value={search} onChange={event=>setSearch(event.target.value)} placeholder="Search country or code" aria-label="Search country codes"/><div className="phone-code-options">{matches.map(country=><button type="button" key={country.name} onMouseDown={event=>event.preventDefault()} onClick={()=>{setCode(country.code);publish(country.code,number);setOpen(false);setSearch("");}}><span>{country.flag} {country.name}</span><strong>{country.code}</strong></button>)}</div></div>}
+    <button type="button" className="phone-code-trigger" aria-label="Choose country calling code" aria-haspopup="dialog" aria-expanded={open} onClick={()=>setOpen(current=>!current)}><span>{selected.flag}</span><strong>{selected.code}</strong><span aria-hidden="true">⌄</span></button>
+    {open&&<>
+     <button type="button" className={["phone-code-backdrop",theme==="public"?"is-public":"is-member"].join(" ")} aria-label="Close country selector" onClick={closePicker}/>
+     <section className="phone-code-popover" role="dialog" aria-modal="true" aria-label="Choose country calling code">
+      <div className="phone-code-sheet-head"><strong>Choose country code</strong><button type="button" aria-label="Close country selector" onClick={closePicker}>×</button></div>
+      <input autoFocus value={search} onChange={event=>setSearch(event.target.value)} placeholder="Search country or code" aria-label="Search country codes"/>
+      <div className="phone-code-options" role="listbox" aria-label="Country calling codes">{matches.map(country=><button type="button" role="option" aria-selected={country.code===code} key={country.name} onClick={()=>{setCode(country.code);publish(country.code,number);closePicker();}}><span>{country.flag} {country.name}</span><strong>{country.code}</strong></button>)}</div>
+     </section>
+    </>}
    </div>
    <input type="tel" inputMode="numeric" autoComplete="tel-national" required={required} value={number} onChange={event=>{const next=event.target.value.replace(/[^\d\s()-]/g,"");setNumber(next);publish(code,next);}} placeholder={placeholder} aria-label={label}/>
   </div>

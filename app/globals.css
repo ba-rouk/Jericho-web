@@ -1391,7 +1391,7 @@ body:has(.member-layout-shell) .workspace-nav-group-toggle:focus-visible {
 .member-gallery-panel-head p{margin:6px 0 14px;color:#a8b9b0;font-size:12px}
 .member-gallery-album-choice{max-width:560px}
 .member-gallery-create-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:14px 0}
-.member-gallery-upload-hint{margin:10px 0;color:#A3B8AE;font-size:12px}
+
 .member-gallery-upload-panel .field-label,.member-gallery-edit-panel .field-label{margin-bottom:12px;color:#c5d2cb}
 .member-gallery-upload-panel .form-field,.member-gallery-edit-panel .form-field{background:#071a13;border-color:rgba(255,255,255,.17);color:#fff}
 .member-gallery-upload-panel .button{margin-top:10px}
@@ -1400,8 +1400,8 @@ body:has(.member-layout-shell) .workspace-nav-group-toggle:focus-visible {
 .member-gallery-upload-previews img{display:block;width:100%;aspect-ratio:1;object-fit:cover}
 .member-gallery-upload-previews span{display:block;margin:6px 0;color:#adbbb3;font-size:10px;overflow-wrap:anywhere}
 .member-gallery-upload-previews button{border:0;background:transparent;color:#f3b0b0;font-size:11px;cursor:pointer}
-.member-gallery-url-import{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:12px;margin-top:18px;padding-top:16px;border-top:1px solid rgba(255,255,255,.12)}
-.member-gallery-url-import small{grid-column:1/-1;margin-top:-5px;color:#91a89b;font-size:11px}
+
+
 .member-gallery-album-toolbar{display:flex;align-items:center;gap:14px;padding:15px 18px;border:1px solid rgba(255,255,255,.13);border-radius:14px;background:#0E2A20}
 .member-gallery-album-toolbar>div{flex:1}
 .member-gallery-album-picker{width:min(380px,52%)}
@@ -1422,7 +1422,7 @@ body:has(.member-layout-shell) .workspace-nav-group-toggle:focus-visible {
 .member-gallery-no-photos{padding:40px 18px;border:1px dashed rgba(255,255,255,.17);text-align:center}
 .member-gallery-no-photos h3{color:white}
 .member-gallery-no-photos p{color:#A3B8AE;font-size:12px}
-@media(max-width:640px){.member-gallery-create-fields{grid-template-columns:1fr}.member-gallery-url-import{grid-template-columns:1fr}.member-gallery-album-toolbar{flex-wrap:wrap}.member-gallery-album-picker{width:calc(100% - 54px)}.member-gallery-photo-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:640px){.member-gallery-create-fields{grid-template-columns:1fr}.member-gallery-album-toolbar{flex-wrap:wrap}.member-gallery-album-picker{width:calc(100% - 54px)}.member-gallery-photo-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 
 
 /* International phone fields */
@@ -1723,4 +1723,21 @@ body:has(.member-layout-shell) .workspace-nav-group-toggle:focus-visible {
  .custom-select-options{max-height:calc(min(68vh,520px) - 68px)!important}
  .custom-select-search{min-height:44px!important;border-radius:12px!important;font-size:14px!important}
  .custom-select-options>button{min-height:44px!important;font-size:14px!important}
+}
+
+
+/* Country-code selector: themed dialog on mobile, anchored popover on desktop. */
+.phone-code-backdrop{display:none}
+.phone-code-sheet-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 8px;color:#f4f7f5;font-size:13px}
+.phone-code-sheet-head>button{display:grid;place-items:center;width:30px;height:30px;border:1px solid rgba(255,255,255,.16);border-radius:50%;background:transparent;color:inherit;font-size:20px;line-height:1;cursor:pointer}
+.phone-number-field-public .phone-code-sheet-head{color:#0e3b2b}
+.phone-number-field-public .phone-code-sheet-head>button{border-color:rgba(212,175,55,.35)}
+.phone-number-field .phone-code-popover{z-index:960}
+@media(max-width:640px){
+ .phone-code-backdrop{position:fixed;inset:0;z-index:950;display:block;width:100%;height:100%;padding:0;border:0;background:rgba(0,0,0,.66);backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px)}
+ .phone-code-backdrop.is-public{background:rgba(15,24,19,.38)}
+ .phone-number-field .phone-code-popover{position:fixed;z-index:960;top:auto;bottom:max(12px,env(safe-area-inset-bottom));left:12px;right:12px;width:auto;max-width:none;max-height:min(68vh,520px);overflow:hidden;padding:14px;border-radius:20px;box-shadow:0 24px 70px rgba(0,0,0,.38)}
+ .phone-number-field .phone-code-options{max-height:calc(min(68vh,520px) - 112px);margin-top:8px}
+ .phone-number-field .phone-code-options button{min-height:44px;padding:10px}
+ .phone-number-field .phone-code-popover>input{min-height:44px;border-radius:12px;font-size:14px}
 }
