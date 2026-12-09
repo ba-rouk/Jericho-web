@@ -1,6 +1,7 @@
 "use client";
 import {useMemo,useState} from "react";
 import GalleryPostCarousel from "@/components/gallery-post-carousel";
+import CustomSelect from "@/components/custom-select";
 
 type GalleryPhoto={id:string;title:string|null;media_type:string|null;url:string|null};
 type GalleryAlbum={id:string;title:string;description:string;visibility:string;photos:GalleryPhoto[]};
@@ -11,10 +12,7 @@ export default function GalleryAlbumFilter({albums}:{albums:GalleryAlbum[]}) {
  return <>
   <div className="gallery-album-filter">
    <label htmlFor="gallery-album-select">Filter by album</label>
-   <select id="gallery-album-select" value={selected} onChange={event=>setSelected(event.target.value)}>
-    <option value="all">All albums</option>
-    {options.map(album=><option key={album.id} value={album.id}>{album.title}</option>)}
-   </select>
+   <CustomSelect theme="public" ariaLabel="Filter gallery by album" value={selected} onChange={setSelected} options={[{value:"all",label:"All albums"},...options.map(album=>({value:album.id,label:album.title}))]}/>
    <span>{visible.length} {visible.length===1?"album":"albums"}</span>
   </div>
   {visible.length?visible.map(album=><section key={album.id} className="section" style={{paddingTop:28,paddingBottom:12}}>
