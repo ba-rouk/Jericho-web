@@ -10,5 +10,5 @@ export type ManagerPushTarget = {
  * tests will keep this contract explicit while delivery becomes device-scoped.
  */
 export function getManagerPushRecipientIds(managers: ManagerPushTarget[]): string[] {
-  return [...new Set(managers.filter((manager) => manager.alerts_enabled).map((manager) => manager.userId).filter(Boolean))];
+  return [...new Set(managers.map((manager) => manager.userId).filter((userId) => typeof userId === "string" && userId.length > 0))];
 }
