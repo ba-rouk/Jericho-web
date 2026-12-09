@@ -3,13 +3,13 @@ import Link from "next/link";
 import {useMemo,useState} from "react";
 import {useRouter} from "next/navigation";
 import {createClient} from "@/lib/supabase/client";
-import ProfileSettings from "@/components/profile-settings";
+import ProfileSettings from "@/components/profile-settings";\nimport MemberNotifications from "@/components/member-notifications";
 
 type Profile={
  full_name:string;avatar_url:string|null;phone:string|null;phone_number?:string|null;whatsapp_number?:string|null;
  voice_part:string|null;bio?:string|null;scripture_verse?:string|null;member_status:string;alerts_enabled?:boolean;
 };
-export default function MemberProfileView({profile,email,roles}:{profile:Profile;email:string;roles:string[]}){
+type Notification={id:string;title:string;body:string;kind:string;related_id:string|null;read_at:string|null;created_at:string};\nexport default function MemberProfileView({profile,email,roles,initialNotifications=[]}:{profile:Profile;email:string;roles:string[];initialNotifications?:Notification[]}){
  const [editing,setEditing]=useState(false),[shareMessage,setShareMessage]=useState("");
  const router=useRouter();
  const handle=useMemo(()=>profile.full_name.toLowerCase().trim().normalize("NFKD").replace(/[^a-zA-Z0-9]+/g,"").slice(0,22)||email.split("@")[0]||"member",[profile.full_name,email]);
