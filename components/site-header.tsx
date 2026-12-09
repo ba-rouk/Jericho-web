@@ -13,7 +13,7 @@ export default function SiteHeader(){
  useEffect(()=>{
   const updateProfileOnlyMode=()=>{
    const status=document.querySelector(".member-layout-shell")?.getAttribute("data-member-status");
-   setProfileOnlyMode(status==="visitor"||status==="pending");
+   setProfileOnlyMode(status==="pending");
   };
   updateProfileOnlyMode();
   const observer=new MutationObserver(updateProfileOnlyMode);
