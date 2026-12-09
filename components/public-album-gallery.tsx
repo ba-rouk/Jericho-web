@@ -1,6 +1,6 @@
 "use client";
 
-import {useCallback,useEffect,useMemo,useRef,useState} from "react";
+import {useCallback,useEffect,useRef,useState} from "react";
 
 type Photo={id:string;url:string;alt?:string};
 export type PublicAlbum={id:string;title:string;event_date:string|null;published_at:string|null;created_at:string;coverUrl:string|null;photos:Photo[]};
