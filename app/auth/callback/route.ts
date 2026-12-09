@@ -18,10 +18,22 @@ export async function GET(request: Request) {
   }
 
   const supabase = await createClient();
-  const { error } = await supabase.auth.exchangeCodeForSession(code);
+  const { data, error } = await supabase.auth.exchangeCodeForSession(code);
 
   if (error) {
     return NextResponse.redirect(new URL("/sign-in?error=auth_callback", SITE_URL));
+  }
+
+  if (data.user) {
+    const { data: profile } = await supabase
+      .from("profiles")
+      .select("member_status")
+      .eq("id", data.user.id)
+      .maybeSingle();
+
+    if (profile?.member_status === "visitor" || profile?.member_status === "pending") {
+      return NextResponse.redirect(new URL("/member/profile", SITE_URL));
+    }
   }
 
   return NextResponse.redirect(destination);
