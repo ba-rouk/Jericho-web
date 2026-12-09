@@ -37,7 +37,7 @@ export default function MemberProfileView({profile,email,roles}:{profile:Profile
     <div className="member-profile-avatar-wrap">{profile.avatar_url?<img src={profile.avatar_url} alt={profile.full_name+" profile photo"}/>:<span>{(profile.full_name||"J").trim().slice(0,1).toUpperCase()}</span>}<button type="button" aria-label="Change profile photo" onClick={()=>setEditing(true)}>+</button></div>
     <div className="member-profile-summary">
      <h1>{profile.full_name||"Choir member"} {profile.member_status==="active"&&<span className="member-approved-badge" title="Approved member" aria-label="Approved member">✓</span>}</h1>
-     <p>{roleLabel}</p>
+     <div className="member-profile-role-badges">{(roles.length?roles:[roleLabel]).map((role,index)=><span className="member-profile-role-badge" key={role+index}>{role}</span>)}</div>
      <div className="member-profile-stats"><div><strong>{profile.voice_part?profile.voice_part[0].toUpperCase()+profile.voice_part.slice(1):"—"}</strong><small>Voice part</small></div><div><strong>{roles.length||"—"}</strong><small>Assigned roles</small></div><div><strong>{profile.member_status==="active"?"Approved":profile.member_status==="pending"?"Pending":"Visitor"}</strong><small>Membership</small></div></div>
     </div>
    </div>
