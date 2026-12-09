@@ -6,7 +6,7 @@ const test = require("node:test");
 const { canAccessWorkspaceSection } = require("../.test-build/role-permissions.js");
 const { getManagerPushRecipientIds } = require("../.test-build/manager-push-targets.js");
 
-test("visitor accounts can access only their profile and account settings", () => {
+test("visitor accounts retain read-only gallery, event, rules, profile and inbox access", () => {
   assert.equal(canAccessWorkspaceSection("profile", ["visitor"], "visitor"), true);
   assert.equal(canAccessWorkspaceSection("settings", ["visitor"], "visitor"), true);
   for (const section of ["gallery", "events", "rules", "notifications"]) {
@@ -92,7 +92,10 @@ test("public and member galleries share the full-screen lightbox and preserve im
   assert.match(memberGallery, /<GalleryLightbox/);
   assert.match(styles, /\.album-masonry-grid\{column-count:2/);
   assert.match(styles, /\.member-gallery-photo-grid\s*\{[^}]*column-count:2/);
-  assert.doesNotMatch(styles, /\.member-gallery-photo-card\{[^}]*aspect-ratio:4\/3/);
+  const memberCardStart=styles.lastIndexOf(".member-gallery-photo-card {");
+  const memberCardEnd=styles.indexOf("}",memberCardStart);
+  assert.ok(memberCardStart>=0);
+  assert.ok(!styles.slice(memberCardStart,memberCardEnd).includes("aspect-ratio"));
 });
 
 test("overview has no inline inbox and the header bell links to notifications", () => {
@@ -100,9 +103,16 @@ test("overview has no inline inbox and the header bell links to notifications", 
   const header = fs.readFileSync(path.join(__dirname, "../components/site-header.tsx"), "utf8");
   const layout = fs.readFileSync(path.join(__dirname, "../app/member/layout.tsx"), "utf8");
   assert.doesNotMatch(workspace, /<MemberNotifications initial=\{rows\[0\]\?\.notifications/);
+  const overviewStart=workspace.indexOf('if(section==="overview")');
+  const inboxQueryStart=workspace.indexOf('}else if(section==="notifications")',overviewStart);
+  assert.doesNotMatch(workspace.slice(overviewStart,inboxQueryStart), /db\.from\("notifications"\)/);
   assert.match(workspace, /section==="notifications"/);
   const bell = fs.readFileSync(path.join(__dirname, "../components/member-notification-bell.tsx"), "utf8");
   assert.match(header, /MemberNotificationBell/);
   assert.ok(bell.includes('href="/member/notifications"'));
+  assert.match(bell, /eq\("recipient_id",user\.id\)/);
+  const drawer = fs.readFileSync(path.join(__dirname, "../components/workspace-drawer.tsx"), "utf8");
+  assert.match(drawer, /WORKSPACE_NAV_GROUPS\.map/);
+  assert.match(drawer, /MAIN & OVERVIEW/);
   assert.doesNotMatch(layout, /<ManagerApplicationAlerts/);
 });
