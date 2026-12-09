@@ -21,15 +21,15 @@ export default function MemberNotificationBell(){
      .eq("recipient_id",user.id).is("read_at",null);
     if(!cancelled&&!error)setUnread(count??0);
    };
+   channel=db.channel("member-notification-bell-"+user.id)
+    .on("postgres_changes",{event:"*",schema:"public",table:"notifications",filter:"recipient_id=eq."+user.id},()=>void refreshCount())
+    .subscribe();
    await refreshCount();
    const {data:roles}=await db.from("user_roles").select("role_name").eq("user_id",user.id);
    const canReceivePush=isManagerAccount(user.email)||(roles??[]).some((row:any)=>["manager","vice_chairperson"].includes(row.role_name));
    if(canReceivePush&&"Notification" in window&&Notification.permission==="granted"){
     void ensureManagerBrowserAlerts(db,user.id).catch(error=>console.error("Manager push registration failed:",error));
    }
-   channel=db.channel("member-notification-bell-"+user.id)
-    .on("postgres_changes",{event:"*",schema:"public",table:"notifications",filter:"recipient_id=eq."+user.id},()=>void refreshCount())
-    .subscribe();
   };
   void start().catch(error=>console.error("Notification badge failed to load:",error));
   return()=>{cancelled=true;if(channel)void db.removeChannel(channel);};
