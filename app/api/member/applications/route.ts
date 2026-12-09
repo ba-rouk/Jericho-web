@@ -90,7 +90,7 @@ async function dispatchManagerAlerts(application:any){
  const publicVapid=process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY;
  const privateVapid=process.env.VAPID_PRIVATE_KEY;
  const vapidSubject=process.env.VAPID_SUBJECT;
- const targets=managers.filter(manager=>manager.alerts_enabled).map(manager=>manager.userId);
+ const targets=managers.map(manager=>manager.userId);
  if(targets.length&&publicVapid&&privateVapid&&vapidSubject){
   try{
    webpush.setVapidDetails(vapidSubject,publicVapid,privateVapid);
