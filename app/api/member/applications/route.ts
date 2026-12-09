@@ -114,6 +114,7 @@ export async function POST(request:Request){
   if(userError||!user)return NextResponse.json({error:"Sign in before submitting a membership application."},{status:401});
   const body=await request.json();
   const fullName=typeof body.fullName==="string"?body.fullName.trim():"";
+  const applicantEmail=typeof body.email==="string"?body.email.trim().toLowerCase():"";
   const phoneNumber=typeof body.phoneNumber==="string"?body.phoneNumber.trim():"";
   const whatsappNumber=typeof body.whatsappNumber==="string"?body.whatsappNumber.trim():"";
   const voicePart=typeof body.voicePart==="string"?body.voicePart:"other";
