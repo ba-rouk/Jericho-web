@@ -24,7 +24,7 @@ function NavIcon({name}:{name:string}) {
  }
 }
 
-export default function WorkspaceDrawer({items,role,userLabel,heading="WORKSPACE",activeHref,variant="manager",userId="",isManager=false,canReceiveAlerts=false,initialAlertsEnabled=false}:{
+export default function WorkspaceDrawer({items,role,userLabel,heading="WORKSPACE",activeHref,variant="manager",userId="",canReceiveAlerts=false,initialAlertsEnabled=false}:{
  items:WorkspaceNavItem[];role:string;userLabel:string;heading?:string;activeHref:string;variant?:"member"|"manager";
  userId?:string;isManager?:boolean;canReceiveAlerts?:boolean;initialAlertsEnabled?:boolean;
 }) {
@@ -44,18 +44,6 @@ export default function WorkspaceDrawer({items,role,userLabel,heading="WORKSPACE
  useEffect(()=>{const show=()=>setOpen(true);window.addEventListener("jericho:workspace-menu",show);return()=>window.removeEventListener("jericho:workspace-menu",show)},[]);
  useEffect(()=>{const update=(event:Event)=>{const detail=(event as CustomEvent<{enabled?:boolean}>).detail;setAlertsEnabled(Boolean(detail?.enabled));};window.addEventListener("jericho:alerts-updated",update);return()=>window.removeEventListener("jericho:alerts-updated",update)},[]);
  useEffect(()=>{if(!canReceiveAlerts||!("Notification" in window)){setPermissionState("denied");return;}setPermissionState(Notification.permission);},[canReceiveAlerts]);
- useEffect(()=>{if(!canReceiveAlerts||!userId||!alertsEnabled||permissionState!=="granted")return;
-  const channel=supabase.channel("manager-application-alerts-"+userId)
-   .on("postgres_changes",{event:"INSERT",schema:"public",table:"notifications",filter:"recipient_id=eq."+userId},(payload)=>{
-    const item=payload.new as {title?:string;body?:string;kind?:string;related_id?:string};
-    if(item.kind==="application"&&!isManager)return;
-    if(!["application","event","announcement"].includes(item.kind||""))return;
-    const options={body:item.body||"A new membership application is waiting for review.",icon:"/brand/jericho-crest.svg",badge:"/brand/jericho-crest.svg",tag:"jericho-"+(item.kind||"update")+"-"+(item.related_id||"new"),data:{url:item.kind==="application"?"/member/applications":item.kind==="event"?"/events":"/member/announcements"}};
-    if("serviceWorker" in navigator)void navigator.serviceWorker.ready.then(registration=>registration.showNotification(item.title||"Jericho Breakers — New Member Application",options)).catch(()=>new Notification(item.title||"Jericho Breakers — New Member Application",options));
-    else new Notification(item.title||"Jericho Breakers — New Member Application",options);
-   }).subscribe();
-  return()=>{void supabase.removeChannel(channel)};
- },[isManager,canReceiveAlerts,userId,alertsEnabled,permissionState,supabase]);
  useEffect(()=>{if(!open)return;const onKey=(e:KeyboardEvent)=>{if(e.key==="Escape")setOpen(false)};document.addEventListener("keydown",onKey);document.body.style.overflow="hidden";return()=>{document.removeEventListener("keydown",onKey);document.body.style.overflow=""}},[open]);
  const toggleAlerts=async()=>{
   if(alertBusy)return;setAlertBusy(true);setAlertMessage("");

@@ -9,7 +9,8 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "test": "tsc --noEmit false --module commonjs --target es2022 --skipLibCheck --outDir .test-build lib/role-permissions.ts lib/manager-push-targets.ts && node --test tests/*.test.cjs"
   },
   "dependencies": {
     "@supabase/ssr": "^0.10.0",

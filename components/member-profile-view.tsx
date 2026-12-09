@@ -32,6 +32,7 @@ export default function MemberProfileView({profile,email,roles}:{profile:Profile
  }
  return <main className="workspace-page member-profile-page"><div className="workspace-content">
   <header className="member-profile-topbar"><div><span className="eyebrow">JERICHO BREAKERS</span><strong>@{handle}</strong></div><details className="member-profile-menu"><summary aria-label="Profile settings menu" title="Settings">⋮</summary><div className="member-profile-menu-popover"><Link href="/member/settings">Account Settings</Link><button type="button" className="is-destructive" onClick={()=>void signOut()}>Log out</button></div></details></header>
+  {profile.member_status==="pending"&&<section className="member-profile-pending-banner" role="status"><span className="eyebrow">APPLICATION RECEIVED</span><strong>Your application is awaiting approval</strong><p>Your profile is ready. You can update your details while the choir manager reviews your membership application.</p></section>}
   <section className="member-profile-hero">
    <div className="member-profile-identity">
     <div className="member-profile-avatar-wrap">{profile.avatar_url?<img src={profile.avatar_url} alt={profile.full_name+" profile photo"}/>:<span>{(profile.full_name||"J").trim().slice(0,1).toUpperCase()}</span>}<button type="button" aria-label="Change profile photo" onClick={()=>setEditing(true)}>+</button></div>

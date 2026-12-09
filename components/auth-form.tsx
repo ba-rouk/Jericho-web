@@ -21,16 +21,18 @@ export default function AuthForm({mode}:{mode:"public"|"member"|"signup"}) {
       } else {
         const {data,error}=await supabase.auth.signInWithPassword({email,password});
         if(error) throw error;
-        if(mode==="member") {
-          const {data:profile,error:profileError}=await supabase.from("profiles").select("member_status").eq("id",data.user.id).single();
-          if(profileError) throw profileError;
-          if(profile?.member_status!=="active") {
-            await supabase.auth.signOut();
-            throw new Error("This account is not yet an approved choir member. Apply to join or contact the manager.");
-          }
+        const {data:profile,error:profileError}=await supabase.from("profiles").select("member_status").eq("id",data.user.id).maybeSingle();
+        if(profileError)throw profileError;
+        const memberStatus=profile?.member_status??"";
+        if(memberStatus==="visitor"||memberStatus==="pending"){
+          router.push("/member/profile");
+        }else if(mode==="member"){
+          if(memberStatus!=="active")throw new Error("This account is not eligible for choir member access. Contact the manager for assistance.");
           const {data:managerRole}=await supabase.from("user_roles").select("role_name").eq("user_id",data.user.id).eq("role_name","manager").maybeSingle();
           router.push(managerRole?"/manager":"/member/dashboard");
-        } else router.push("/community");
+        }else{
+          router.push("/community");
+        }
         router.refresh();
       }
     } catch(err) { setError(err instanceof Error?err.message:"Unable to complete sign-in."); }

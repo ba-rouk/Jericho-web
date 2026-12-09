@@ -1,5 +1,6 @@
 "use client";
 import {FormEvent,useCallback,useEffect,useState} from "react";
+import {useRouter} from "next/navigation";
 import {createClient} from "@/lib/supabase/client";
 import PhoneNumberField from "@/components/phone-number-field";
 import CustomSelect from "@/components/custom-select";
@@ -7,6 +8,7 @@ import CustomSelect from "@/components/custom-select";
 type ChoirRule={id:string;title:string;body:string};
 
 export default function MemberApplicationForm(){
+ const router=useRouter();
  const [name,setName]=useState(""),[email,setEmail]=useState(""),[phone,setPhone]=useState(""),[whatsapp,setWhatsapp]=useState(""),[sameAsPhone,setSameAsPhone]=useState(false);
  useEffect(()=>{void createClient().auth.getUser().then(({data})=>{if(data.user?.email)setEmail(current=>current||data.user?.email||"");});},[]);
  const [part,setPart]=useState("other"),[message,setMessage]=useState(""),[accepted,setAccepted]=useState<string[]>([]);
@@ -48,6 +50,7 @@ export default function MemberApplicationForm(){
    if(!response.ok)throw new Error(result.error||"Could not submit application.");
    setStatus("Application submitted. The choir manager has been notified and will review your details before membership is activated.");
    setName("");setEmail(user.email||"");setPhone("");setWhatsapp("");setSameAsPhone(false);setMessage("");setAccepted([]);
+   router.replace("/member/profile");
   }catch(err){setStatus(err instanceof Error?err.message:"Could not submit application.");}
   finally{setBusy(false);}
  }
@@ -63,7 +66,7 @@ export default function MemberApplicationForm(){
    {rulesLoading&&<p className="auth-muted">Loading the current choir rules…</p>}
    {rulesError&&<p className="auth-error" role="alert">{rulesError}</p>}
    {!rulesLoading&&!rulesError&&!rules.length&&<p className="auth-muted">No active choir rules have been published yet. Applications will reopen when the checklist is available.</p>}
-   {rules.map((rule,index)=><label className="rule-check" key={rule.id}><input type="checkbox" checked={accepted.includes(rule.id)} onChange={e=>toggle(rule.id,e.target.checked)}/><span><strong>✔ {index+1}. {rule.title}</strong><small>{rule.body}</small></span></label>)}
+   {rules.map((rule,index)=><label className="rule-check" key={rule.id}><input type="checkbox" checked={accepted.includes(rule.id)} onChange={e=>toggle(rule.id,e.target.checked)}/><span><strong>{index+1}. {rule.title}</strong><small>{rule.body}</small></span></label>)}
    {rules.length>0&&<p className="auth-muted">{accepted.length} of {rules.length} rules accepted</p>}
   </section>
   <button className="button button-primary button-full" disabled={busy||rulesLoading||!!rulesError||!rules.length||accepted.length!==rules.length}>{busy?"Submitting…":"Agree and submit application"}</button>

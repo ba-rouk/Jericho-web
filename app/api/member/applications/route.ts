@@ -2,6 +2,7 @@ import {NextResponse} from "next/server";
 import {createClient as createSupabaseClient} from "@supabase/supabase-js";
 import webpush from "web-push";
 import {createClient} from "@/lib/supabase/server";
+import {getManagerPushRecipientIds} from "@/lib/manager-push-targets";
 
 export const runtime="nodejs";
 
@@ -90,7 +91,7 @@ async function dispatchManagerAlerts(application:any){
  const publicVapid=process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY;
  const privateVapid=process.env.VAPID_PRIVATE_KEY;
  const vapidSubject=process.env.VAPID_SUBJECT;
- const targets=managers.filter(manager=>manager.alerts_enabled).map(manager=>manager.userId);
+ const targets=getManagerPushRecipientIds(managers);
  if(targets.length&&publicVapid&&privateVapid&&vapidSubject){
   try{
    webpush.setVapidDetails(vapidSubject,publicVapid,privateVapid);
@@ -137,7 +138,7 @@ export async function POST(request:Request){
   const {data:existing,error:existingError}=await supabase.from("member_applications").select("id").eq("user_id",user.id).eq("status","pending").maybeSingle();
   if(existingError)throw existingError;
   if(existing)return NextResponse.json({error:"You already have an application awaiting review."},{status:409});
-  const {error:profileError}=await supabase.from("profiles").update({full_name:fullName,phone:phoneNumber,phone_number:phoneNumber,whatsapp_number:whatsappNumber||null,voice_part:voicePart,updated_at:new Date().toISOString()}).eq("id",user.id);
+  const {error:profileError}=await supabase.from("profiles").update({full_name:fullName,phone:phoneNumber,phone_number:phoneNumber,whatsapp_number:whatsappNumber||null,voice_part:voicePart,member_status:"pending",updated_at:new Date().toISOString()}).eq("id",user.id);
   if(profileError)throw profileError;
   const {data:application,error:insertError}=await supabase.from("member_applications").insert({
    user_id:user.id,full_name:fullName,email:applicantEmail,phone:phoneNumber,phone_number:phoneNumber,
