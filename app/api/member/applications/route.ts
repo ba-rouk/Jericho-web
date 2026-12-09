@@ -69,6 +69,7 @@ async function dispatchManagerAlerts(application:any){
  const summary=[
   "A new membership application has been submitted.",
   "Applicant: "+application.full_name,
+  "Email: "+(application.email||"Not provided"),
   "Voice part: "+application.voice_part,
   "Phone: "+(application.phone_number||"Not provided"),
   "WhatsApp: "+(application.whatsapp_number||"Not provided"),
