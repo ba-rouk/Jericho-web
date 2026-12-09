@@ -5,7 +5,7 @@ import {isManagerAccount} from "@/lib/role-permissions";
 
 export const runtime="nodejs";
 
-const allowedRoles=new Set([
+const allowedRoles=new Set<string>([
  "manager","vice_chairperson","secretary","music_director","publicity_media",
  "events_logistics","discipline_welfare","chaplain","treasurer","accountant",
  "committee","singer","soprano_leader","alto_leader","tenor_leader","bass_leader"
@@ -33,8 +33,8 @@ export async function POST(request:Request){
   const email=typeof body.email==="string"?body.email.trim().toLowerCase():"";
   const password=typeof body.password==="string"?body.password:"";
   const voicePart=typeof body.voicePart==="string"?body.voicePart:"";
-  const requestedRoles=Array.isArray(body.roles)?body.roles.filter((role:unknown):role is string=>typeof role==="string"):[];
-  const selectedRoles=[...new Set(requestedRoles)];
+  const requestedRoles:string[]=Array.isArray(body.roles)?body.roles.filter((role:unknown):role is string=>typeof role==="string"):[];
+  const selectedRoles:string[]=[...new Set<string>(requestedRoles)];
   if(fullName.length<2||fullName.length>120)return NextResponse.json({error:"Enter a full name between 2 and 120 characters."},{status:400});
   if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)||email.length>254)return NextResponse.json({error:"Enter a valid email address."},{status:400});
   if(password.length<8||password.length>72)return NextResponse.json({error:"The initial password must contain 8 to 72 characters."},{status:400});
