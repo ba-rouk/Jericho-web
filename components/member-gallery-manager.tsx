@@ -4,6 +4,7 @@ import {useCallback,useEffect,useMemo,useRef,useState} from "react";
 import {createClient} from "@/lib/supabase/client";
 import MemberActionMenu from "@/components/member-action-menu";
 import CustomSelect from "@/components/custom-select";
+import CustomDatePicker from "@/components/custom-date-picker";
 import ConfirmDialog,{useConfirmDialog} from "@/components/confirm-dialog";
 
 type Row=Record<string,any>;
@@ -272,7 +273,7 @@ export default function MemberGalleryManager({userId,roles}:{userId:string;roles
    </div>
    {creatingAlbum&&<div className="member-gallery-create-fields">
     <label className="field-label">Album title<input className={input} value={newTitle} onChange={event=>setNewTitle(event.target.value)} placeholder="Album title"/></label>
-    <label className="field-label">Event date<input className={input} type="date" value={newDate} onChange={event=>setNewDate(event.target.value)}/></label>
+    <label className="field-label">Event date<CustomDatePicker value={newDate} onChange={setNewDate} theme="member" placeholder="Choose event date"/></label>
     <label className="field-label">Album visibility<CustomSelect value={newVisibility} onChange={value=>setNewVisibility(value as "public"|"members")} options={[{value:"public",label:"Public"},{value:"members",label:"Members only"}]}/></label>
     <label className="field-label">Album cover image<input className={input} type="file" accept="image/*" onChange={event=>setNewCover(event.target.files?.[0]||null)}/></label>
    </div>}
@@ -289,14 +290,14 @@ export default function MemberGalleryManager({userId,roles}:{userId:string;roles
    {canManage&&activeAlbum&&<MemberActionMenu items={[{label:"Edit album",onSelect:()=>beginAlbumEdit(activeAlbum)},{label:"Delete album and photos",destructive:true,onSelect:()=>void deleteAlbum(activeAlbum)}]}/>}
   </div>
 
-  {albumEditId&&<div className="member-gallery-edit-panel"><h3>Edit album</h3><label className="field-label">Album title<input className={input} value={albumEditTitle} onChange={event=>setAlbumEditTitle(event.target.value)}/></label><label className="field-label">Event date<input className={input} type="date" value={albumEditDate} onChange={event=>setAlbumEditDate(event.target.value)}/></label><label className="field-label">Replace cover image<input className={input} type="file" accept="image/*" onChange={event=>setAlbumEditCover(event.target.files?.[0]||null)}/></label><div className="manager-actions"><button className="button button-primary" type="button" disabled={busy} onClick={()=>void saveAlbumEdit()}>Save album</button><button className="button button-secondary" type="button" onClick={()=>setAlbumEditId("")}>Cancel</button></div></div>}
+  {albumEditId&&<div className="member-gallery-edit-panel"><h3>Edit album</h3><label className="field-label">Album title<input className={input} value={albumEditTitle} onChange={event=>setAlbumEditTitle(event.target.value)}/></label><label className="field-label">Event date<CustomDatePicker value={albumEditDate} onChange={setAlbumEditDate} theme="member" placeholder="Choose event date"/></label><label className="field-label">Replace cover image<input className={input} type="file" accept="image/*" onChange={event=>setAlbumEditCover(event.target.files?.[0]||null)}/></label><div className="manager-actions"><button className="button button-primary" type="button" disabled={busy} onClick={()=>void saveAlbumEdit()}>Save album</button><button className="button button-secondary" type="button" onClick={()=>setAlbumEditId("")}>Cancel</button></div></div>}
 
   {activeAlbum&&<div className="member-gallery-selected-album">
-   <div className="member-gallery-selected-heading">{activeAlbum.coverUrl?<img src={activeAlbum.coverUrl} alt=""/>:<div className="member-gallery-cover-empty">✦</div>}<div><span className="eyebrow">{activeAlbum.visibility==="public"?"PUBLIC ALBUM":"MEMBERS ALBUM"}</span><h3>{activeAlbum.title}</h3><p>{activeAlbum.event_date?new Date(activeAlbum.event_date+"T00:00:00").toLocaleDateString():"No event date"} · {albumPhotos.length} photos</p></div></div>
+   <div className="member-gallery-selected-heading">{activeAlbum.coverUrl?<img src={activeAlbum.coverUrl} alt=""/>:<div className="member-gallery-cover-empty">✦</div>}<div><span className="eyebrow">{activeAlbum.visibility==="public"?"PUBLIC ALBUM":"MEMBERS ALBUM"}</span><h3>{activeAlbum.title}</h3></div></div>
    {albumPhotos.length?<div className="member-gallery-photo-grid">{albumPhotos.map(photo=><article className="member-gallery-photo-card" key={photo.id}>{photo.url&&<img src={photo.url} alt={activeAlbum.title+" photo"}/> }{canManage&&<div className="member-gallery-photo-menu"><MemberActionMenu items={[{label:"Replace image",onSelect:()=>{setReplacePhotoId(photo.id);replaceInput.current?.click();}},{label:"Move to another album",onSelect:()=>{setMovePhotoId(photo.id);setMoveAlbumId(albums.find(album=>album.id!==photo.album_id)?.id||"");}},{label:"Delete photo",destructive:true,onSelect:()=>void deletePhoto(photo)}]}/></div>}</article>)}</div>:<div className="member-gallery-no-photos"><h3>No individual photos in this album yet.</h3></div>}
   </div>}
   {!albums.length&&!loading&&<div className="member-gallery-no-photos"><h3>No albums yet.</h3></div>}
-  {loading&&<p>Loading gallery albums…</p>}
+  {loading&&<div className="member-gallery-loading" role="status" aria-label="Loading gallery albums"><span/></div>}
 
   <input ref={replaceInput} type="file" accept="image/*" hidden onChange={event=>{const file=event.target.files?.[0];if(file)void replacePhoto(file);event.currentTarget.value="";}}/>
   {movePhotoId&&<div className="member-management-modal-backdrop" role="presentation" onClick={event=>{if(event.target===event.currentTarget)setMovePhotoId("");}}><div className="member-management-form member-management-modal" role="dialog" aria-modal="true" aria-label="Move photo to another album"><h3>Move photo</h3><label className="field-label">Destination album<CustomSelect value={moveAlbumId} onChange={setMoveAlbumId} searchable placeholder="Choose destination" options={albums.filter(album=>album.id!==photos.find(photo=>photo.id===movePhotoId)?.album_id).map(album=>({value:album.id,label:album.title}))}/></label><div className="manager-actions"><button type="button" className="button button-primary" disabled={busy||!moveAlbumId} onClick={()=>void movePhoto()}>Move photo</button><button type="button" className="button button-secondary" onClick={()=>setMovePhotoId("")}>Cancel</button></div></div></div>}
