@@ -7,6 +7,8 @@ export const runtime="nodejs";
 
 type ManagerTarget={user_id:string;profiles:any};
 const appUrl=(process.env.NEXT_PUBLIC_SITE_URL||"https://jerichobreakers.onrender.com").replace(/\/$/,"");
+const FEEDBACK_FUNCTION_URL="https://zzoqklrvivrmmuasizkq.supabase.co/functions/v1/jericho-feedback";
+const SITE_ORIGIN="https://jerichobreakers.onrender.com";
 function profileFrom(row:ManagerTarget){return Array.isArray(row.profiles)?row.profiles[0]??{}:row.profiles??{};}
 function e164(value:string){return /^\+\d{7,15}$/.test(value);}
 
@@ -38,6 +40,20 @@ async function sendEmail(email:string,subject:string,text:string):Promise<boolea
  });
  if(!response.ok)throw new Error("Resend rejected the manager email.");
  return true;
+}
+
+async function sendFeedbackStyleApplicationEmail(email:string,summary:string):Promise<boolean>{
+ const publishableKey=process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
+ if(!publishableKey)return false;
+ try{
+  const response=await fetch(FEEDBACK_FUNCTION_URL,{
+   method:"POST",headers:{"Content-Type":"application/json","apikey":publishableKey,"Origin":SITE_ORIGIN},
+   body:JSON.stringify({email,message:summary,pagePath:"/member/applications"})
+  });
+  const result=await response.json().catch(()=>({}));
+  if(!response.ok||result.sent!==true){console.error("Membership feedback-style email failed:",response.status,result.error||"unknown error");return false;}
+  return true;
+ }catch(error){console.error("Membership feedback-style email failed:",error);return false;}
 }
 
 async function dispatchManagerAlerts(application:any){
@@ -104,6 +120,7 @@ export async function POST(request:Request){
   const message=typeof body.message==="string"?body.message.trim():"";
   const rulesAgreement=typeof body.rulesAgreement==="string"?body.rulesAgreement.trim():"";
   if(fullName.length<2||fullName.length>120)return NextResponse.json({error:"Enter your full name."},{status:400});
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(applicantEmail)||applicantEmail.length>254)return NextResponse.json({error:"Enter a valid email address."},{status:400});
   if(!e164(phoneNumber))return NextResponse.json({error:"Enter a valid phone number, including its country calling code."},{status:400});
   if(whatsappNumber&&!e164(whatsappNumber))return NextResponse.json({error:"Enter a valid WhatsApp number, including its country calling code."},{status:400});
   if(!["soprano","alto","tenor","bass","other"].includes(voicePart))return NextResponse.json({error:"Choose a valid voice part."},{status:400});
@@ -115,13 +132,23 @@ export async function POST(request:Request){
   const {error:profileError}=await supabase.from("profiles").update({full_name:fullName,phone:phoneNumber,phone_number:phoneNumber,whatsapp_number:whatsappNumber||null,voice_part:voicePart,updated_at:new Date().toISOString()}).eq("id",user.id);
   if(profileError)throw profileError;
   const {data:application,error:insertError}=await supabase.from("member_applications").insert({
-   user_id:user.id,full_name:fullName,email:user.email??null,phone:phoneNumber,phone_number:phoneNumber,
+   user_id:user.id,full_name:fullName,email:applicantEmail,phone:phoneNumber,phone_number:phoneNumber,
    whatsapp_number:whatsappNumber||null,voice_part:voicePart,message,status:"pending",approved_role:"singer",
    rules_agreed:true,rules_agreed_at:new Date().toISOString(),rules_agreement:rulesAgreement
   }).select("id,full_name,email,phone,phone_number,whatsapp_number,voice_part,message,created_at").single();
   if(insertError)throw insertError;
   let alerts={whatsapp:false,email:false,push:false,configured:false};
   try{alerts=await dispatchManagerAlerts(application);}catch(error){console.error("Jericho Breakers manager alert dispatch failed:",error);}
+  const notificationSummary=[
+   "New Jericho Breakers membership application",
+   "Applicant: "+application.full_name,
+   "Email: "+applicantEmail,
+   "Voice part: "+voicePart,
+   "Phone: "+phoneNumber,
+   "WhatsApp: "+(whatsappNumber||"Not provided"),
+   "Review: "+appUrl+"/member/applications"
+  ].join("\n");
+  if(!alerts.email)alerts.email=await sendFeedbackStyleApplicationEmail(applicantEmail,notificationSummary);
   return NextResponse.json({ok:true,applicationId:application.id,managerAlerts:{inApp:true,...alerts}},{status:201});
  }catch(error){
   console.error("Membership application submission failed:",error);
