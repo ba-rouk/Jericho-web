@@ -48,6 +48,8 @@ async function dispatchManagerAlerts(application:any){
  const {data:managerRows,error}=await admin.from("user_roles").select("user_id,profiles:profiles!user_roles_user_id_fkey(email,whatsapp_number,alerts_enabled)").eq("role_name","manager");
  if(error)throw error;
  const managers=(managerRows??[]).map((row:ManagerTarget)=>({userId:row.user_id,...profileFrom(row)}));
+ const {data:accountManager}=await admin.from("profiles").select("id,email,whatsapp_number,alerts_enabled").eq("email","jerichobreakersrw@gmail.com").eq("member_status","active").maybeSingle();
+ if(accountManager&&!managers.some((manager:any)=>manager.userId===accountManager.id))managers.push({userId:accountManager.id,...accountManager});
  const summary=[
   "A new membership application has been submitted.",
   "Applicant: "+application.full_name,
@@ -110,7 +112,9 @@ export async function POST(request:Request){
   const {data:existing,error:existingError}=await supabase.from("member_applications").select("id").eq("user_id",user.id).eq("status","pending").maybeSingle();
   if(existingError)throw existingError;
   if(existing)return NextResponse.json({error:"You already have an application awaiting review."},{status:409});
-  const {error:profileError}=await supabase.from("profiles").update({full_name:fullName,phone:phoneNumber,phone_number:phoneNumber,whatsapp_number:whatsappNumber||null,voice_part:voicePart,updated_at:new Date().toISOString()}).eq("id",user.id);\n  if(profileError)throw profileError;\n  const {data:application,error:insertError}=await supabase.from("member_applications").insert({
+  const {error:profileError}=await supabase.from("profiles").update({full_name:fullName,phone:phoneNumber,phone_number:phoneNumber,whatsapp_number:whatsappNumber||null,voice_part:voicePart,updated_at:new Date().toISOString()}).eq("id",user.id);
+  if(profileError)throw profileError;
+  const {data:application,error:insertError}=await supabase.from("member_applications").insert({
    user_id:user.id,full_name:fullName,email:user.email??null,phone:phoneNumber,phone_number:phoneNumber,
    whatsapp_number:whatsappNumber||null,voice_part:voicePart,message,status:"pending",approved_role:"singer",
    rules_agreed:true,rules_agreed_at:new Date().toISOString(),rules_agreement:rulesAgreement
