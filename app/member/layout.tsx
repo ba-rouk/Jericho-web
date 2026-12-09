@@ -17,8 +17,8 @@ export default async function MemberLayout({children}:{children:React.ReactNode}
  if(isManagerAccount(user.email)&&!roleNames.includes("manager"))roleNames.push("manager");
  const roleLabel=[...new Set([...(roles?.map(r=>r.choir_roles?.[0]?.display_name||r.role_name.replaceAll("_"," "))??[]),...(Array.isArray(profile.roles)?profile.roles.map((role:string)=>role==="manager"?"Chairperson":role.replaceAll("_"," ")):[])])].join(" · ")||(profile.member_status==="visitor"?"Visitor":profile.member_status==="pending"?"Pending approval":"Unassigned");
  const items=getWorkspaceNavigation(roleNames,"/member",profile.member_status);
- return <div className="member-layout-shell">
-  <WorkspaceDrawer variant="member" items={items} role={roleLabel} userLabel={profile.full_name||user.email||"Choir member"} heading="MEMBER MANAGEMENT" activeHref="" userId={user.id} isManager={roleNames.includes("manager")} initialAlertsEnabled={profile.alerts_enabled??false}/>
+ return <div className={"member-layout-shell"+(profile.member_status==="visitor"?" visitor-member-shell":"")}>
+  <WorkspaceDrawer variant="member" items={items} role={roleLabel} userLabel={profile.full_name||user.email||"Choir member"} heading="MEMBER MANAGEMENT" activeHref="" userId={user.id} isManager={profile.member_status==="active"} initialAlertsEnabled={profile.alerts_enabled??false}/>
   {children}
  </div>;
 }

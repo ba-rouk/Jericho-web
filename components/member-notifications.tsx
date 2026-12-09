@@ -15,7 +15,7 @@ export default function MemberNotifications({initial}:{initial:Notification[]}){
  return <section className="dashboard-card member-notifications-card" style={{marginTop:20}}>
   <span className="eyebrow">INBOX</span><h2>Notifications</h2>
   {items.length?items.map(item=><article className={item.read_at?"member-notification-item":"member-notification-item unread"} key={item.id}>
-   <div><strong>{item.title}</strong><p>{item.body}</p><small>{new Date(item.created_at).toLocaleString()}</small>{item.kind==="application"&&<Link className="member-notification-review-link" href="/member/applications">Review application →</Link>}</div>
+   <div><strong>{item.title}</strong><p>{item.body}</p><small>{new Date(item.created_at).toLocaleString()}</small>{item.kind==="application"?<Link className="member-notification-review-link" href="/member/applications">Review application →</Link>:item.kind==="event"?<Link className="member-notification-review-link" href="/events">View event →</Link>:item.kind==="announcement"?<Link className="member-notification-review-link" href="/member/announcements">View announcement →</Link>:null}</div>
    {!item.read_at&&<button type="button" onClick={()=>void markRead(item.id)}>Mark read</button>}
   </article>):<p>You are all caught up. New event and choir notifications will appear here.</p>}
   {error&&<p role="alert" className="member-chat-error">{error}</p>}

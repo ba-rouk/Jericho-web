@@ -136,3 +136,28 @@ body:has(.member-layout-shell) .member-workspace-page p,
 body:has(.member-layout-shell) .member-workspace-page small {
   color: rgba(244,247,245,.78);
 }
+
+
+/* Visitors get a light profile canvas and matching light navigation drawer. */
+body:has(.visitor-member-shell),body:has(.visitor-member-shell) .site-app-shell,body:has(.visitor-member-shell) .member-layout-shell,body:has(.visitor-member-shell) .member-profile-page{background:#F7F9F6!important;color:#17251E!important}
+body:has(.visitor-member-shell) .workspace-drawer.member-workspace-drawer{background:#FFFFFF!important;color:#17251E!important;border-right:1px solid #E1E8E2;box-shadow:12px 0 35px rgba(20,40,28,.08)}
+body:has(.visitor-member-shell) .workspace-drawer.member-workspace-drawer .workspace-drawer-head{color:#8B6C16;border-bottom-color:#E5EAE5}
+body:has(.visitor-member-shell) .workspace-drawer.member-workspace-drawer .workspace-drawer-nav a{color:#34463B}
+body:has(.visitor-member-shell) .workspace-drawer.member-workspace-drawer .workspace-drawer-nav a:hover{color:#153C2A;background:#F1F5F0}
+body:has(.visitor-member-shell) .workspace-drawer.member-workspace-drawer .workspace-drawer-nav a[aria-current="page"]{color:#153C2A;background:#F3F0E4}
+body:has(.visitor-member-shell) .workspace-drawer.member-workspace-drawer .workspace-nav-group-label,body:has(.visitor-member-shell) .workspace-drawer.member-workspace-drawer .workspace-nav-group-toggle,body:has(.visitor-member-shell) .workspace-drawer.member-workspace-drawer .workspace-nav-icon{color:#A78320}
+body:has(.visitor-member-shell) .workspace-drawer.member-workspace-drawer .workspace-user strong{color:#182B20}
+body:has(.visitor-member-shell) .workspace-drawer.member-workspace-drawer .workspace-user small{color:#64756A}
+body:has(.visitor-member-shell) .workspace-drawer.member-workspace-drawer .workspace-drawer-footer{border-top-color:#E1E8E2}
+body:has(.visitor-member-shell) .workspace-drawer.member-workspace-drawer .workspace-signout-button{background:#F7F9F6;color:#254333;border-color:#DCE5DD}
+body:has(.visitor-member-shell) .member-profile-page .member-profile-topbar,body:has(.visitor-member-shell) .member-profile-page .member-profile-hero,body:has(.visitor-member-shell) .member-profile-page .member-profile-lower{background:#FFFFFF!important;color:#17251E!important;border-color:#E2E9E2!important}
+body:has(.visitor-member-shell) .member-profile-page h1,body:has(.visitor-member-shell) .member-profile-page h2,body:has(.visitor-member-shell) .member-profile-page strong{color:#173B2A}
+body:has(.visitor-member-shell) .member-profile-page p,body:has(.visitor-member-shell) .member-profile-page small{color:#5E6F63}
+body:has(.visitor-member-shell) .member-profile-page .member-profile-role-badge,body:has(.visitor-member-shell) .member-profile-page .member-profile-stats>div{background:#F4F7F2;border-color:#E0E8DF;color:#30483A}
+body:has(.visitor-member-shell) .member-profile-page .member-profile-contact{border-color:#E3E9E3}
+body:has(.visitor-member-shell) .member-profile-page .member-profile-contact>span{background:#F7F9F6;border-color:#E3E9E3}
+body:has(.visitor-member-shell) .member-profile-page .member-profile-stats>div strong{color:#173B2A}
+body:has(.visitor-member-shell) .member-profile-page .member-profile-stats>div small{color:#64756A}
+body:has(.visitor-member-shell) .member-profile-page .member-profile-contact span{color:#34463B}
+body:has(.visitor-member-shell) .member-profile-page .member-profile-menu-popover{background:#fff;border-color:#e0e7e0;box-shadow:0 12px 30px rgba(20,40,28,.12)}
+body:has(.visitor-member-shell) .member-profile-page .member-profile-menu-popover a,body:has(.visitor-member-shell) .member-profile-page .member-profile-menu-popover button{color:#20372A}
