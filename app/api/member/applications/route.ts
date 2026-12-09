@@ -61,7 +61,7 @@ async function dispatchManagerAlerts(application:any){
  const serviceKey=process.env.SUPABASE_SERVICE_ROLE_KEY;
  if(!url||!serviceKey)return {whatsapp:false,email:false,push:false,configured:false};
  const admin=createSupabaseClient(url,serviceKey,{auth:{autoRefreshToken:false,persistSession:false}});
- const {data:managerRows,error}=await admin.from("user_roles").select("user_id,profiles:profiles!user_roles_user_id_fkey(email,whatsapp_number,alerts_enabled)").eq("role_name","manager");
+ const {data:managerRows,error}=await admin.from("user_roles").select("user_id,profiles:profiles!user_roles_user_id_fkey(email,whatsapp_number,alerts_enabled)").in("role_name",["manager","vice_chairperson"]);
  if(error)throw error;
  const managers=(managerRows??[]).map((row:ManagerTarget)=>({userId:row.user_id,...profileFrom(row)}));
  const {data:accountManager}=await admin.from("profiles").select("id,email,whatsapp_number,alerts_enabled").eq("email","jerichobreakersrw@gmail.com").eq("member_status","active").maybeSingle();
