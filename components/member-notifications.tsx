@@ -22,7 +22,7 @@ export default function MemberNotifications({initial,userId}:{initial:Notificati
  useEffect(()=>{
   const channel=db.channel("member-notifications-inbox-"+userId)
    .on("postgres_changes",{event:"*",schema:"public",table:"notifications",filter:"recipient_id=eq."+userId},()=>void refresh())
-   .subscribe();
+   .subscribe((status:string)=>{if(status==="SUBSCRIBED")void refresh();});
   return()=>{void db.removeChannel(channel);};
  },[db,refresh,userId]);
 
