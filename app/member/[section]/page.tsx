@@ -23,7 +23,7 @@ export default async function MemberSectionPage({params}:{params:Promise<{sectio
  const roleNames=profile.member_status==="visitor"?["visitor"]:[...new Set([...(Array.isArray(profile.roles)?profile.roles:[]),...(roles?.map(r=>r.role_name).filter(Boolean)??[])])];
  if(isManagerAccount(user.email)&&!roleNames.includes("manager"))roleNames.push("manager");
  const roleLabels=(roles??[]).map(r=>r.choir_roles?.[0]?.display_name||r.role_name.replaceAll("_"," "));
- if(Array.isArray(profile.roles))for(const role of profile.roles){if(!roleLabels.some(label=>label.toLowerCase().replaceAll(" ","_")===role.toLowerCase()))roleLabels.push(role==="manager"?"Chairperson":role.replaceAll("_"," "));}
+ if(Array.isArray(profile.roles))for(const role of profile.roles){const label=role==="manager"?"Chairperson":role.replaceAll("_"," ");if(!roleLabels.some(existing=>existing.toLowerCase()===label.toLowerCase()))roleLabels.push(label);}
  if(roleNames.includes("manager")&&!roleLabels.some(label=>label.toLowerCase()==="chairperson"))roleLabels.unshift("Chairperson");
  if(profile.member_status==="pending"&&!["profile","settings"].includes(section))redirect("/member/settings");
  if(profile.member_status==="active"&&roleNames.length===0&&!["profile","settings"].includes(section))redirect("/member/settings");
