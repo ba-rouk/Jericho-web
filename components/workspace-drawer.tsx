@@ -24,12 +24,17 @@ function NavIcon({name}:{name:string}) {
  }
 }
 
-export default function WorkspaceDrawer({items,role,userLabel,heading="WORKSPACE",activeHref,variant="manager"}:{
- items:WorkspaceNavItem[];role:string;userLabel:string;heading?:string;activeHref:string;variant?:"member"|"manager"
+export default function WorkspaceDrawer({items,role,userLabel,heading="WORKSPACE",activeHref,variant="manager",userId="",isManager=false,initialAlertsEnabled=false}:{
+ items:WorkspaceNavItem[];role:string;userLabel:string;heading?:string;activeHref:string;variant?:"member"|"manager";
+ userId?:string;isManager?:boolean;initialAlertsEnabled?:boolean;
 }) {
  const [open,setOpen]=useState(false);
  const [expandedGroup,setExpandedGroup]=useState("");
- const [alertState,setAlertState]=useState<"default"|"enabled"|"denied">("default");
+ const [alertsEnabled,setAlertsEnabled]=useState(initialAlertsEnabled);
+ const [permissionState,setPermissionState]=useState<"default"|"granted"|"denied">("default");
+ const [alertBusy,setAlertBusy]=useState(false);
+ const [alertMessage,setAlertMessage]=useState("");
+ const supabase=useMemo(()=>createClient(),[]);
  const router=useRouter();
  const pathname=usePathname();
  const groups=items.reduce<Array<{group:string;items:WorkspaceNavItem[]}>>((all,item)=>{const last=all[all.length-1];if(last&&last.group===item.group)last.items.push(item);else all.push({group:item.group,items:[item]});return all;},[]);
@@ -37,13 +42,28 @@ export default function WorkspaceDrawer({items,role,userLabel,heading="WORKSPACE
  useEffect(()=>{if(hasAccordion&&groups.length)setExpandedGroup(groups[0].group);},[hasAccordion,items]);
  const renderItem=(item:WorkspaceNavItem)=><div className="workspace-nav-entry" key={item.href}><Link href={item.href} aria-current={(activeHref===item.href||(!activeHref&&pathname===item.href))?"page":undefined} onClick={()=>setOpen(false)}><span className="workspace-nav-icon"><NavIcon name={item.icon}/></span><span>{item.label}</span></Link></div>;
  useEffect(()=>{const show=()=>setOpen(true);window.addEventListener("jericho:workspace-menu",show);return()=>window.removeEventListener("jericho:workspace-menu",show)},[]);
- useEffect(()=>{if(!isManager||alertState!=="enabled"||!("Notification" in window)||Notification.permission!=="granted")return;
-  const channel=supabase.channel("manager-application-alerts-"+userId).on("postgres_changes",{event:"INSERT",schema:"public",table:"notifications",filter:"recipient_id=eq."+userId},(payload)=>{const item=payload.new as {title?:string;body?:string;kind?:string;related_id?:string};if(item.kind!=="application")return;const options={body:item.body||"A new membership application is waiting for review.",icon:"/brand/jericho-crest.svg",badge:"/brand/jericho-crest.svg",tag:"member-application-"+(item.related_id||"new"),data:{url:"/member/applications"}};if("serviceWorker" in navigator)void navigator.serviceWorker.ready.then(registration=>registration.showNotification(item.title||"Jericho Breakers — New Member Application",options)).catch(()=>new Notification(item.title||"Jericho Breakers — New Member Application",options));else new Notification(item.title||"Jericho Breakers — New Member Application",options);}).subscribe();
+ useEffect(()=>{if(!isManager||!("Notification" in window)){setPermissionState("denied");return;}setPermissionState(Notification.permission);},[isManager]);
+ useEffect(()=>{if(!isManager||!userId||!alertsEnabled||permissionState!=="granted")return;
+  const channel=supabase.channel("manager-application-alerts-"+userId)
+   .on("postgres_changes",{event:"INSERT",schema:"public",table:"notifications",filter:"recipient_id=eq."+userId},(payload)=>{
+    const item=payload.new as {title?:string;body?:string;kind?:string;related_id?:string};
+    if(item.kind!=="application")return;
+    const options={body:item.body||"A new membership application is waiting for review.",icon:"/brand/jericho-crest.svg",badge:"/brand/jericho-crest.svg",tag:"member-application-"+(item.related_id||"new"),data:{url:"/member/applications"}};
+    if("serviceWorker" in navigator)void navigator.serviceWorker.ready.then(registration=>registration.showNotification(item.title||"Jericho Breakers — New Member Application",options)).catch(()=>new Notification(item.title||"Jericho Breakers — New Member Application",options));
+    else new Notification(item.title||"Jericho Breakers — New Member Application",options);
+   }).subscribe();
   return()=>{void supabase.removeChannel(channel)};
- },[isManager,alertState,supabase,userId]);
+ },[isManager,userId,alertsEnabled,permissionState,supabase]);
  useEffect(()=>{if(!open)return;const onKey=(e:KeyboardEvent)=>{if(e.key==="Escape")setOpen(false)};document.addEventListener("keydown",onKey);document.body.style.overflow="hidden";return()=>{document.removeEventListener("keydown",onKey);document.body.style.overflow=""}},[open]);
- const enableAlerts=async()=>{if(!("Notification" in window)){setAlertState("denied");return}const permission=await Notification.requestPermission();setAlertState(permission==="granted"?"enabled":"denied")};
- const signOut=async()=>{const supabase=createClient();await supabase.auth.signOut();router.replace("/member");router.refresh()};
+ const toggleAlerts=async()=>{
+  if(alertBusy)return;setAlertBusy(true);setAlertMessage("");
+  try{
+   if(alertsEnabled){await disableManagerBrowserAlerts(supabase,userId);setAlertsEnabled(false);setAlertMessage("Manager alerts disabled.");}
+   else{const result=await enableManagerBrowserAlerts(supabase,userId);setAlertsEnabled(true);setPermissionState("granted");setAlertMessage(result.pushReady?"Browser push is enabled on this device.":"Alerts enabled. VAPID server keys are needed for background push when the app is closed.");}
+  }catch(error){setAlertMessage(error instanceof Error?error.message:"Could not update manager alerts.");}
+  finally{setAlertBusy(false);}
+ };
+ const signOut=async()=>{await supabase.auth.signOut();router.replace("/member");router.refresh()};
  return <>
   <div className={open?"workspace-drawer-backdrop is-open":"workspace-drawer-backdrop"} onClick={()=>setOpen(false)} aria-hidden="true"/>
   <aside className={`workspace-drawer ${variant==="member"?"member-workspace-drawer":""} ${open?"is-open":""}`} aria-label="Workspace navigation" aria-hidden={!open}>
@@ -59,7 +79,11 @@ export default function WorkspaceDrawer({items,role,userLabel,heading="WORKSPACE
       <div className="workspace-nav-group-items">{group.items.map(renderItem)}</div>
      </section>)}
    </nav>
-   <div className="workspace-drawer-footer"><div className="workspace-user"><span className="workspace-user-avatar">{(userLabel||"J").trim().slice(0,1).toUpperCase()}</span><span><strong>{userLabel}</strong><small>{role}</small></span></div>{isManager&&<><button type="button" className="workspace-alert-button" onClick={toggleAlerts}><i className={alertState==="enabled"?"is-enabled":""}/>{alertState==="enabled"?"Alerts enabled":alertState==="denied"?"Alerts unavailable":"Enable alerts"}</button>{alertMessage&&<small className="workspace-alert-message" role="status">{alertMessage}</small>}</>}<button type="button" className="workspace-signout-button" onClick={signOut}>Sign out <span aria-hidden="true">↗</span></button></div>
+   <div className="workspace-drawer-footer">
+    <div className="workspace-user"><span className="workspace-user-avatar">{(userLabel||"J").trim().slice(0,1).toUpperCase()}</span><span><strong>{userLabel}</strong><small>{role}</small></span></div>
+    {isManager&&<><button type="button" className="workspace-alert-button" onClick={()=>void toggleAlerts()} disabled={alertBusy}><i className={alertsEnabled?"is-enabled":""}/>{alertBusy?"Updating…":alertsEnabled?"Alerts enabled":permissionState==="denied"?"Enable alerts":"Enable alerts"}</button>{alertMessage&&<small className="workspace-alert-message" role="status">{alertMessage}</small>}</>}
+    <button type="button" className="workspace-signout-button" onClick={()=>void signOut()}>Sign out <span aria-hidden="true">↗</span></button>
+   </div>
   </aside>
  </>;
 }
