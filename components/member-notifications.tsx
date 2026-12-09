@@ -14,7 +14,7 @@ export default function MemberNotifications({initial,userId}:{initial:Notificati
  const refresh=useCallback(async()=>{
   const {data,error:loadError}=await db.from("notifications")
    .select("id,title,body,kind,related_id,read_at,created_at")
-   .eq("recipient_id",userId).order("created_at",{ascending:false}).limit(100);
+   .eq("recipient_id",userId).order("created_at",{ascending:false});
   if(loadError){setError("Notifications could not be refreshed.");return;}
   setItems(data??[]);
  },[db,userId]);
