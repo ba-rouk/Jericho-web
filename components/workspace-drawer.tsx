@@ -1,6 +1,6 @@
 "use client";
 import Link from "next/link";
-import {useEffect,useMemo,useState} from "react";
+import {useEffect,useMemo,useRef,useState} from "react";
 import {useRouter,usePathname} from "next/navigation";
 import {createClient} from "@/lib/supabase/client";
 import type {WorkspaceNavItem} from "@/lib/role-permissions";
@@ -33,7 +33,7 @@ export default function WorkspaceDrawer({items,role,userLabel,heading="WORKSPACE
  const [alertsEnabled,setAlertsEnabled]=useState(initialAlertsEnabled);
  const [permissionState,setPermissionState]=useState<"default"|"granted"|"denied">("default");
  const [alertBusy,setAlertBusy]=useState(false);
- const [alertMessage,setAlertMessage]=useState("");
+ const [alertMessage,setAlertMessage]=useState("");\n const autoSubscribeAttempted=useRef(false);
  const supabase=useMemo(()=>createClient(),[]);
  const router=useRouter();
  const pathname=usePathname();
@@ -44,7 +44,7 @@ export default function WorkspaceDrawer({items,role,userLabel,heading="WORKSPACE
  useEffect(()=>{const show=()=>setOpen(true);window.addEventListener("jericho:workspace-menu",show);return()=>window.removeEventListener("jericho:workspace-menu",show)},[]);
  useEffect(()=>{const update=(event:Event)=>{const detail=(event as CustomEvent<{enabled?:boolean}>).detail;setAlertsEnabled(Boolean(detail?.enabled));};window.addEventListener("jericho:alerts-updated",update);return()=>window.removeEventListener("jericho:alerts-updated",update)},[]);
  useEffect(()=>{if(!canReceiveAlerts||!("Notification" in window)){setPermissionState("denied");return;}setPermissionState(Notification.permission);},[canReceiveAlerts]);
- useEffect(()=>{if(!canReceiveAlerts||!userId||!alertsEnabled||permissionState!=="granted")return;
+ useEffect(()=>{if(!canReceiveAlerts||!userId||permissionState!=="granted")return;
   const channel=supabase.channel("manager-application-alerts-"+userId)
    .on("postgres_changes",{event:"INSERT",schema:"public",table:"notifications",filter:"recipient_id=eq."+userId},(payload)=>{
     const item=payload.new as {title?:string;body?:string;kind?:string;related_id?:string};
@@ -55,13 +55,13 @@ export default function WorkspaceDrawer({items,role,userLabel,heading="WORKSPACE
     else new Notification(item.title||"Jericho Breakers — New Member Application",options);
    }).subscribe();
   return()=>{void supabase.removeChannel(channel)};
- },[isManager,canReceiveAlerts,userId,alertsEnabled,permissionState,supabase]);
- useEffect(()=>{if(!open)return;const onKey=(e:KeyboardEvent)=>{if(e.key==="Escape")setOpen(false)};document.addEventListener("keydown",onKey);document.body.style.overflow="hidden";return()=>{document.removeEventListener("keydown",onKey);document.body.style.overflow=""}},[open]);
+ },[isManager,canReceiveAlerts,userId,permissionState,supabase]);
+ useEffect(()=>{\n  if(!canReceiveAlerts||!userId||permissionState!=="granted"||alertsEnabled||autoSubscribeAttempted.current)return;\n  const optedOut=window.localStorage.getItem("jericho-push-opt-out:"+userId)==="1";\n  if(optedOut)return;\n  autoSubscribeAttempted.current=true;\n  void enableManagerBrowserAlerts(supabase,userId).then(result=>{setAlertsEnabled(true);setAlertMessage(result.pushReady?"Notifications are now enabled on this device.":"Notifications permission is granted, but browser push setup is incomplete.");}).catch(error=>{setAlertMessage(error instanceof Error?error.message:"Could not register this device for notifications.");});\n },[canReceiveAlerts,userId,permissionState,alertsEnabled,supabase]);\n useEffect(()=>{if(!open)return;const onKey=(e:KeyboardEvent)=>{if(e.key==="Escape")setOpen(false)};document.addEventListener("keydown",onKey);document.body.style.overflow="hidden";return()=>{document.removeEventListener("keydown",onKey);document.body.style.overflow=""}},[open]);
  const toggleAlerts=async()=>{
   if(alertBusy)return;setAlertBusy(true);setAlertMessage("");
   try{
-   if(alertsEnabled){await disableManagerBrowserAlerts(supabase,userId);setAlertsEnabled(false);setAlertMessage("Website notifications disabled.");}
-   else{const result=await enableManagerBrowserAlerts(supabase,userId);setAlertsEnabled(true);setPermissionState("granted");setAlertMessage(result.pushReady?"Website push notifications are enabled on this device.":"Notifications enabled. Background delivery requires the site VAPID keys to be configured.");}
+   if(alertsEnabled){await disableManagerBrowserAlerts(supabase,userId);window.localStorage.setItem("jericho-push-opt-out:"+userId,"1");setAlertsEnabled(false);setAlertMessage("Website notifications disabled.");}
+   else{window.localStorage.removeItem("jericho-push-opt-out:"+userId);const result=await enableManagerBrowserAlerts(supabase,userId);setAlertsEnabled(true);setPermissionState("granted");setAlertMessage(result.pushReady?"Website push notifications are enabled on this device.":"Notifications enabled. Background delivery requires the site VAPID keys to be configured.");}
   }catch(error){setAlertMessage(error instanceof Error?error.message:"Could not update manager alerts.");}
   finally{setAlertBusy(false);}
  };
