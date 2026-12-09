@@ -16,6 +16,7 @@ function albumDate(album:PublicAlbum){
 
 export default function PublicAlbumGallery({albums}:{albums:PublicAlbum[]}){
  const heroTrack=useRef<HTMLDivElement>(null);
+ const didReadAlbumLink=useRef(false);
  const [activeIndex,setActiveIndex]=useState(0);
  const [lightboxIndex,setLightboxIndex]=useState<number|null>(null);
  const [favorites,setFavorites]=useState<string[]>([]);
@@ -93,7 +94,7 @@ export default function PublicAlbumGallery({albums}:{albums:PublicAlbum[]}){
     <button type="button" className={favorites.includes(activeAlbum.id)?"is-favorite":""} aria-label="Favorite album" title="Favorite album" onClick={()=>setFavorites(list=>list.includes(activeAlbum.id)?list.filter(id=>id!==activeAlbum.id):[...list,activeAlbum.id])}>{favorites.includes(activeAlbum.id)?"♥":"♡"}</button>
     <details className="album-more-menu"><summary aria-label="More album actions" title="More">⋮</summary><div>
      <button type="button" onClick={shareAlbum}>Share album</button>
-     <button type="button" onClick={()=>{if(photos[0])void downloadPhoto(photos[0].url,0);}}>Download first photo</button>
+     <button type="button" onClick={()=>{if(activeAlbum.coverUrl)void downloadPhoto(activeAlbum.coverUrl,0);else if(photos[0])void downloadPhoto(photos[0].url,0);}}>Download album cover</button>
     </div></details>
    </div>
    {shareNotice&&<span className="album-share-notice" role="status">{shareNotice}</span>}
