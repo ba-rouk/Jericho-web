@@ -3,7 +3,8 @@ import {useCallback,useEffect,useMemo,useState,type FormEvent} from "react";
 import {createClient} from "@/lib/supabase/client";
 import {canWriteWorkspaceSection,getWorkspaceSectionNotice} from "@/lib/role-permissions";
 import MemberGalleryManager from "@/components/member-gallery-manager";
-import MemberActionMenu from "@/components/member-action-menu";\nimport MemberApplicationsReview from "@/components/member-applications-review";
+import MemberActionMenu from "@/components/member-action-menu";
+import MemberApplicationsReview from "@/components/member-applications-review";
 
 type Row=Record<string,any>;
 const input="form-field";
