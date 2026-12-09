@@ -71,7 +71,7 @@ export async function POST(request:Request){
 
   const body=await request.json();
   const albumId=typeof body.albumId==="string"?body.albumId:"";
-  const urls=Array.isArray(body.urls)?body.urls.filter((value:unknown)=>typeof value==="string").map((value:string)=>value.trim()).filter(Boolean):[];
+  const urls:string[]=Array.isArray(body.urls)?body.urls.filter((value:unknown):value is string=>typeof value==="string").map((value:string)=>value.trim()).filter(Boolean):[];
   if(!albumId)return NextResponse.json({error:"Choose an album first."},{status:400});
   if(!urls.length||urls.length>20)return NextResponse.json({error:"Provide between 1 and 20 direct image URLs."},{status:400});
   const {data:album,error:albumError}=await supabase.from("gallery_albums").select("id,visibility").eq("id",albumId).maybeSingle();
@@ -84,7 +84,7 @@ export async function POST(request:Request){
 
   let uploaded=0;let firstImportedPath:string|null=null;const failures:string[]=[];
   for(let index=0;index<urls.length;index+=3){
-   const batch=await Promise.allSettled(urls.slice(index,index+3).map(async(url,offset)=>{
+   const batch=await Promise.allSettled(urls.slice(index,index+3).map(async(url:string,offset:number)=>{
     const image=await fetchRemoteImage(url);
     const path=`albums/${albumId}/import-${Date.now()}-${index+offset}.${image.extension}`;
     const {error:storageError}=await supabase.storage.from(bucket).upload(path,new Uint8Array(image.buffer),{upsert:false,contentType:image.contentType});
