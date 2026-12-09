@@ -1,6 +1,7 @@
 "use client";
 
 import {useCallback,useEffect,useRef,useState} from "react";
+import GalleryLightbox from "@/components/gallery-lightbox";
 
 type Photo={id:string;url:string;alt?:string};
 export type PublicAlbum={id:string;title:string;event_date:string|null;published_at:string|null;created_at:string;coverUrl:string|null;photos:Photo[]};
@@ -23,8 +24,6 @@ export default function PublicAlbumGallery({albums}:{albums:PublicAlbum[]}){
  const [shareNotice,setShareNotice]=useState("");
  const activeAlbum=albums[activeIndex]??null;
  const photos=activeAlbum?.photos??[];
- const currentPhoto=lightboxIndex===null?null:photos[lightboxIndex];
-
  const moveHero=useCallback((index:number)=>{
   const next=Math.max(0,Math.min(albums.length-1,index));
   heroTrack.current?.scrollTo({left:next*(heroTrack.current?.clientWidth||1),behavior:"smooth"});
@@ -34,9 +33,6 @@ export default function PublicAlbumGallery({albums}:{albums:PublicAlbum[]}){
   const node=heroTrack.current;if(!node)return;
   setActiveIndex(Math.max(0,Math.min(albums.length-1,Math.round(node.scrollLeft/Math.max(1,node.clientWidth)))));
  },[albums.length]);
- const movePhoto=useCallback((delta:number)=>{
-  setLightboxIndex(index=>index===null?null:Math.max(0,Math.min(photos.length-1,index+delta)));
- },[photos.length]);
  const scrollToGrid=()=>document.getElementById("album-photo-grid")?.scrollIntoView({behavior:"smooth",block:"start"});
  const shareAlbum=async()=>{
   if(!activeAlbum)return;
@@ -58,12 +54,6 @@ export default function PublicAlbumGallery({albums}:{albums:PublicAlbum[]}){
   const query=new URLSearchParams(window.location.search);const albumId=query.get("album");
   if(albumId){const index=albums.findIndex(album=>album.id===albumId);if(index>0)moveHero(index);}
  },[activeAlbum,albums,moveHero]);
- useEffect(()=>{
-  if(lightboxIndex===null)return;
-  const onKey=(event:KeyboardEvent)=>{if(event.key==="Escape")setLightboxIndex(null);if(event.key==="ArrowRight")movePhoto(1);if(event.key==="ArrowLeft")movePhoto(-1);};
-  const previous=document.body.style.overflow;document.body.style.overflow="hidden";window.addEventListener("keydown",onKey);
-  return()=>{document.body.style.overflow=previous;window.removeEventListener("keydown",onKey);};
- },[lightboxIndex,movePhoto]);
 
  if(!albums.length)return <section className="album-empty-state"><span>JERICHO BREAKERS MINISTRIES</span><h2>Our moments, together.</h2><p>Published choir albums will appear here.</p></section>;
 
@@ -109,13 +99,6 @@ export default function PublicAlbumGallery({albums}:{albums:PublicAlbum[]}){
    </div>:<div className="album-no-photos"><span>✦</span><h2>This collection is being prepared.</h2><p>Photographs for this album have not been added yet.</p></div>}
   </section>
 
-  {currentPhoto&&lightboxIndex!==null&&<div className="album-lightbox" role="dialog" aria-modal="true" aria-label="Photo viewer" onClick={event=>{if(event.target===event.currentTarget)setLightboxIndex(null);}}>
-   <button type="button" className="album-lightbox-close" aria-label="Close viewer" onClick={()=>setLightboxIndex(null)}>×</button>
-   <span className="album-lightbox-count">{lightboxIndex+1} / {photos.length}</span>
-   {lightboxIndex>0&&<button type="button" className="album-lightbox-arrow prev" aria-label="Previous photo" onClick={()=>movePhoto(-1)}>‹</button>}
-   <img className="album-lightbox-image" src={currentPhoto.url} alt={currentPhoto.alt||activeAlbum?.title||"Gallery photograph"}/>
-   {lightboxIndex<photos.length-1&&<button type="button" className="album-lightbox-arrow next" aria-label="Next photo" onClick={()=>movePhoto(1)}>›</button>}
-   <button type="button" className="album-lightbox-download" onClick={()=>void downloadPhoto(currentPhoto.url,lightboxIndex)}><span>↓</span> DOWNLOAD</button>
-  </div>}
+  {lightboxIndex!==null&&activeAlbum&&<GalleryLightbox photos={photos} initialIndex={lightboxIndex} title={activeAlbum.title} favoriteScope={"public:"+activeAlbum.id} onClose={()=>setLightboxIndex(null)}/>} 
  </div>;
 }

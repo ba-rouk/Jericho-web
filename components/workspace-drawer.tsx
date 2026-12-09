@@ -3,7 +3,7 @@ import Link from "next/link";
 import {useEffect,useMemo,useState} from "react";
 import {useRouter,usePathname} from "next/navigation";
 import {createClient} from "@/lib/supabase/client";
-import type {WorkspaceNavItem} from "@/lib/role-permissions";
+import {WORKSPACE_NAV_GROUPS,type WorkspaceNavItem} from "@/lib/role-permissions";
 import {disableManagerBrowserAlerts,enableManagerBrowserAlerts} from "@/lib/push-client";
 
 function NavIcon({name}:{name:string}) {
@@ -29,7 +29,7 @@ export default function WorkspaceDrawer({items,role,userLabel,heading="WORKSPACE
  userId?:string;isManager?:boolean;canReceiveAlerts?:boolean;initialAlertsEnabled?:boolean;
 }) {
  const [open,setOpen]=useState(false);
- const [expandedGroup,setExpandedGroup]=useState("");
+ const [expandedGroups,setExpandedGroups]=useState<string[]>(["MAIN & OVERVIEW"]);
  const [alertsEnabled,setAlertsEnabled]=useState(initialAlertsEnabled);
  const [permissionState,setPermissionState]=useState<"default"|"granted"|"denied">("default");
  const [alertBusy,setAlertBusy]=useState(false);
@@ -37,9 +37,15 @@ export default function WorkspaceDrawer({items,role,userLabel,heading="WORKSPACE
  const supabase=useMemo(()=>createClient(),[]);
  const router=useRouter();
  const pathname=usePathname();
- const groups=items.reduce<Array<{group:string;items:WorkspaceNavItem[]}>>((all,item)=>{const last=all[all.length-1];if(last&&last.group===item.group)last.items.push(item);else all.push({group:item.group,items:[item]});return all;},[]);
- const hasAccordion=items.length>9;
- useEffect(()=>{if(hasAccordion&&groups.length)setExpandedGroup(groups[0].group);},[hasAccordion,items]);
+ const groups=variant==="member"
+  ?WORKSPACE_NAV_GROUPS.map(group=>({group,items:items.filter(item=>item.group===group)}))
+  :items.reduce<Array<{group:string;items:WorkspaceNavItem[]}>>((all,item)=>{const last=all[all.length-1];if(last&&last.group===item.group)last.items.push(item);else all.push({group:item.group,items:[item]});return all;},[]);
+ const hasAccordion=variant==="member";
+ useEffect(()=>{
+  if(!hasAccordion)return;
+  const activeGroup=pathname==="/member/notifications"?"ACCOUNT":groups.find(group=>group.items.some(item=>pathname===item.href||pathname.startsWith(item.href+"/")) )?.group;
+  setExpandedGroups([...new Set(["MAIN & OVERVIEW",...(activeGroup?[activeGroup]:[])])]);
+ },[hasAccordion,pathname,items]);
  const renderItem=(item:WorkspaceNavItem)=><div className="workspace-nav-entry" key={item.href}><Link href={item.href} aria-current={(activeHref===item.href||(!activeHref&&pathname===item.href))?"page":undefined} onClick={()=>setOpen(false)}><span className="workspace-nav-icon"><NavIcon name={item.icon}/></span><span>{item.label}</span></Link></div>;
  useEffect(()=>{const show=()=>setOpen(true);window.addEventListener("jericho:workspace-menu",show);return()=>window.removeEventListener("jericho:workspace-menu",show)},[]);
  useEffect(()=>{const update=(event:Event)=>{const detail=(event as CustomEvent<{enabled?:boolean}>).detail;setAlertsEnabled(Boolean(detail?.enabled));};window.addEventListener("jericho:alerts-updated",update);return()=>window.removeEventListener("jericho:alerts-updated",update)},[]);
@@ -59,15 +65,15 @@ export default function WorkspaceDrawer({items,role,userLabel,heading="WORKSPACE
   <aside className={`workspace-drawer ${variant==="member"?"member-workspace-drawer":""} ${open?"is-open":""}`} aria-label="Workspace navigation" aria-hidden={!open}>
    <div className="workspace-drawer-head"><span>{heading}</span><button type="button" className="workspace-drawer-close" onClick={()=>setOpen(false)} aria-label="Close menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div>
    <nav className={hasAccordion?"workspace-drawer-nav has-accordion":"workspace-drawer-nav"}>
-    {hasAccordion?groups.map(group=><section className="workspace-nav-group" key={group.group}>
-      <button type="button" className="workspace-nav-group-toggle" aria-expanded={expandedGroup===group.group} onClick={()=>setExpandedGroup(current=>current===group.group?"":group.group)}>
-       <span>{group.group}</span><svg viewBox="0 0 20 20" aria-hidden="true"><path d="m5 7 5 5 5-5"/></svg>
-      </button>
-      {expandedGroup===group.group&&<div className="workspace-nav-group-items">{group.items.map(renderItem)}</div>}
-     </section>):groups.map(group=><section className="workspace-nav-group" key={group.group}>
-      <div className="workspace-nav-group-label">{group.group}</div>
-      <div className="workspace-nav-group-items">{group.items.map(renderItem)}</div>
-     </section>)}
+    {groups.map(group=>{
+     const expanded=expandedGroups.includes(group.group);
+     return <section className="workspace-nav-group" key={group.group}>
+      {hasAccordion?<button type="button" className="workspace-nav-group-toggle" aria-expanded={expanded} onClick={()=>setExpandedGroups(current=>expanded?current.filter(value=>value!==group.group):[...current,group.group])}>
+       <span>{group.group}</span><span className="workspace-nav-chevron" aria-hidden="true">{expanded?"⌄":"›"}</span>
+      </button>:<div className="workspace-nav-group-label">{group.group}</div>}
+      {(!hasAccordion||expanded)&&<div className="workspace-nav-group-items">{group.items.map(renderItem)}</div>}
+     </section>;
+    })}
    </nav>
    <div className="workspace-drawer-footer">
     <div className="workspace-user"><span className="workspace-user-avatar">{(userLabel||"J").trim().slice(0,1).toUpperCase()}</span><span><strong>{userLabel}</strong><small>{role}</small></span></div>

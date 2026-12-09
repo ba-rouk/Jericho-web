@@ -58,17 +58,20 @@ export default function MemberWorkspaceTools({section,userId,roles,initialName}:
   setLoading(true);setError("");
   try{
    if(section==="overview"){
-    const [m,a,e,n,rehearsal,notifications]=await Promise.all([
+    const [m,a,e,n,rehearsal]=await Promise.all([
      db.from("profiles").select("id",{count:"exact",head:true}).eq("member_status","active"),
      db.from("member_applications").select("id",{count:"exact",head:true}).eq("status","pending"),
      db.from("events").select("id,title,starts_at,location").eq("status","published").gte("starts_at",new Date().toISOString()).order("starts_at").limit(1),
      db.from("announcements").select("id,title,body,published_at").eq("status","published").order("published_at",{ascending:false}).limit(4),
      db.from("rehearsals").select("id,title,starts_at,venue").order("starts_at").limit(1),
-     db.from("notifications").select("id,title,body,kind,related_id,read_at,created_at").order("created_at",{ascending:false}).limit(8)
     ]);
     const candidates=[...(e.data??[]).map((x:Row)=>({...x,session_type:"event"})),...(rehearsal.data??[]).map((x:Row)=>({...x,location:x.venue,session_type:"rehearsal"}))].sort((x:Row,y:Row)=>new Date(x.starts_at).getTime()-new Date(y.starts_at).getTime());
-    if(notifications.error)throw notifications.error;setRows([{kind:"stats",members:m.count??0,pending:a.count??0,event:candidates[0]??null,announcements:n.data??[],notifications:notifications.data??[]}]);
-   }else if(section==="members"){
+    setRows([{kind:"stats",members:m.count??0,pending:a.count??0,event:candidates[0]??null,announcements:n.data??[]}]);
+   }else if(section==="notifications"){
+     const {data,error:e}=await db.from("notifications").select("id,title,body,kind,related_id,read_at,created_at")
+      .eq("recipient_id",userId).order("created_at",{ascending:false});
+     if(e)throw e;setRows(data??[]);
+    }else if(section==="members"){
     const [{data:p,error:pe},{data:r,error:re},{data:a,error:ae}]=await Promise.all([
      db.from("profiles").select("id,full_name,email,phone,phone_number,whatsapp_number,avatar_url,voice_part,member_status,roles").in("member_status",["active","visitor","pending"]).order("full_name"),
      db.from("user_roles").select("user_id,role_name"),
@@ -285,11 +288,12 @@ export default function MemberWorkspaceTools({section,userId,roles,initialName}:
   }catch(e){setError(e instanceof Error?e.message:"Member could not be removed.");}
   finally{setBusy(false);}
  };
- const heading=({overview:"Overview",applications:"Pending applications",members:"Members & roles",songs:"Songs & repertoire",schedule:"Rehearsal schedule",attendance:"Attendance",announcements:"Announcements",gallery:"Gallery",finance:"Contributions & finance",events:"Events & logistics",rules:"Choir rules"} as Record<string,string>)[section]||section;
+ const heading=({overview:"Overview",applications:"Pending applications",members:"Members & roles",songs:"Songs & repertoire",schedule:"Rehearsal schedule",attendance:"Attendance",announcements:"Announcements",gallery:"Gallery",notifications:"Notifications",finance:"Contributions & finance",events:"Events & logistics",rules:"Choir rules"} as Record<string,string>)[section]||section;
  return <main className="workspace-page member-workspace-page"><div className="workspace-content">
   <section className="dashboard-welcome"><span className="eyebrow">JERICHO BREAKERS · MEMBER SPACE</span><h1>{heading}</h1>{section!=="gallery"&&<p>{getWorkspaceSectionNotice(section,roles)}</p>}</section>
   {error&&<p className="auth-error" role="alert">{error}</p>}{notice&&<p className="profile-status" role="status">{notice}</p>}
-  {section==="overview"&&<>{rows[0]&&<div className="dashboard-grid" style={{marginTop:20}}><article className={card}><span className="eyebrow">APPROVED MEMBERS</span><h2>{rows[0].members}</h2></article>{roles.some(x=>["manager","vice_chairperson"].includes(x))&&<article className={card}><span className="eyebrow">PENDING APPLICATIONS</span><h2>{rows[0].pending}</h2></article>}<article className={card}><span className="eyebrow">NEXT EVENT / REHEARSAL</span><h2>{rows[0].event?.title||"Not scheduled"}</h2><p>{rows[0].event?new Date(rows[0].event.starts_at).toLocaleString()+" · "+(rows[0].event.location||"Venue to be confirmed"):"Add a rehearsal or event to publish the next date."}</p></article></div>}<section className={card} style={{marginTop:18}}><h2>Recent announcements</h2>{rows[0]?.announcements?.length?rows[0].announcements.map((x:Row)=><article className="announcement-item" key={x.id}><h3>{x.title}</h3><p>{x.body}</p></article>):<p>No announcements yet.</p>}</section><MemberNotifications initial={rows[0]?.notifications??[]}/></>}
+  {section==="overview"&&<>{rows[0]&&<div className="dashboard-grid" style={{marginTop:20}}><article className={card}><span className="eyebrow">APPROVED MEMBERS</span><h2>{rows[0].members}</h2></article>{roles.some(x=>["manager","vice_chairperson"].includes(x))&&<article className={card}><span className="eyebrow">PENDING APPLICATIONS</span><h2>{rows[0].pending}</h2></article>}<article className={card}><span className="eyebrow">NEXT EVENT / REHEARSAL</span><h2>{rows[0].event?.title||"Not scheduled"}</h2><p>{rows[0].event?new Date(rows[0].event.starts_at).toLocaleString()+" · "+(rows[0].event.location||"Venue to be confirmed"):"Add a rehearsal or event to publish the next date."}</p></article></div>}<section className={card} style={{marginTop:18}}><h2>Recent announcements</h2>{rows[0]?.announcements?.length?rows[0].announcements.map((x:Row)=><article className="announcement-item" key={x.id}><h3>{x.title}</h3><p>{x.body}</p></article>):<p>No announcements yet.</p>}</section></>}
+  {section==="notifications"&&(loading?<p>Loading notifications…</p>:<MemberNotifications initial={rows as any[]} userId={userId}/>)}
   {section==="applications"&&<MemberApplicationsReview initial={rows as any[]} roles={roles}/>}
   {section==="members"&&<section className={card}>
    <div className="member-directory-heading"><h2>Member directory</h2>{canCreateMember&&<button type="button" className="button button-primary" onClick={()=>{setError("");setNewMemberOpen(true);}}>＋ Add Member</button>}</div>

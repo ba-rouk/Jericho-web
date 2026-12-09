@@ -6,10 +6,13 @@ const test = require("node:test");
 const { canAccessWorkspaceSection } = require("../.test-build/role-permissions.js");
 const { getManagerPushRecipientIds } = require("../.test-build/manager-push-targets.js");
 
-test("visitor accounts can access only their profile and account settings", () => {
+test("visitor accounts retain read-only gallery, event, rules, profile and inbox access", () => {
   assert.equal(canAccessWorkspaceSection("profile", ["visitor"], "visitor"), true);
   assert.equal(canAccessWorkspaceSection("settings", ["visitor"], "visitor"), true);
-  for (const section of ["overview", "applications", "gallery", "events", "rules"]) {
+  for (const section of ["gallery", "events", "rules", "notifications"]) {
+    assert.equal(canAccessWorkspaceSection(section, ["visitor"], "visitor"), true, section);
+  }
+  for (const section of ["overview", "applications"]) {
     assert.equal(canAccessWorkspaceSection(section, ["visitor"], "visitor"), false, section);
   }
 });
@@ -42,4 +45,74 @@ test("the application rules checklist has no decorative checkmark before each ru
 test("a submitted membership application updates the applicant profile to pending", () => {
   const source = fs.readFileSync(path.join(__dirname, "../app/api/member/applications/route.ts"), "utf8");
   assert.match(source, /member_status:\s*"pending"/);
+});
+
+const { getNextGalleryPhotoIndex, getGallerySwipeDelta } = require("../.test-build/gallery-viewer.js");
+const { WORKSPACE_NAV_GROUPS, getWorkspaceNavigation } = require("../.test-build/role-permissions.js");
+
+test("gallery navigation handles empty lists and clamps at both ends", () => {
+  assert.equal(getNextGalleryPhotoIndex(0, 1, 0), -1);
+  assert.equal(getNextGalleryPhotoIndex(0, -1, 3), 0);
+  assert.equal(getNextGalleryPhotoIndex(2, 1, 3), 2);
+  assert.equal(getNextGalleryPhotoIndex(1, -1, 3), 0);
+});
+
+test("gallery swipe requires a meaningful horizontal gesture", () => {
+  assert.equal(getGallerySwipeDelta(100, 30), 1);
+  assert.equal(getGallerySwipeDelta(30, 100), -1);
+  assert.equal(getGallerySwipeDelta(100, 80), 0);
+});
+
+test("every member role uses the same five accordion categories", () => {
+  assert.deepEqual(WORKSPACE_NAV_GROUPS, [
+    "MAIN & OVERVIEW",
+    "MUSIC & ATTENDANCE",
+    "COMMUNICATION & CONTENT",
+    "FINANCE & OPERATIONS",
+    "ACCOUNT",
+  ]);
+  for (const roles of [["manager"], ["singer"], ["alto_leader"], ["visitor"]]) {
+    const items = getWorkspaceNavigation(roles, "/member", roles[0] === "visitor" ? "visitor" : "active");
+    assert.ok(items.length>0);
+    assert.ok(items.every(item => item.section !== "notifications"));
+    assert.equal(canAccessWorkspaceSection("notifications", roles, roles[0] === "visitor" ? "visitor" : "active"), true);
+  }
+});
+
+test("pending applicants remain limited to profile and settings", () => {
+  assert.equal(canAccessWorkspaceSection("notifications", ["singer"], "pending"), false);
+  assert.equal(canAccessWorkspaceSection("applications", ["singer"], "pending"), false);
+});
+
+test("public and member galleries share the full-screen lightbox and preserve image proportions", () => {
+  const publicGallery = fs.readFileSync(path.join(__dirname, "../components/public-album-gallery.tsx"), "utf8");
+  const memberGallery = fs.readFileSync(path.join(__dirname, "../components/member-gallery-manager.tsx"), "utf8");
+  const styles = fs.readFileSync(path.join(__dirname, "../app/globals.css"), "utf8");
+  assert.match(publicGallery, /<GalleryLightbox/);
+  assert.match(memberGallery, /<GalleryLightbox/);
+  assert.match(styles, /\.album-masonry-grid\{column-count:2/);
+  assert.match(styles, /\.member-gallery-photo-grid\s*\{[^}]*column-count:2/);
+  const memberCardStart=styles.lastIndexOf(".member-gallery-photo-card {");
+  const memberCardEnd=styles.indexOf("}",memberCardStart);
+  assert.ok(memberCardStart>=0);
+  assert.ok(!styles.slice(memberCardStart,memberCardEnd).includes("aspect-ratio"));
+});
+
+test("overview has no inline inbox and the header bell links to notifications", () => {
+  const workspace = fs.readFileSync(path.join(__dirname, "../components/member-workspace-tools.tsx"), "utf8");
+  const header = fs.readFileSync(path.join(__dirname, "../components/site-header.tsx"), "utf8");
+  const layout = fs.readFileSync(path.join(__dirname, "../app/member/layout.tsx"), "utf8");
+  assert.doesNotMatch(workspace, /<MemberNotifications initial=\{rows\[0\]\?\.notifications/);
+  const overviewStart=workspace.indexOf('if(section==="overview")');
+  const inboxQueryStart=workspace.indexOf('}else if(section==="notifications")',overviewStart);
+  assert.doesNotMatch(workspace.slice(overviewStart,inboxQueryStart), /db\.from\("notifications"\)/);
+  assert.match(workspace, /section==="notifications"/);
+  const bell = fs.readFileSync(path.join(__dirname, "../components/member-notification-bell.tsx"), "utf8");
+  assert.match(header, /MemberNotificationBell/);
+  assert.ok(bell.includes('href="/member/notifications"'));
+  assert.match(bell, /eq\("recipient_id",user\.id\)/);
+  const drawer = fs.readFileSync(path.join(__dirname, "../components/workspace-drawer.tsx"), "utf8");
+  assert.match(drawer, /WORKSPACE_NAV_GROUPS\.map/);
+  assert.match(drawer, /MAIN & OVERVIEW/);
+  assert.doesNotMatch(layout, /<ManagerApplicationAlerts/);
 });
