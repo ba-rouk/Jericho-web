@@ -266,7 +266,7 @@ export default function MemberGalleryManager({userId,roles}:{userId:string;roles
  return <section className="member-gallery-manager">
   {error&&<p className="auth-error" role="alert">{error}</p>}{notice&&<p className="profile-status" role="status">{notice}</p>}
   {canManage&&<div className="member-gallery-upload-panel">
-   <div className="member-gallery-panel-head"><div><span className="eyebrow">GALLERY STUDIO</span><h2>Add photographs</h2></div></div>
+   <div className="member-gallery-panel-head"><h2>Add photographs</h2></div>
    <div className="member-gallery-album-choice">
     <label className="field-label">Album<CustomSelect value={creatingAlbum?"new":selectedAlbumId} onChange={value=>{if(value==="new"){setCreatingAlbum(true);setSelectedAlbumId("");}else{setCreatingAlbum(false);setSelectedAlbumId(value);}}} searchable placeholder="Select an existing album" options={[{value:"",label:"Select an existing album"},...albums.map(album=>({value:album.id,label:album.title})),{value:"new",label:"＋ Create new album"}]}/></label>
    </div>
@@ -284,7 +284,7 @@ export default function MemberGalleryManager({userId,roles}:{userId:string;roles
   </div>}
 
   <div className="member-gallery-album-toolbar">
-   <div><span className="eyebrow">ALBUMS</span><h2>Manage gallery</h2></div>
+   <h2>Manage gallery</h2>
    <label className="member-gallery-album-picker"><span className="sr-only">Select album</span><CustomSelect value={selectedAlbumId} onChange={setSelectedAlbumId} searchable placeholder="Choose an album" options={[{value:"",label:"Choose an album"},...albums.map(album=>({value:album.id,label:album.title}))]}/></label>
    {canManage&&activeAlbum&&<MemberActionMenu items={[{label:"Edit album",onSelect:()=>beginAlbumEdit(activeAlbum)},{label:"Delete album and photos",destructive:true,onSelect:()=>void deleteAlbum(activeAlbum)}]}/>}
   </div>
