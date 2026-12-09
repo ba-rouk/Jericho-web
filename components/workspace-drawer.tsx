@@ -82,7 +82,7 @@ export default function WorkspaceDrawer({items,role,userLabel,heading="WORKSPACE
    </nav>
    <div className="workspace-drawer-footer">
     <div className="workspace-user"><span className="workspace-user-avatar">{(userLabel||"J").trim().slice(0,1).toUpperCase()}</span><span><strong>{userLabel}</strong><small>{role}</small></span></div>
-    {isManager&&<><button type="button" className="workspace-alert-button" onClick={()=>void toggleAlerts()} disabled={alertBusy}><i className={alertsEnabled?"is-enabled":""}/>{alertBusy?"Updating…":alertsEnabled?"Alerts enabled":permissionState==="denied"?"Enable notifications":"Enable alerts"}</button>{alertMessage&&<small className="workspace-alert-message" role="status">{alertMessage}</small>}</>}
+    {isManager&&<><button type="button" className="workspace-alert-button" onClick={()=>void toggleAlerts()} disabled={alertBusy}><i className={alertsEnabled?"is-enabled":""}/>{alertBusy?"Updating…":alertsEnabled?"Notifications enabled":permissionState==="denied"?"Enable notifications":"Enable notifications"}</button>{alertMessage&&<small className="workspace-alert-message" role="status">{alertMessage}</small>}</>}
     <button type="button" className="workspace-signout-button" onClick={()=>void signOut()}>Sign out <span aria-hidden="true">↗</span></button>
    </div>
   </aside>
