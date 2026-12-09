@@ -42,12 +42,12 @@ async function sendEmail(email:string,subject:string,text:string):Promise<boolea
  return true;
 }
 
-async function sendFeedbackStyleApplicationEmail(email:string,summary:string):Promise<boolean>{
+async function sendFeedbackStyleApplicationEmail(email:string,summary:string,forwardedFor:string):Promise<boolean>{
  const publishableKey=process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
  if(!publishableKey)return false;
  try{
   const response=await fetch(FEEDBACK_FUNCTION_URL,{
-   method:"POST",headers:{"Content-Type":"application/json","apikey":publishableKey,"Origin":SITE_ORIGIN},
+   method:"POST",headers:{"Content-Type":"application/json","apikey":publishableKey,"Origin":SITE_ORIGIN,"x-forwarded-for":forwardedFor},
    body:JSON.stringify({email,message:summary,pagePath:"/member/applications"})
   });
   const result=await response.json().catch(()=>({}));
@@ -149,7 +149,7 @@ export async function POST(request:Request){
    "WhatsApp: "+(whatsappNumber||"Not provided"),
    "Review: "+appUrl+"/member/applications"
   ].join("\n");
-  if(!alerts.email)alerts.email=await sendFeedbackStyleApplicationEmail(applicantEmail,notificationSummary);
+  if(!alerts.email)alerts.email=await sendFeedbackStyleApplicationEmail(applicantEmail,notificationSummary,request.headers.get("x-forwarded-for")||"unknown");
   return NextResponse.json({ok:true,applicationId:application.id,managerAlerts:{inApp:true,...alerts}},{status:201});
  }catch(error){
   console.error("Membership application submission failed:",error);
