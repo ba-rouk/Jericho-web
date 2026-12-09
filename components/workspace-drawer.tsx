@@ -42,6 +42,7 @@ export default function WorkspaceDrawer({items,role,userLabel,heading="WORKSPACE
  useEffect(()=>{if(hasAccordion&&groups.length)setExpandedGroup(groups[0].group);},[hasAccordion,items]);
  const renderItem=(item:WorkspaceNavItem)=><div className="workspace-nav-entry" key={item.href}><Link href={item.href} aria-current={(activeHref===item.href||(!activeHref&&pathname===item.href))?"page":undefined} onClick={()=>setOpen(false)}><span className="workspace-nav-icon"><NavIcon name={item.icon}/></span><span>{item.label}</span></Link></div>;
  useEffect(()=>{const show=()=>setOpen(true);window.addEventListener("jericho:workspace-menu",show);return()=>window.removeEventListener("jericho:workspace-menu",show)},[]);
+ useEffect(()=>{const update=(event:Event)=>{const detail=(event as CustomEvent<{enabled?:boolean}>).detail;setAlertsEnabled(Boolean(detail?.enabled));};window.addEventListener("jericho:alerts-updated",update);return()=>window.removeEventListener("jericho:alerts-updated",update)},[]);
  useEffect(()=>{if(!isManager||!("Notification" in window)){setPermissionState("denied");return;}setPermissionState(Notification.permission);},[isManager]);
  useEffect(()=>{if(!isManager||!userId||!alertsEnabled||permissionState!=="granted")return;
   const channel=supabase.channel("manager-application-alerts-"+userId)
