@@ -3,7 +3,8 @@
 import {useCallback,useEffect,useMemo,useRef,useState} from "react";
 import {createClient} from "@/lib/supabase/client";
 import MemberActionMenu from "@/components/member-action-menu";
-import CustomSelect from "@/components/custom-select";\nimport CustomDatePicker from "@/components/custom-date-picker";
+import CustomSelect from "@/components/custom-select";
+import CustomDatePicker from "@/components/custom-date-picker";
 import ConfirmDialog,{useConfirmDialog} from "@/components/confirm-dialog";
 
 type Row=Record<string,any>;
