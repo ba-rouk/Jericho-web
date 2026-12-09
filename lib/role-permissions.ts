@@ -29,7 +29,8 @@ const definitions: Array<Omit<WorkspaceNavItem, "href">> = [
   {section:"finance",group:"FINANCE & OPERATIONS",label:"Contributions & finance",icon:"finance"},
   {section:"events",group:"FINANCE & OPERATIONS",label:"Events & logistics",icon:"events"},
   {section:"rules",group:"FINANCE & OPERATIONS",label:"Choir rules",icon:"rules"},
-  {section:"profile",group:"ACCOUNT",label:"My profile",icon:"profile"},\n  {section:"settings",group:"ACCOUNT",label:"Account settings",icon:"profile"},
+  {section:"profile",group:"ACCOUNT",label:"My profile",icon:"profile"},
+  {section:"settings",group:"ACCOUNT",label:"Account settings",icon:"profile"},
 ];
 const access: Record<WorkspaceSection,string[]> = {
   overview: all.filter(x=>x!==R.visitor),
