@@ -1888,3 +1888,89 @@ body:has(.member-layout-shell) .workspace-nav-group-toggle:focus-visible {
 .choir-rules-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
 .choir-rules-heading h3{margin-top:8px}
 @media(max-width:600px){.member-event-preview-card{aspect-ratio:3/4;min-height:280px}.choir-rules-heading{flex-wrap:wrap}}
+
+
+/* Shared full-screen viewer for public and private gallery photographs. */
+.gallery-lightbox {
+  position:fixed;inset:0;z-index:1500;display:flex;flex-direction:column;
+  background:rgba(3,8,6,.985);color:#F7F5ED;
+}
+.gallery-lightbox-header {
+  position:relative;z-index:2;display:flex;align-items:center;justify-content:space-between;
+  flex:0 0 66px;min-height:66px;padding:0 clamp(14px,3vw,34px);
+  border-bottom:1px solid rgba(255,255,255,.12);background:rgba(8,28,21,.96);
+}
+.gallery-lightbox-icon,.gallery-lightbox-actions button {
+  min-width:42px;min-height:42px;display:inline-flex;align-items:center;justify-content:center;
+  gap:8px;border:1px solid rgba(255,255,255,.16);border-radius:999px;
+  background:#0E2A20;color:#F5F1E5;font-size:23px;line-height:1;cursor:pointer;
+}
+.gallery-lightbox-icon.back{min-width:42px;padding:0 13px;font-size:21px}
+.gallery-lightbox-icon.back small{font-size:11px;font-weight:700;letter-spacing:.04em}
+.gallery-lightbox-actions{display:flex;align-items:center;gap:9px}
+.gallery-lightbox-actions button{width:42px;padding:0}
+.gallery-lightbox-actions button.is-favorite{color:#D4AF37;border-color:rgba(212,175,55,.55)}
+.gallery-lightbox-stage {
+  position:relative;flex:1;min-height:0;display:flex;align-items:center;justify-content:center;
+  padding:18px clamp(52px,7vw,100px);overflow:hidden;touch-action:pan-y;
+}
+.gallery-lightbox-image {
+  display:block;max-width:100%;max-height:100%;width:auto;height:auto;
+  object-fit:contain;user-select:none;-webkit-user-drag:none;
+}
+.gallery-lightbox-arrow {
+  position:absolute;top:50%;z-index:1;transform:translateY(-50%);
+  width:46px;height:46px;display:grid;place-items:center;border:1px solid rgba(255,255,255,.2);
+  border-radius:50%;background:rgba(14,42,32,.82);color:#F7F5ED;font-size:31px;line-height:1;cursor:pointer;
+}
+.gallery-lightbox-arrow.prev{left:clamp(8px,2vw,24px)}
+.gallery-lightbox-arrow.next{right:clamp(8px,2vw,24px)}
+.gallery-lightbox-arrow:disabled{opacity:.25;cursor:default}
+.gallery-lightbox-footer {
+  display:flex;justify-content:space-between;align-items:center;gap:16px;flex:0 0 auto;
+  min-height:42px;padding:0 clamp(16px,3vw,36px);color:rgba(255,255,255,.66);
+  font-size:10px;letter-spacing:.08em;text-transform:uppercase;
+}
+.gallery-lightbox-footer small{color:#D4AF37;font-size:10px;letter-spacing:.12em}
+.gallery-lightbox-notice {
+  position:absolute;left:50%;bottom:58px;z-index:5;transform:translateX(-50%);
+  display:flex;align-items:center;gap:15px;max-width:calc(100vw - 24px);padding:10px 14px;
+  border:1px solid rgba(212,175,55,.45);border-radius:12px;background:#0E2A20;
+  color:#F8F3DE;font-size:12px;box-shadow:0 12px 35px rgba(0,0,0,.35);
+}
+.gallery-lightbox-notice button{border:0;background:transparent;color:#D4AF37;font-size:18px;cursor:pointer}
+
+/* Member gallery manager uses the same natural-height multi-column masonry as /gallery. */
+.member-gallery-photo-grid {
+  display:block;column-count:2;column-gap:8px;
+}
+.member-gallery-photo-card {
+  position:relative;display:inline-block;width:100%;height:auto;break-inside:avoid;
+  margin:0 0 8px;overflow:visible;background:transparent;
+}
+.member-gallery-photo-open {
+  display:block;width:100%;height:auto;margin:0;padding:0;overflow:hidden;
+  border:0;border-radius:0;background:#071a13;cursor:zoom-in;
+}
+.member-gallery-photo-open img {
+  display:block;width:100%;height:auto;object-fit:initial;
+}
+.member-gallery-photo-menu {position:absolute;top:8px;right:8px;z-index:2}
+.member-gallery-photo-menu .member-action-menu>summary {
+  background:rgba(5,19,13,.84);border-color:rgba(255,255,255,.25);backdrop-filter:blur(10px);
+}
+@media(min-width:768px){.member-gallery-photo-grid{column-count:3;column-gap:10px}.member-gallery-photo-card{margin-bottom:10px}}
+@media(min-width:1280px){.member-gallery-photo-grid{column-count:4;column-gap:12px}.member-gallery-photo-card{margin-bottom:12px}}
+@media(max-width:640px){
+ .gallery-lightbox-header{flex-basis:60px;min-height:60px;padding:0 12px}
+ .gallery-lightbox-stage{padding:12px 44px}
+ .gallery-lightbox-arrow{width:34px;height:34px;font-size:25px}
+ .gallery-lightbox-arrow.prev{left:5px}.gallery-lightbox-arrow.next{right:5px}
+ .gallery-lightbox-footer{min-height:38px}
+ .gallery-lightbox-icon.back{min-width:40px}
+ .gallery-lightbox-icon.back small{display:none}
+ .gallery-lightbox-actions{gap:6px}
+ .gallery-lightbox-actions button{width:38px;min-width:38px;min-height:38px}
+ .member-gallery-photo-grid{column-gap:6px}
+ .member-gallery-photo-card{margin-bottom:6px}
+}
