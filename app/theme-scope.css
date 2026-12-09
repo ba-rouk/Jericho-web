@@ -268,3 +268,13 @@ body:has(.member-layout-shell[data-member-status="pending"]) .member-profile-pen
  .manager-application-alert-stack{top:calc(62px + 10px);right:10px;width:calc(100vw - 20px)}
  .manager-application-alert{padding:13px}
 }
+
+
+/* Keep the notification destination consistently forest green for every role. */
+body:has(.member-notifications-inbox),
+body:has(.member-notifications-inbox) .site-app-shell,
+body:has(.member-notifications-inbox) .member-layout-shell,
+body:has(.member-notifications-inbox) .member-workspace-page {
+  background:#081C15!important;
+  color:#F4F1E8!important;
+}
