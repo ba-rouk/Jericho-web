@@ -59,7 +59,7 @@ export function canAccessWorkspaceSection(section: string, roleNames: string[], 
   if (!definitions.some(x=>x.section===section)) return false;
   const roles = new Set(roleNames.map(x=>x.toLowerCase()));
   if (status==="pending") return section==="profile" || section==="settings";
-  if (status==="visitor") return ["gallery","events","rules","profile","settings"].includes(section);
+  if (status==="visitor") return section==="profile" || section==="settings";
   if (status!=="active") return false;
   return access[section as WorkspaceSection].some(x=>roles.has(x));
 }
