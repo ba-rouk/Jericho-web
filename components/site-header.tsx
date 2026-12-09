@@ -8,11 +8,14 @@ export function BrandMark({small=false}:{small?:boolean}) {return <span classNam
 export default function SiteHeader(){
  const [menuOpen,setMenuOpen]=useState(false);
  const [profileOnlyMode,setProfileOnlyMode]=useState(false);
+ const [hasMemberShell,setHasMemberShell]=useState(false);
  const pathname=usePathname();
  const hasWorkspacePath=pathname==="/manager"||pathname.startsWith("/manager/")||pathname.startsWith("/member/");
  useEffect(()=>{
   const updateProfileOnlyMode=()=>{
-   const status=document.querySelector(".member-layout-shell")?.getAttribute("data-member-status");
+   const shell=document.querySelector(".member-layout-shell");
+   const status=shell?.getAttribute("data-member-status");
+   setHasMemberShell(Boolean(shell));
    setProfileOnlyMode(status==="pending");
   };
   updateProfileOnlyMode();
@@ -20,7 +23,7 @@ export default function SiteHeader(){
   observer.observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:["data-member-status"]});
   return()=>observer.disconnect();
  },[pathname]);
- const workspaceRoute=hasWorkspacePath&&!profileOnlyMode;
+ const workspaceRoute=hasWorkspacePath&&hasMemberShell&&!profileOnlyMode;
  const closeMenu=()=>setMenuOpen(false);
  useEffect(()=>{setMenuOpen(false)},[pathname]);
  const toggleMenu=()=>{if(workspaceRoute){window.dispatchEvent(new CustomEvent("jericho:workspace-menu"));return;}setMenuOpen(value=>!value);};
