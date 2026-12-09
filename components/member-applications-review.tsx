@@ -15,15 +15,22 @@ function applicationEmail(item:Application){return item.email||item.profiles?.em
 function applicantPhone(item:Application){return item.phone_number||item.phone||"Not provided";}
 
 export default function MemberApplicationsReview({initial,roles}:{initial:Application[];roles:string[]}){
- const [items,setItems]=useState(initial),[selectedRole,setSelectedRole]=useState<Record<string,string>>({}),[busy,setBusy]=useState(""),[notice,setNotice]=useState("");
- const [preview,setPreview]=useState<Application|null>(null),[autoPrint,setAutoPrint]=useState(false);
+ const [items,setItems]=useState(initial),[selectedRoles,setSelectedRoles]=useState<Record<string,string[]>>({}),[busy,setBusy]=useState(""),[notice,setNotice]=useState("");
+ const [preview,setPreview]=useState<Application|null>(null),[assigning,setAssigning]=useState<Application|null>(null),[autoPrint,setAutoPrint]=useState(false);
+ const {dialog:confirmDialog,confirm,onResolve:resolveConfirm}=useConfirmDialog();
  useEffect(()=>{if(autoPrint&&preview){setAutoPrint(false);requestAnimationFrame(()=>window.print());}},[autoPrint,preview]);
  async function review(item:Application,status:"approved"|"rejected",roleSelection:string[]=[]){
   setBusy(item.id);setNotice("");
   try{
    const supabase=createClient();const {data:{user}}=await supabase.auth.getUser();if(!user)throw new Error("Please sign in again.");
-   const update:Record<string,string>={status,reviewed_by:user.id,reviewed_at:new Date().toISOString()};
-   if(status==="approved")update.approved_role=selectedRole[item.id]||"singer";
+   const update:Record<string,any>={status,reviewed_by:user.id,reviewed_at:new Date().toISOString()};
+   if(status==="approved"){
+    const chosen=[...new Set(roleSelection.length?roleSelection:(selectedRoles[item.id]||["singer"]))];
+    if(!chosen.length)throw new Error("Select at least one choir role.");
+    if(!roles.includes("manager")&&chosen.includes("manager"))throw new Error("Only the chairperson can assign the chairperson role.");
+    update.approved_roles=chosen;
+    update.approved_role=chosen[0];
+   }
    const {error}=await supabase.from("member_applications").update(update).eq("id",item.id);
    if(error)throw error;
    setItems(previous=>previous.filter(application=>application.id!==item.id));
