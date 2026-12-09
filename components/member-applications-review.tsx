@@ -11,6 +11,7 @@ type Application={
 };
 const roleOptions=["singer","soprano_leader","alto_leader","tenor_leader","bass_leader","music_director","secretary","publicity_media","events_logistics","discipline_welfare","chaplain","treasurer","accountant","committee","vice_chairperson","manager"];
 function roleName(role:string){return role==="manager"?"Chairperson":role.replaceAll("_"," ").replace(/\b\w/g,value=>value.toUpperCase());}
+const roleChoices:RoleChoice[]=roleOptions.map(role=>({value:role,label:roleName(role)}));
 function applicationEmail(item:Application){return item.email||item.profiles?.email||"Not provided";}
 function applicantPhone(item:Application){return item.phone_number||item.phone||"Not provided";}
 
