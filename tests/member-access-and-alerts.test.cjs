@@ -38,3 +38,8 @@ test("the application rules checklist has no decorative checkmark before each ru
   const source = fs.readFileSync(path.join(__dirname, "../components/member-application-form.tsx"), "utf8");
   assert.doesNotMatch(source, /<strong>\s*✔/);
 });
+
+test("a submitted membership application updates the applicant profile to pending", () => {
+  const source = fs.readFileSync(path.join(__dirname, "../app/api/member/applications/route.ts"), "utf8");
+  assert.match(source, /member_status:\s*"pending"/);
+});
