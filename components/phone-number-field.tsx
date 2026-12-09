@@ -1,0 +1,35 @@
+"use client";
+import {useEffect,useMemo,useState} from "react";
+
+type CountryCode={name:string;flag:string;code:string};
+const countryCodes:CountryCode[]=[
+ {name:"Rwanda",flag:"🇷🇼",code:"+250"},{name:"Kenya",flag:"🇰🇪",code:"+254"},{name:"Uganda",flag:"🇺🇬",code:"+256"},{name:"Tanzania",flag:"🇹🇿",code:"+255"},{name:"Burundi",flag:"🇧🇮",code:"+257"},
+ {name:"United States / Canada",flag:"🇺🇸",code:"+1"},{name:"United Kingdom",flag:"🇬🇧",code:"+44"},{name:"France",flag:"🇫🇷",code:"+33"},{name:"Germany",flag:"🇩🇪",code:"+49"},{name:"Belgium",flag:"🇧🇪",code:"+32"},{name:"Netherlands",flag:"🇳🇱",code:"+31"},{name:"Sweden",flag:"🇸🇪",code:"+46"},{name:"Norway",flag:"🇳🇴",code:"+47"},{name:"Switzerland",flag:"🇨🇭",code:"+41"},
+ {name:"South Africa",flag:"🇿🇦",code:"+27"},{name:"Nigeria",flag:"🇳🇬",code:"+234"},{name:"Ghana",flag:"🇬🇭",code:"+233"},{name:"Ethiopia",flag:"🇪🇹",code:"+251"},{name:"South Sudan",flag:"🇸🇸",code:"+211"},{name:"Egypt",flag:"🇪🇬",code:"+20"},
+ {name:"United Arab Emirates",flag:"🇦🇪",code:"+971"},{name:"Saudi Arabia",flag:"🇸🇦",code:"+966"},{name:"India",flag:"🇮🇳",code:"+91"},{name:"Pakistan",flag:"🇵🇰",code:"+92"},{name:"China",flag:"🇨🇳",code:"+86"},{name:"Japan",flag:"🇯🇵",code:"+81"},{name:"South Korea",flag:"🇰🇷",code:"+82"},
+ {name:"Australia",flag:"🇦🇺",code:"+61"},{name:"New Zealand",flag:"🇳🇿",code:"+64"},{name:"Brazil",flag:"🇧🇷",code:"+55"},{name:"Mexico",flag:"🇲🇽",code:"+52"},{name:"Ireland",flag:"🇮🇪",code:"+353"},{name:"Spain",flag:"🇪🇸",code:"+34"},{name:"Italy",flag:"🇮🇹",code:"+39"},{name:"Portugal",flag:"🇵🇹",code:"+351"}
+];
+function splitPhone(value:string){
+ const trimmed=(value||"").trim();
+ if(!trimmed)return {code:"+250",number:""};
+ const match=[...countryCodes].sort((a,b)=>b.code.length-a.code.length).find(country=>trimmed.startsWith(country.code));
+ return match?{code:match.code,number:trimmed.slice(match.code.length).replace(/\D/g,"")}: {code:"+250",number:trimmed.replace(/^\+/,"").replace(/\D/g,"")};
+}
+export default function PhoneNumberField({label,value,onChange,required=false,placeholder="Phone number"}:{label:string;value:string;onChange:(value:string)=>void;required?:boolean;placeholder?:string}){
+ const parsed=useMemo(()=>splitPhone(value),[value]);
+ const [code,setCode]=useState(parsed.code),[number,setNumber]=useState(parsed.number),[open,setOpen]=useState(false),[search,setSearch]=useState("");
+ useEffect(()=>{setCode(parsed.code);setNumber(parsed.number);},[parsed.code,parsed.number]);
+ const selected=countryCodes.find(country=>country.code===code)??countryCodes[0];
+ const matches=countryCodes.filter(country=>(country.name+" "+country.code).toLowerCase().includes(search.toLowerCase())).slice(0,12);
+ const publish=(nextCode:string,nextNumber:string)=>onChange(nextNumber?nextCode+nextNumber.replace(/\D/g,""):"");
+ return <div className="phone-number-field">
+  <span className="field-label-text">{label}</span>
+  <div className="phone-number-control">
+   <div className="phone-code-wrap">
+    <button type="button" className="phone-code-trigger" aria-label="Choose country calling code" aria-expanded={open} onClick={()=>setOpen(current=>!current)}><span>{selected.flag}</span><strong>{selected.code}</strong><span aria-hidden="true">⌄</span></button>
+    {open&&<div className="phone-code-popover"><input autoFocus value={search} onChange={event=>setSearch(event.target.value)} placeholder="Search country or code" aria-label="Search country codes"/><div className="phone-code-options">{matches.map(country=><button type="button" key={country.name} onMouseDown={event=>event.preventDefault()} onClick={()=>{setCode(country.code);publish(country.code,number);setOpen(false);setSearch("");}}><span>{country.flag} {country.name}</span><strong>{country.code}</strong></button>)}</div></div>}
+   </div>
+   <input type="tel" inputMode="numeric" autoComplete="tel-national" required={required} value={number} onChange={event=>{const next=event.target.value.replace(/[^\d\s()-]/g,"");setNumber(next);publish(code,next);}} placeholder={placeholder} aria-label={label}/>
+  </div>
+ </div>;
+}
