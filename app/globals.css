@@ -1710,3 +1710,5 @@ body:has(.member-layout-shell) .workspace-nav-group-toggle:focus-visible {
  .member-role-assignment-modal{max-height:94vh;padding:17px}
  .confirm-dialog-card{padding:20px}
 }
+
+.member-role-modal-backdrop{position:fixed;z-index:420;inset:0;display:flex;align-items:center;justify-content:center;padding:18px;background:rgba(0,0,0,.64);backdrop-filter:blur(7px);-webkit-backdrop-filter:blur(7px)}
