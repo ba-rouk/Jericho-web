@@ -69,7 +69,7 @@ export default function MemberWorkspaceTools({section,userId,roles,initialName}:
     setRows([{kind:"stats",members:m.count??0,pending:a.count??0,event:candidates[0]??null,announcements:n.data??[]}]);
    }else if(section==="notifications"){
      const {data,error:e}=await db.from("notifications").select("id,title,body,kind,related_id,read_at,created_at")
-      .eq("recipient_id",userId).order("created_at",{ascending:false}).limit(100);
+      .eq("recipient_id",userId).order("created_at",{ascending:false});
      if(e)throw e;setRows(data??[]);
     }else if(section==="members"){
     const [{data:p,error:pe},{data:r,error:re},{data:a,error:ae}]=await Promise.all([
