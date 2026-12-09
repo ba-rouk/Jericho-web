@@ -26,5 +26,13 @@
     "@types/react-dom": "^19.2.0",
     "typescript": "^5.9.0",
     "@types/web-push": "^3.6.1"
-  }
+  },
+  "browserslist": [
+    "samsung >= 14",
+    "chrome >= 87",
+    "and_chr >= 87",
+    "android >= 87",
+    "ios_saf >= 14",
+    "not dead"
+  ]
 }
