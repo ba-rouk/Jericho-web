@@ -43,3 +43,59 @@ test("a submitted membership application updates the applicant profile to pendin
   const source = fs.readFileSync(path.join(__dirname, "../app/api/member/applications/route.ts"), "utf8");
   assert.match(source, /member_status:\s*"pending"/);
 });
+
+const { getNextGalleryPhotoIndex, getGallerySwipeDelta } = require("../.test-build/gallery-viewer.js");
+const { WORKSPACE_NAV_GROUPS, getWorkspaceNavigation } = require("../.test-build/role-permissions.js");
+
+test("gallery navigation handles empty lists and clamps at both ends", () => {
+  assert.equal(getNextGalleryPhotoIndex(0, 1, 0), -1);
+  assert.equal(getNextGalleryPhotoIndex(0, -1, 3), 0);
+  assert.equal(getNextGalleryPhotoIndex(2, 1, 3), 2);
+  assert.equal(getNextGalleryPhotoIndex(1, -1, 3), 0);
+});
+
+test("gallery swipe requires a meaningful horizontal gesture", () => {
+  assert.equal(getGallerySwipeDelta(100, 30), 1);
+  assert.equal(getGallerySwipeDelta(30, 100), -1);
+  assert.equal(getGallerySwipeDelta(100, 80), 0);
+});
+
+test("every member role uses the same five accordion categories", () => {
+  assert.deepEqual(WORKSPACE_NAV_GROUPS, [
+    "MAIN & OVERVIEW",
+    "MUSIC & ATTENDANCE",
+    "COMMUNICATION & CONTENT",
+    "FINANCE & OPERATIONS",
+    "ACCOUNT",
+  ]);
+  for (const roles of [["manager"], ["singer"], ["alto_leader"], ["visitor"]]) {
+    const items = getWorkspaceNavigation(roles, "/member", roles[0] === "visitor" ? "visitor" : "active");
+    assert.ok(items.some(item => item.section === "notifications"));
+  }
+});
+
+test("pending applicants may read their own notifications but cannot access manager sections", () => {
+  assert.equal(canAccessWorkspaceSection("notifications", ["singer"], "pending"), true);
+  assert.equal(canAccessWorkspaceSection("applications", ["singer"], "pending"), false);
+});
+
+test("public and member galleries share the full-screen lightbox and preserve image proportions", () => {
+  const publicGallery = fs.readFileSync(path.join(__dirname, "../components/public-album-gallery.tsx"), "utf8");
+  const memberGallery = fs.readFileSync(path.join(__dirname, "../components/member-gallery-manager.tsx"), "utf8");
+  const styles = fs.readFileSync(path.join(__dirname, "../app/globals.css"), "utf8");
+  assert.match(publicGallery, /<GalleryLightbox/);
+  assert.match(memberGallery, /<GalleryLightbox/);
+  assert.match(styles, /\.album-masonry-grid\{column-count:2/);
+  assert.match(styles, /\.member-gallery-photo-grid\{column-count:2/);
+  assert.doesNotMatch(styles, /\.member-gallery-photo-card\{[^}]*aspect-ratio:4\/3/);
+});
+
+test("overview has no inline inbox and the header bell links to notifications", () => {
+  const workspace = fs.readFileSync(path.join(__dirname, "../components/member-workspace-tools.tsx"), "utf8");
+  const header = fs.readFileSync(path.join(__dirname, "../components/site-header.tsx"), "utf8");
+  const layout = fs.readFileSync(path.join(__dirname, "../app/member/layout.tsx"), "utf8");
+  assert.doesNotMatch(workspace, /<MemberNotifications initial=\{rows\[0\]\?\.notifications/);
+  assert.match(workspace, /section==="notifications"/);
+  assert.match(header, /\/member\/notifications/);
+  assert.doesNotMatch(layout, /<ManagerApplicationAlerts/);
+});
