@@ -276,7 +276,7 @@ export default function MemberGalleryManager({userId,roles}:{userId:string;roles
     <label className="field-label">Album visibility<CustomSelect value={newVisibility} onChange={value=>setNewVisibility(value as "public"|"members")} options={[{value:"public",label:"Public"},{value:"members",label:"Members only"}]}/></label>
     <label className="field-label">Album cover image<input className={input} type="file" accept="image/*" onChange={event=>setNewCover(event.target.files?.[0]||null)}/></label>
    </div>}
-   <p className="member-gallery-upload-hint">Select an album, then add as many images as you need. Large files are optimized before upload to make publishing faster.</p>
+   
    <label className="field-label">Choose photos<input className={input} type="file" accept="image/*" multiple onChange={event=>setFiles(Array.from(event.target.files||[]))}/></label>
    {previews.length>0&&<div className="member-gallery-upload-previews">{previews.map((item,index)=><div key={item.url}><img src={item.url} alt={item.file.name}/><span>{index+1}. {item.file.name}</span><button type="button" onClick={()=>setFiles(current=>current.filter((_,i)=>i!==index))}>Remove</button></div>)}</div>}
    {creatingAlbum&&<button type="button" className="button button-secondary" disabled={busy} onClick={async()=>{setBusy(true);setError("");try{await createAlbum();setNotice("Album created. You can add photos whenever they are ready.");}catch(e){setError(e instanceof Error?e.message:"Album could not be created.");}finally{setBusy(false);}}}>Create album without photos</button>}
