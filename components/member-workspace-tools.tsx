@@ -3,7 +3,7 @@ import {useCallback,useEffect,useMemo,useState,type FormEvent} from "react";
 import {createClient} from "@/lib/supabase/client";
 import {canWriteWorkspaceSection,getWorkspaceSectionNotice} from "@/lib/role-permissions";
 import MemberGalleryManager from "@/components/member-gallery-manager";
-import MemberActionMenu from "@/components/member-action-menu";
+import MemberActionMenu from "@/components/member-action-menu";\nimport MemberApplicationsReview from "@/components/member-applications-review";
 
 type Row=Record<string,any>;
 const input="form-field";
@@ -61,7 +61,7 @@ export default function MemberWorkspaceTools({section,userId,roles,initialName}:
     if(pe)throw pe;if(re)throw re;
     setMembers(p??[]);const map:Record<string,string[]>={};(r??[]).forEach((x:Row)=>(map[x.user_id]??=[]).push(x.role_name));setRolesByMember(map);setRows(p??[]);
    }else if(section==="applications"){
-    const {data,error:e}=await db.from("member_applications").select("id,user_id,full_name,phone,voice_part,message,created_at,profiles:profiles!member_applications_user_id_fkey(email,avatar_url)").eq("status","pending").order("created_at");
+    const {data,error:e}=await db.from("member_applications").select("id,user_id,full_name,phone,phone_number,whatsapp_number,email,voice_part,message,rules_agreed,rules_agreement,created_at,profiles:profiles!member_applications_user_id_fkey(email,avatar_url)").eq("status","pending").order("created_at",{ascending:false});
     if(e)throw e;setRows(data??[]);
    }else if(section==="songs"){
     const {data,error:e}=await db.from("choir_songs").select("*").order("created_at",{ascending:false});if(e)throw e;const signed=await Promise.all((data??[]).map(async(x:Row)=>({ ...x,audioUrl:x.audio_path?(await db.storage.from("jericho-music").createSignedUrl(x.audio_path,3600)).data?.signedUrl:null })));setRows(signed);
@@ -175,7 +175,7 @@ export default function MemberWorkspaceTools({section,userId,roles,initialName}:
   <section className="dashboard-welcome"><span className="eyebrow">JERICHO BREAKERS · MEMBER SPACE</span><h1>{heading}</h1><p>{getWorkspaceSectionNotice(section,roles)}</p></section>
   {error&&<p className="auth-error" role="alert">{error}</p>}{notice&&<p className="profile-status" role="status">{notice}</p>}
   {section==="overview"&&<>{rows[0]&&<div className="dashboard-grid" style={{marginTop:20}}><article className={card}><span className="eyebrow">APPROVED MEMBERS</span><h2>{rows[0].members}</h2></article>{roles.some(x=>["manager","vice_chairperson"].includes(x))&&<article className={card}><span className="eyebrow">PENDING APPLICATIONS</span><h2>{rows[0].pending}</h2></article>}<article className={card}><span className="eyebrow">NEXT EVENT / REHEARSAL</span><h2>{rows[0].event?.title||"Not scheduled"}</h2><p>{rows[0].event?new Date(rows[0].event.starts_at).toLocaleString()+" · "+(rows[0].event.location||"Venue to be confirmed"):"Add a rehearsal or event to publish the next date."}</p></article></div>}<section className={card} style={{marginTop:18}}><h2>Recent announcements</h2>{rows[0]?.announcements?.length?rows[0].announcements.map((x:Row)=><article className="announcement-item" key={x.id}><h3>{x.title}</h3><p>{x.body}</p></article>):<p>No announcements yet.</p>}</section></>}
-  {section==="applications"&&<section className={card}><h2>Applications awaiting review</h2><div className="member-management-table-wrap"><table className="member-management-table"><thead><tr><th>Applicant</th><th>Voice Part</th><th>Submitted</th><th>Role on approval</th><th className="member-action-cell">Actions</th></tr></thead><tbody>{rows.map(x=><tr key={x.id}><td><div className="member-directory-person">{x.profiles?.avatar_url?<img src={x.profiles.avatar_url} alt=""/>:<span className="member-directory-avatar">{(x.full_name||"A").slice(0,1).toUpperCase()}</span>}<div><strong>{x.full_name}</strong><small>{x.profiles?.email||"No email"} · {x.phone||"No phone"}</small><small>{x.message||""}</small></div></div></td><td>{x.voice_part||"—"}</td><td>{new Date(x.created_at).toLocaleDateString()}</td><td><select className={input} id={"role-"+x.id} defaultValue="singer">{roleOptions.filter(r=>roles.includes("manager")||r!=="manager").map(r=><option key={r} value={r}>{r==="manager"?"Chairperson":r.replaceAll("_"," ")}</option>)}</select></td><td className="member-action-cell"><MemberActionMenu items={[{label:"Approve application",onSelect:()=>{const el=document.getElementById("role-"+x.id) as HTMLSelectElement;void approve(x.id,el.value);}},{label:"Reject application",destructive:true,onSelect:()=>{if(confirm("Reject this membership application?"))void reject(x.id);}}]}/></td></tr>)}</tbody></table></div>{!rows.length&&!loading&&<p>No pending applications.</p>}</section>}
+  {section==="applications"&&<MemberApplicationsReview initial={rows} roles={roles}/>}
   {section==="members"&&<section className={card}>
    <h2>Member directory</h2>
    <div className="member-directory-filters">{field("Search members",textInput(filter,setFilter,"Name or email"))}{field("Voice part",<select className={input} value={voiceFilter} onChange={e=>setVoiceFilter(e.target.value)}><option value="all">All voice parts</option>{voice.map(v=><option key={v} value={v}>{v}</option>)}</select>)}</div>
