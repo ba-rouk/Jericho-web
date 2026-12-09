@@ -43,7 +43,7 @@ export default function WorkspaceDrawer({items,role,userLabel,heading="WORKSPACE
  const hasAccordion=variant==="member";
  useEffect(()=>{
   if(!hasAccordion)return;
-  const activeGroup=groups.find(group=>group.items.some(item=>pathname===item.href||pathname.startsWith(item.href+"/")) )?.group;
+  const activeGroup=pathname==="/member/notifications"?"ACCOUNT":groups.find(group=>group.items.some(item=>pathname===item.href||pathname.startsWith(item.href+"/")) )?.group;
   setExpandedGroups([...new Set(["MAIN & OVERVIEW",...(activeGroup?[activeGroup]:[])])]);
  },[hasAccordion,pathname,items]);
  const renderItem=(item:WorkspaceNavItem)=><div className="workspace-nav-entry" key={item.href}><Link href={item.href} aria-current={(activeHref===item.href||(!activeHref&&pathname===item.href))?"page":undefined} onClick={()=>setOpen(false)}><span className="workspace-nav-icon"><NavIcon name={item.icon}/></span><span>{item.label}</span></Link></div>;
