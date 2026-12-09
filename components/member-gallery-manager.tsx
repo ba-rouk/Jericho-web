@@ -3,6 +3,8 @@
 import {useCallback,useEffect,useMemo,useRef,useState} from "react";
 import {createClient} from "@/lib/supabase/client";
 import MemberActionMenu from "@/components/member-action-menu";
+import CustomSelect from "@/components/custom-select";
+import ConfirmDialog,{useConfirmDialog} from "@/components/confirm-dialog";
 
 type Row=Record<string,any>;
 type Album={id:string;title:string;event_date:string|null;visibility:"public"|"members";cover_url:string|null;is_published:boolean;created_at:string;coverUrl:string|null};
@@ -37,7 +39,6 @@ export default function MemberGalleryManager({userId,roles}:{userId:string;roles
  const [newVisibility,setNewVisibility]=useState<"public"|"members">("public");
  const [newCover,setNewCover]=useState<File|null>(null);
  const [files,setFiles]=useState<File[]>([]);
- const [urlText,setUrlText]=useState("");
  const [albumEditId,setAlbumEditId]=useState("");
  const [albumEditTitle,setAlbumEditTitle]=useState("");
  const [albumEditDate,setAlbumEditDate]=useState("");
@@ -50,6 +51,7 @@ export default function MemberGalleryManager({userId,roles}:{userId:string;roles
  const [notice,setNotice]=useState("");
  const replaceInput=useRef<HTMLInputElement>(null);
  const [replacePhotoId,setReplacePhotoId]=useState("");
+ const {dialog,confirm,onResolve}=useConfirmDialog();
  const previews=useMemo(()=>files.map(file=>({file,url:URL.createObjectURL(file)})),[files]);
  useEffect(()=>()=>previews.forEach(item=>URL.revokeObjectURL(item.url)),[previews]);
 
@@ -172,7 +174,7 @@ export default function MemberGalleryManager({userId,roles}:{userId:string;roles
  };
 
  const deleteAlbum=async(album:Album)=>{
-  if(!confirm(`Delete "${album.title}" and all of its photos? This cannot be undone.`))return;
+  if(!(await confirm(`Delete "${album.title}" and all of its photos? This cannot be undone.`,{title:"Delete album",confirmLabel:"Delete album"})))return;
   setBusy(true);setError("");
   try{
    const {data:photoRows,error:photoError}=await db.from("gallery_photos").select("media_url,visibility").eq("album_id",album.id);
@@ -212,7 +214,7 @@ export default function MemberGalleryManager({userId,roles}:{userId:string;roles
  };
 
  const deletePhoto=async(photo:Photo)=>{
-  if(!confirm("Delete this photo from the album?"))return;
+  if(!(await confirm("Delete this photo from the album?",{title:"Delete photo",confirmLabel:"Delete photo"})))return;
   setBusy(true);setError("");
   try{
    const {error:legacyDeleteError}=await db.from("gallery_items").delete().eq("album_id",photo.album_id).eq("media_url",photo.media_url);
@@ -257,21 +259,6 @@ export default function MemberGalleryManager({userId,roles}:{userId:string;roles
   finally{setBusy(false);}
  };
 
- const importUrls=async()=>{
-  if(!selectedAlbumId)return setError("Select an album before importing image URLs.");
-  const urls=urlText.split(/\r?\n/).map(url=>url.trim()).filter(Boolean);
-  if(!urls.length)return setError("Paste one direct image URL per line.");
-  setBusy(true);setError("");setNotice("");
-  try{
-   const response=await fetch("/api/member/gallery/import-urls",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({albumId:selectedAlbumId,urls})});
-   const result=await response.json();
-   if(!response.ok)throw new Error(result.error||"The image URLs could not be imported.");
-   setUrlText("");setNotice(`${result.uploaded} image${result.uploaded===1?"":"s"} imported.${result.failed? ` ${result.failed} failed.`:""}`);
-   await refresh(selectedAlbumId);
-  }catch(e){setError(e instanceof Error?e.message:"URL import failed.");}
-  finally{setBusy(false);}
- };
-
  const beginAlbumEdit=(album:Album)=>{
   setAlbumEditId(album.id);setAlbumEditTitle(album.title);setAlbumEditDate(album.event_date||"");setAlbumEditCover(null);
  };
@@ -279,14 +266,14 @@ export default function MemberGalleryManager({userId,roles}:{userId:string;roles
  return <section className="member-gallery-manager">
   {error&&<p className="auth-error" role="alert">{error}</p>}{notice&&<p className="profile-status" role="status">{notice}</p>}
   {canManage&&<div className="member-gallery-upload-panel">
-   <div className="member-gallery-panel-head"><div><span className="eyebrow">GALLERY STUDIO</span><h2>Add photographs</h2><p>Each uploaded image is stored as an independent photo in its album.</p></div></div>
+   <div className="member-gallery-panel-head"><div><span className="eyebrow">GALLERY STUDIO</span><h2>Add photographs</h2></div></div>
    <div className="member-gallery-album-choice">
-    <label className="field-label">Album<select className={input} value={creatingAlbum?"new":selectedAlbumId} onChange={event=>{if(event.target.value==="new"){setCreatingAlbum(true);}else{setCreatingAlbum(false);setSelectedAlbumId(event.target.value);}}}><option value="">Select an existing album</option>{albums.map(album=><option key={album.id} value={album.id}>{album.title}</option>)}<option value="new">＋ Create new album</option></select></label>
+    <label className="field-label">Album<CustomSelect value={creatingAlbum?"new":selectedAlbumId} onChange={value=>{if(value==="new"){setCreatingAlbum(true);setSelectedAlbumId("");}else{setCreatingAlbum(false);setSelectedAlbumId(value);}}} searchable placeholder="Select an existing album" options={[{value:"",label:"Select an existing album"},...albums.map(album=>({value:album.id,label:album.title})),{value:"new",label:"＋ Create new album"}]}/></label>
    </div>
    {creatingAlbum&&<div className="member-gallery-create-fields">
     <label className="field-label">Album title<input className={input} value={newTitle} onChange={event=>setNewTitle(event.target.value)} placeholder="Album title"/></label>
     <label className="field-label">Event date<input className={input} type="date" value={newDate} onChange={event=>setNewDate(event.target.value)}/></label>
-    <label className="field-label">Album visibility<select className={input} value={newVisibility} onChange={event=>setNewVisibility(event.target.value as "public"|"members")}><option value="public">Public</option><option value="members">Members only</option></select></label>
+    <label className="field-label">Album visibility<CustomSelect value={newVisibility} onChange={value=>setNewVisibility(value as "public"|"members")} options={[{value:"public",label:"Public"},{value:"members",label:"Members only"}]}/></label>
     <label className="field-label">Album cover image<input className={input} type="file" accept="image/*" onChange={event=>setNewCover(event.target.files?.[0]||null)}/></label>
    </div>}
    <p className="member-gallery-upload-hint">Select an album, then add as many images as you need. Large files are optimized before upload to make publishing faster.</p>
@@ -294,12 +281,11 @@ export default function MemberGalleryManager({userId,roles}:{userId:string;roles
    {previews.length>0&&<div className="member-gallery-upload-previews">{previews.map((item,index)=><div key={item.url}><img src={item.url} alt={item.file.name}/><span>{index+1}. {item.file.name}</span><button type="button" onClick={()=>setFiles(current=>current.filter((_,i)=>i!==index))}>Remove</button></div>)}</div>}
    {creatingAlbum&&<button type="button" className="button button-secondary" disabled={busy} onClick={async()=>{setBusy(true);setError("");try{await createAlbum();setNotice("Album created. You can add photos whenever they are ready.");}catch(e){setError(e instanceof Error?e.message:"Album could not be created.");}finally{setBusy(false);}}}>Create album without photos</button>}
    <button type="button" className="button button-primary" disabled={busy} onClick={()=>void uploadSelectedPhotos()}>{busy?"Uploading…":"Upload photos to album"}</button>
-   {!creatingAlbum&&<div className="member-gallery-url-import"><label className="field-label">Import direct image URLs (one per line)<textarea className={input} rows={3} value={urlText} onChange={event=>setUrlText(event.target.value)} placeholder={"https://.../concert-photo-01.jpg\nhttps://.../concert-photo-02.jpg"}/></label><button type="button" className="button button-secondary" disabled={busy||!urlText.trim()} onClick={()=>void importUrls()}>{busy?"Importing…":"Import image URLs"}</button><small>Use direct public image-file links, not the Pixieset album-page URL. Imported images are copied into Jericho storage.</small></div>}
   </div>}
 
   <div className="member-gallery-album-toolbar">
    <div><span className="eyebrow">ALBUMS</span><h2>Manage gallery</h2></div>
-   <label className="member-gallery-album-picker"><span className="sr-only">Select album</span><select className={input} value={selectedAlbumId} onChange={event=>setSelectedAlbumId(event.target.value)}><option value="">Choose an album</option>{albums.map(album=><option key={album.id} value={album.id}>{album.title}</option>)}</select></label>
+   <label className="member-gallery-album-picker"><span className="sr-only">Select album</span><CustomSelect value={selectedAlbumId} onChange={setSelectedAlbumId} searchable placeholder="Choose an album" options={[{value:"",label:"Choose an album"},...albums.map(album=>({value:album.id,label:album.title}))]}/></label>
    {canManage&&activeAlbum&&<MemberActionMenu items={[{label:"Edit album",onSelect:()=>beginAlbumEdit(activeAlbum)},{label:"Delete album and photos",destructive:true,onSelect:()=>void deleteAlbum(activeAlbum)}]}/>}
   </div>
 
@@ -307,13 +293,13 @@ export default function MemberGalleryManager({userId,roles}:{userId:string;roles
 
   {activeAlbum&&<div className="member-gallery-selected-album">
    <div className="member-gallery-selected-heading">{activeAlbum.coverUrl?<img src={activeAlbum.coverUrl} alt=""/>:<div className="member-gallery-cover-empty">✦</div>}<div><span className="eyebrow">{activeAlbum.visibility==="public"?"PUBLIC ALBUM":"MEMBERS ALBUM"}</span><h3>{activeAlbum.title}</h3><p>{activeAlbum.event_date?new Date(activeAlbum.event_date+"T00:00:00").toLocaleDateString():"No event date"} · {albumPhotos.length} photos</p></div></div>
-   {albumPhotos.length?<div className="member-gallery-photo-grid">{albumPhotos.map(photo=><article className="member-gallery-photo-card" key={photo.id}>{photo.url&&<img src={photo.url} alt={activeAlbum.title+" photo"}/> }{canManage&&<div className="member-gallery-photo-menu"><MemberActionMenu items={[{label:"Replace image",onSelect:()=>{setReplacePhotoId(photo.id);replaceInput.current?.click();}},{label:"Move to another album",onSelect:()=>{setMovePhotoId(photo.id);setMoveAlbumId(albums.find(album=>album.id!==photo.album_id)?.id||"");}},{label:"Delete photo",destructive:true,onSelect:()=>void deletePhoto(photo)}]}/></div>}</article>)}</div>:<div className="member-gallery-no-photos"><h3>No individual photos in this album yet.</h3><p>Use the uploader above to add multiple photos together.</p></div>}
+   {albumPhotos.length?<div className="member-gallery-photo-grid">{albumPhotos.map(photo=><article className="member-gallery-photo-card" key={photo.id}>{photo.url&&<img src={photo.url} alt={activeAlbum.title+" photo"}/> }{canManage&&<div className="member-gallery-photo-menu"><MemberActionMenu items={[{label:"Replace image",onSelect:()=>{setReplacePhotoId(photo.id);replaceInput.current?.click();}},{label:"Move to another album",onSelect:()=>{setMovePhotoId(photo.id);setMoveAlbumId(albums.find(album=>album.id!==photo.album_id)?.id||"");}},{label:"Delete photo",destructive:true,onSelect:()=>void deletePhoto(photo)}]}/></div>}</article>)}</div>:<div className="member-gallery-no-photos"><h3>No individual photos in this album yet.</h3></div>}
   </div>}
-  {!albums.length&&!loading&&<div className="member-gallery-no-photos"><h3>No albums yet.</h3><p>Create the first album to start building the choir gallery.</p></div>}
+  {!albums.length&&!loading&&<div className="member-gallery-no-photos"><h3>No albums yet.</h3></div>}
   {loading&&<p>Loading gallery albums…</p>}
 
   <input ref={replaceInput} type="file" accept="image/*" hidden onChange={event=>{const file=event.target.files?.[0];if(file)void replacePhoto(file);event.currentTarget.value="";}}/>
-  {movePhotoId&&<div className="member-management-modal-backdrop" role="presentation" onClick={event=>{if(event.target===event.currentTarget)setMovePhotoId("");}}><div className="member-management-form member-management-modal" role="dialog" aria-modal="true" aria-label="Move photo to another album"><h3>Move photo</h3><label className="field-label">Destination album<select className={input} value={moveAlbumId} onChange={event=>setMoveAlbumId(event.target.value)}>{albums.filter(album=>album.id!==photos.find(photo=>photo.id===movePhotoId)?.album_id).map(album=><option key={album.id} value={album.id}>{album.title}</option>)}</select></label><div className="manager-actions"><button type="button" className="button button-primary" disabled={busy||!moveAlbumId} onClick={()=>void movePhoto()}>Move photo</button><button type="button" className="button button-secondary" onClick={()=>setMovePhotoId("")}>Cancel</button></div></div></div>}
+  {movePhotoId&&<div className="member-management-modal-backdrop" role="presentation" onClick={event=>{if(event.target===event.currentTarget)setMovePhotoId("");}}><div className="member-management-form member-management-modal" role="dialog" aria-modal="true" aria-label="Move photo to another album"><h3>Move photo</h3><label className="field-label">Destination album<CustomSelect value={moveAlbumId} onChange={setMoveAlbumId} searchable placeholder="Choose destination" options={albums.filter(album=>album.id!==photos.find(photo=>photo.id===movePhotoId)?.album_id).map(album=>({value:album.id,label:album.title}))}/></label><div className="manager-actions"><button type="button" className="button button-primary" disabled={busy||!moveAlbumId} onClick={()=>void movePhoto()}>Move photo</button><button type="button" className="button button-secondary" onClick={()=>setMovePhotoId("")}>Cancel</button></div></div></div>}
  </section>;
 
 }
