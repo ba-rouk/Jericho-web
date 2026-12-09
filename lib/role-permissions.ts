@@ -87,7 +87,7 @@ export function canWriteWorkspaceSection(section: string, roles: string[]) {
 export function getWorkspaceNavigation(roleNames: string[], basePath: "/manager" | "/member", status?: string | null): WorkspaceNavItem[] {
   if(basePath==="/manager") return [];
   const roles = new Set(roleNames.map(x=>x.toLowerCase()));
-  return definitions.filter(item=>canAccessWorkspaceSection(item.section,[...roles],status))
+  return definitions.filter(item=>item.section!=="notifications"&&canAccessWorkspaceSection(item.section,[...roles],status))
     .map(item=>({...item,href:hrefs[item.section]}));
 }
 export function isChairOrVice(roleNames: string[]) { return roleNames.some(x=>chairVice.includes(x)); }
