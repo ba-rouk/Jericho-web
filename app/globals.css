@@ -1724,3 +1724,30 @@ body:has(.member-layout-shell) .workspace-nav-group-toggle:focus-visible {
  .custom-select-search{min-height:44px!important;border-radius:12px!important;font-size:14px!important}
  .custom-select-options>button{min-height:44px!important;font-size:14px!important}
 }
+
+
+/* Country-code picker: matching dashboard and public form sheets */
+.phone-code-sheet-backdrop{display:none}
+.phone-code-popover{z-index:240;max-height:330px;display:flex;flex-direction:column}
+.phone-code-popover-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 8px;padding:2px 2px 7px;border-bottom:1px solid rgba(255,255,255,.1)}
+.phone-code-popover-head>strong{color:#f4f7f5;font-size:12px;font-weight:700}
+.phone-code-popover-head>button{width:28px;height:28px;border:1px solid rgba(255,255,255,.14);border-radius:8px;background:transparent;color:#f4f7f5;font-size:20px;line-height:1;cursor:pointer}
+.phone-code-popover>input{flex:0 0 auto}
+.phone-code-options{max-height:245px;overscroll-behavior:contain}
+.phone-code-empty{margin:0;padding:16px 8px;color:#9caf9f;font-size:11px;text-align:center}
+.phone-number-field-public .phone-code-popover-head{border-bottom-color:rgba(212,175,55,.2)}
+.phone-number-field-public .phone-code-popover-head>strong{color:#0e3b2b}
+.phone-number-field-public .phone-code-popover-head>button{border-color:rgba(212,175,55,.3);color:#0e3b2b}
+.phone-number-field-public .phone-code-empty{color:#738077}
+@media(max-width:600px){
+ .phone-code-sheet-backdrop{position:fixed;inset:0;z-index:230;display:block;width:100%;height:100%;padding:0;border:0;background:rgba(0,0,0,.66);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+ .phone-number-field-public .phone-code-sheet-backdrop{background:rgba(15,24,19,.38)}
+ .phone-code-popover{position:fixed!important;z-index:240!important;top:auto!important;bottom:max(12px,env(safe-area-inset-bottom))!important;left:12px!important;right:12px!important;width:auto!important;max-width:none!important;max-height:min(72vh,600px)!important;padding:14px!important;border-radius:20px!important}
+ .phone-code-options{max-height:min(48vh,390px)!important}
+ .phone-code-popover>input{height:44px!important;border-radius:12px!important;font-size:14px!important}
+ .phone-code-options button{min-height:44px;padding:10px 9px;font-size:13px}
+ .phone-code-popover-head>strong{font-size:14px}
+}
+.member-gallery-loading{display:grid;place-items:center;min-height:72px}
+.member-gallery-loading span{width:20px;height:20px;border:2px solid rgba(212,175,55,.22);border-top-color:#d4af37;border-radius:50%;animation:memberGallerySpin .8s linear infinite}
+@keyframes memberGallerySpin{to{transform:rotate(360deg)}}
