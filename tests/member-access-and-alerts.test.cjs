@@ -99,6 +99,8 @@ test("overview has no inline inbox and the header bell links to notifications", 
   const layout = fs.readFileSync(path.join(__dirname, "../app/member/layout.tsx"), "utf8");
   assert.doesNotMatch(workspace, /<MemberNotifications initial=\{rows\[0\]\?\.notifications/);
   assert.match(workspace, /section==="notifications"/);
-  assert.match(header, /\/member\/notifications/);
+  const bell = fs.readFileSync(path.join(__dirname, "../components/member-notification-bell.tsx"), "utf8");
+  assert.match(header, /MemberNotificationBell/);
+  assert.ok(bell.includes('href="/member/notifications"'));
   assert.doesNotMatch(layout, /<ManagerApplicationAlerts/);
 });
