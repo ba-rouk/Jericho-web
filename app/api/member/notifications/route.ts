@@ -42,7 +42,7 @@ export async function POST(request:Request){
    :record.body;
   const notificationBody=(summary||"A new update has been published.").slice(0,900);
   const path=kind==="event"?"/events":"/member/announcements";
-  const {data:recipients,error:recipientsError}=await admin.from("profiles").select("id").eq("member_status","active").neq("id",user.id);
+  const {data:recipients,error:recipientsError}=await admin.from("profiles").select("id").eq("member_status","active");
   if(recipientsError)throw recipientsError;
   const ids=(recipients??[]).map((p:any)=>p.id);
   if(!ids.length)return NextResponse.json({ok:true,recipients:0,pushSent:0});
