@@ -64,7 +64,6 @@ export default function MemberWorkspaceTools({section,userId,roles,initialName}:
      db.from("events").select("id,title,starts_at,location").eq("status","published").gte("starts_at",new Date().toISOString()).order("starts_at").limit(1),
      db.from("announcements").select("id,title,body,published_at").eq("status","published").order("published_at",{ascending:false}).limit(4),
      db.from("rehearsals").select("id,title,starts_at,venue").order("starts_at").limit(1),
-     db.from("notifications").select("id,title,body,kind,related_id,read_at,created_at").order("created_at",{ascending:false}).limit(8)
     ]);
     const candidates=[...(e.data??[]).map((x:Row)=>({...x,session_type:"event"})),...(rehearsal.data??[]).map((x:Row)=>({...x,location:x.venue,session_type:"rehearsal"}))].sort((x:Row,y:Row)=>new Date(x.starts_at).getTime()-new Date(y.starts_at).getTime());
     setRows([{kind:"stats",members:m.count??0,pending:a.count??0,event:candidates[0]??null,announcements:n.data??[]}]);
