@@ -45,7 +45,7 @@ export default function WorkspaceDrawer({items,role,userLabel,heading="WORKSPACE
  useEffect(()=>{const update=(event:Event)=>{const detail=(event as CustomEvent<{enabled?:boolean}>).detail;setAlertsEnabled(Boolean(detail?.enabled));};window.addEventListener("jericho:alerts-updated",update);return()=>window.removeEventListener("jericho:alerts-updated",update)},[]);
  useEffect(()=>{if(!isManager||!("Notification" in window)){setPermissionState("denied");return;}setPermissionState(Notification.permission);},[isManager]);
  useEffect(()=>{if(!isManager||!userId||!alertsEnabled||permissionState!=="granted")return;
-  const channel=supabase.channel("manager-application-alerts-"+userId)
+  const channel=supabase.channel("member-notification-alerts-"+userId)
    .on("postgres_changes",{event:"INSERT",schema:"public",table:"notifications",filter:"recipient_id=eq."+userId},(payload)=>{
     const item=payload.new as {title?:string;body?:string;kind?:string;related_id?:string};
     if(item.kind!=="application")return;
@@ -59,8 +59,8 @@ export default function WorkspaceDrawer({items,role,userLabel,heading="WORKSPACE
  const toggleAlerts=async()=>{
   if(alertBusy)return;setAlertBusy(true);setAlertMessage("");
   try{
-   if(alertsEnabled){await disableManagerBrowserAlerts(supabase,userId);setAlertsEnabled(false);setAlertMessage("Manager alerts disabled.");}
-   else{const result=await enableManagerBrowserAlerts(supabase,userId);setAlertsEnabled(true);setPermissionState("granted");setAlertMessage(result.pushReady?"Browser push is enabled on this device.":"Alerts enabled. VAPID server keys are needed for background push when the app is closed.");}
+   if(alertsEnabled){await disableManagerBrowserAlerts(supabase,userId);setAlertsEnabled(false);setAlertMessage("Notifications disabled.");}
+   else{const result=await enableManagerBrowserAlerts(supabase,userId);setAlertsEnabled(true);setPermissionState("granted");setAlertMessage(result.pushReady?"Browser push is enabled on this device.":"Notifications enabled. VAPID server keys are needed for background push when the app is closed.");}
   }catch(error){setAlertMessage(error instanceof Error?error.message:"Could not update manager alerts.");}
   finally{setAlertBusy(false);}
  };
@@ -82,7 +82,7 @@ export default function WorkspaceDrawer({items,role,userLabel,heading="WORKSPACE
    </nav>
    <div className="workspace-drawer-footer">
     <div className="workspace-user"><span className="workspace-user-avatar">{(userLabel||"J").trim().slice(0,1).toUpperCase()}</span><span><strong>{userLabel}</strong><small>{role}</small></span></div>
-    {isManager&&<><button type="button" className="workspace-alert-button" onClick={()=>void toggleAlerts()} disabled={alertBusy}><i className={alertsEnabled?"is-enabled":""}/>{alertBusy?"Updating…":alertsEnabled?"Alerts enabled":permissionState==="denied"?"Enable alerts":"Enable alerts"}</button>{alertMessage&&<small className="workspace-alert-message" role="status">{alertMessage}</small>}</>}
+    {isManager&&<><button type="button" className="workspace-alert-button" onClick={()=>void toggleAlerts()} disabled={alertBusy}><i className={alertsEnabled?"is-enabled":""}/>{alertBusy?"Updating…":alertsEnabled?"Alerts enabled":permissionState==="denied"?"Enable notifications":"Enable alerts"}</button>{alertMessage&&<small className="workspace-alert-message" role="status">{alertMessage}</small>}</>}
     <button type="button" className="workspace-signout-button" onClick={()=>void signOut()}>Sign out <span aria-hidden="true">↗</span></button>
    </div>
   </aside>
