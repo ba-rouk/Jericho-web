@@ -201,6 +201,8 @@ export default function MemberGalleryManager({userId,roles}:{userId:string;roles
    const path=await uploadImage(photo.album_id,photo.visibility,file,"replacement");
    const {error:updateError}=await db.from("gallery_photos").update({media_url:path,updated_at:new Date().toISOString()}).eq("id",photo.id);
    if(updateError){await db.storage.from(getBucket(photo.visibility)).remove([path]);throw updateError;}
+   const {error:legacyUpdateError}=await db.from("gallery_items").update({media_url:path}).eq("album_id",photo.album_id).eq("media_url",photo.media_url);
+   if(legacyUpdateError)throw legacyUpdateError;
    const parent=albums.find(album=>album.id===photo.album_id);
    if(parent?.cover_url===photo.media_url)await db.from("gallery_albums").update({cover_url:path}).eq("id",parent.id);
    await db.storage.from(getBucket(photo.visibility)).remove([photo.media_url]);
@@ -213,6 +215,8 @@ export default function MemberGalleryManager({userId,roles}:{userId:string;roles
   if(!confirm("Delete this photo from the album?"))return;
   setBusy(true);setError("");
   try{
+   const {error:legacyDeleteError}=await db.from("gallery_items").delete().eq("album_id",photo.album_id).eq("media_url",photo.media_url);
+   if(legacyDeleteError)throw legacyDeleteError;
    const {error:deleteError}=await db.from("gallery_photos").delete().eq("id",photo.id);
    if(deleteError)throw deleteError;
    const {error:removeError}=await db.storage.from(getBucket(photo.visibility)).remove([photo.media_url]);
@@ -242,6 +246,8 @@ export default function MemberGalleryManager({userId,roles}:{userId:string;roles
    const lastOrder=photos.filter(item=>item.album_id===target.id).reduce((max,item)=>Math.max(max,item.sort_order),-1)+1;
    const {error:updateError}=await db.from("gallery_photos").update({album_id:target.id,visibility:target.visibility,media_url:nextPath,sort_order:lastOrder,updated_at:new Date().toISOString()}).eq("id",photo.id);
    if(updateError){if(nextPath!==photo.media_url)await db.storage.from(getBucket(target.visibility)).remove([nextPath]);throw updateError;}
+   const {error:legacyMoveError}=await db.from("gallery_items").update({album_id:target.id,media_url:nextPath,visibility:target.visibility,sort_order:lastOrder}).eq("album_id",photo.album_id).eq("media_url",photo.media_url);
+   if(legacyMoveError)throw legacyMoveError;
    if(nextPath!==photo.media_url)await db.storage.from(getBucket(photo.visibility)).remove([photo.media_url]);
    const sourceAlbum=albums.find(album=>album.id===photo.album_id);
    if(sourceAlbum?.cover_url===photo.media_url){const replacement=photos.find(item=>item.album_id===photo.album_id&&item.id!==photo.id);await db.from("gallery_albums").update({cover_url:replacement?.media_url||null}).eq("id",photo.album_id);}
