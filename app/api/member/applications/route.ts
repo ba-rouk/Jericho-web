@@ -110,7 +110,7 @@ export async function POST(request:Request){
   const {data:existing,error:existingError}=await supabase.from("member_applications").select("id").eq("user_id",user.id).eq("status","pending").maybeSingle();
   if(existingError)throw existingError;
   if(existing)return NextResponse.json({error:"You already have an application awaiting review."},{status:409});
-  const {data:application,error:insertError}=await supabase.from("member_applications").insert({
+  const {error:profileError}=await supabase.from("profiles").update({full_name:fullName,phone:phoneNumber,phone_number:phoneNumber,whatsapp_number:whatsappNumber||null,voice_part:voicePart,updated_at:new Date().toISOString()}).eq("id",user.id);\n  if(profileError)throw profileError;\n  const {data:application,error:insertError}=await supabase.from("member_applications").insert({
    user_id:user.id,full_name:fullName,email:user.email??null,phone:phoneNumber,phone_number:phoneNumber,
    whatsapp_number:whatsappNumber||null,voice_part:voicePart,message,status:"pending",approved_role:"singer",
    rules_agreed:true,rules_agreed_at:new Date().toISOString(),rules_agreement:rulesAgreement
