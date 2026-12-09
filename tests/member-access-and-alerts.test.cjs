@@ -73,7 +73,9 @@ test("every member role uses the same five accordion categories", () => {
   ]);
   for (const roles of [["manager"], ["singer"], ["alto_leader"], ["visitor"]]) {
     const items = getWorkspaceNavigation(roles, "/member", roles[0] === "visitor" ? "visitor" : "active");
-    assert.ok(items.some(item => item.section === "notifications"));
+    assert.ok(items.length>0);
+    assert.ok(items.every(item => item.section !== "notifications"));
+    assert.equal(canAccessWorkspaceSection("notifications", roles, roles[0] === "visitor" ? "visitor" : "active"), true);
   }
 });
 
