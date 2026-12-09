@@ -16,13 +16,14 @@ export default async function MemberSectionPage({params}:{params:Promise<{sectio
  const supabase=await createClient();
  const {data:{user}}=await supabase.auth.getUser();
  if(!user)redirect(`/sign-in?next=/member/${slug}`);
- const {data:profile}=await supabase.from("profiles").select("full_name,email,phone,phone_number,whatsapp_number,voice_part,avatar_url,bio,scripture_verse,alerts_enabled,member_status").eq("id",user.id).maybeSingle();
+ const {data:profile}=await supabase.from("profiles").select("full_name,email,phone,phone_number,whatsapp_number,voice_part,avatar_url,bio,scripture_verse,alerts_enabled,member_status,roles").eq("id",user.id).maybeSingle();
  if(profile?.member_status==="suspended")redirect("/member?status=suspended");
  if(!profile||!["active","visitor","pending"].includes(profile.member_status??""))redirect("/member");
  const {data:roles}=await supabase.from("user_roles").select("role_name,choir_roles(display_name)").eq("user_id",user.id);
  const roleNames=profile.member_status==="visitor"?["visitor"]:(roles?.map(r=>r.role_name).filter(Boolean)??[]);
  if(isManagerAccount(user.email)&&!roleNames.includes("manager"))roleNames.push("manager");
  const roleLabels=(roles??[]).map(r=>r.choir_roles?.[0]?.display_name||r.role_name.replaceAll("_"," "));
+ if(!roleLabels.length&&Array.isArray(profile.roles))roleLabels.push(...profile.roles.map((role:string)=>role==="manager"?"Chairperson":role.replaceAll("_"," ")));
  if(roleNames.includes("manager")&&!roleLabels.some(label=>label.toLowerCase()==="chairperson"))roleLabels.unshift("Chairperson");
  if(profile.member_status==="pending"&&!["profile","settings"].includes(section))redirect("/member/settings");
  if(profile.member_status==="active"&&roleNames.length===0&&!["profile","settings"].includes(section))redirect("/member/settings");
