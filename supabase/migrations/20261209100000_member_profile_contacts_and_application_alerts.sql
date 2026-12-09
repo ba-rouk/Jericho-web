@@ -78,15 +78,15 @@ begin
     '. Review at /member/applications';
 
   insert into public.notifications (recipient_id, title, body, kind, related_table, related_id)
-  select ur.user_id,
+  select p.id,
          'Jericho Breakers — New Member Application',
          v_body,
          'application',
          'member_applications',
          new.id
-  from public.user_roles ur
-  join public.profiles p on p.id = ur.user_id
-  where ur.role_name = 'manager'
+  from public.profiles p
+  left join public.user_roles ur on ur.user_id = p.id and ur.role_name = 'manager'
+  where (ur.user_id is not null or lower(coalesce(p.email, '')) = 'jerichobreakersrw@gmail.com')
     and p.member_status = 'active';
 
   return new;
