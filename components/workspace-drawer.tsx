@@ -24,9 +24,9 @@ function NavIcon({name}:{name:string}) {
  }
 }
 
-export default function WorkspaceDrawer({items,role,userLabel,heading="WORKSPACE",activeHref,variant="manager",userId="",isManager=false,initialAlertsEnabled=false}:{
+export default function WorkspaceDrawer({items,role,userLabel,heading="WORKSPACE",activeHref,variant="manager",userId="",isManager=false,canReceiveAlerts=false,initialAlertsEnabled=false}:{
  items:WorkspaceNavItem[];role:string;userLabel:string;heading?:string;activeHref:string;variant?:"member"|"manager";
- userId?:string;isManager?:boolean;initialAlertsEnabled?:boolean;
+ userId?:string;isManager?:boolean;canReceiveAlerts?:boolean;initialAlertsEnabled?:boolean;
 }) {
  const [open,setOpen]=useState(false);
  const [expandedGroup,setExpandedGroup]=useState("");
@@ -43,24 +43,25 @@ export default function WorkspaceDrawer({items,role,userLabel,heading="WORKSPACE
  const renderItem=(item:WorkspaceNavItem)=><div className="workspace-nav-entry" key={item.href}><Link href={item.href} aria-current={(activeHref===item.href||(!activeHref&&pathname===item.href))?"page":undefined} onClick={()=>setOpen(false)}><span className="workspace-nav-icon"><NavIcon name={item.icon}/></span><span>{item.label}</span></Link></div>;
  useEffect(()=>{const show=()=>setOpen(true);window.addEventListener("jericho:workspace-menu",show);return()=>window.removeEventListener("jericho:workspace-menu",show)},[]);
  useEffect(()=>{const update=(event:Event)=>{const detail=(event as CustomEvent<{enabled?:boolean}>).detail;setAlertsEnabled(Boolean(detail?.enabled));};window.addEventListener("jericho:alerts-updated",update);return()=>window.removeEventListener("jericho:alerts-updated",update)},[]);
- useEffect(()=>{if(!isManager||!("Notification" in window)){setPermissionState("denied");return;}setPermissionState(Notification.permission);},[isManager]);
- useEffect(()=>{if(!isManager||!userId||!alertsEnabled||permissionState!=="granted")return;
+ useEffect(()=>{if(!canReceiveAlerts||!("Notification" in window)){setPermissionState("denied");return;}setPermissionState(Notification.permission);},[canReceiveAlerts]);
+ useEffect(()=>{if(!canReceiveAlerts||!userId||!alertsEnabled||permissionState!=="granted")return;
   const channel=supabase.channel("manager-application-alerts-"+userId)
    .on("postgres_changes",{event:"INSERT",schema:"public",table:"notifications",filter:"recipient_id=eq."+userId},(payload)=>{
     const item=payload.new as {title?:string;body?:string;kind?:string;related_id?:string};
-    if(item.kind!=="application")return;
-    const options={body:item.body||"A new membership application is waiting for review.",icon:"/brand/jericho-crest.svg",badge:"/brand/jericho-crest.svg",tag:"member-application-"+(item.related_id||"new"),data:{url:"/member/applications"}};
+    if(item.kind==="application"&&!isManager)return;
+    if(!["application","event","announcement"].includes(item.kind||""))return;
+    const options={body:item.body||"A new membership application is waiting for review.",icon:"/brand/jericho-crest.svg",badge:"/brand/jericho-crest.svg",tag:"jericho-"+(item.kind||"update")+"-"+(item.related_id||"new"),data:{url:item.kind==="application"?"/member/applications":item.kind==="event"?"/events":"/member/announcements"}};
     if("serviceWorker" in navigator)void navigator.serviceWorker.ready.then(registration=>registration.showNotification(item.title||"Jericho Breakers — New Member Application",options)).catch(()=>new Notification(item.title||"Jericho Breakers — New Member Application",options));
     else new Notification(item.title||"Jericho Breakers — New Member Application",options);
    }).subscribe();
   return()=>{void supabase.removeChannel(channel)};
- },[isManager,userId,alertsEnabled,permissionState,supabase]);
+ },[isManager,canReceiveAlerts,userId,alertsEnabled,permissionState,supabase]);
  useEffect(()=>{if(!open)return;const onKey=(e:KeyboardEvent)=>{if(e.key==="Escape")setOpen(false)};document.addEventListener("keydown",onKey);document.body.style.overflow="hidden";return()=>{document.removeEventListener("keydown",onKey);document.body.style.overflow=""}},[open]);
  const toggleAlerts=async()=>{
   if(alertBusy)return;setAlertBusy(true);setAlertMessage("");
   try{
-   if(alertsEnabled){await disableManagerBrowserAlerts(supabase,userId);setAlertsEnabled(false);setAlertMessage("Manager alerts disabled.");}
-   else{const result=await enableManagerBrowserAlerts(supabase,userId);setAlertsEnabled(true);setPermissionState("granted");setAlertMessage(result.pushReady?"Browser push is enabled on this device.":"Alerts enabled. VAPID server keys are needed for background push when the app is closed.");}
+   if(alertsEnabled){await disableManagerBrowserAlerts(supabase,userId);setAlertsEnabled(false);setAlertMessage("Website notifications disabled.");}
+   else{const result=await enableManagerBrowserAlerts(supabase,userId);setAlertsEnabled(true);setPermissionState("granted");setAlertMessage(result.pushReady?"Website push notifications are enabled on this device.":"Notifications enabled. Background delivery requires the site VAPID keys to be configured.");}
   }catch(error){setAlertMessage(error instanceof Error?error.message:"Could not update manager alerts.");}
   finally{setAlertBusy(false);}
  };
@@ -82,7 +83,7 @@ export default function WorkspaceDrawer({items,role,userLabel,heading="WORKSPACE
    </nav>
    <div className="workspace-drawer-footer">
     <div className="workspace-user"><span className="workspace-user-avatar">{(userLabel||"J").trim().slice(0,1).toUpperCase()}</span><span><strong>{userLabel}</strong><small>{role}</small></span></div>
-    {isManager&&<><button type="button" className="workspace-alert-button" onClick={()=>void toggleAlerts()} disabled={alertBusy}><i className={alertsEnabled?"is-enabled":""}/>{alertBusy?"Updating…":alertsEnabled?"Alerts enabled":permissionState==="denied"?"Enable alerts":"Enable alerts"}</button>{alertMessage&&<small className="workspace-alert-message" role="status">{alertMessage}</small>}</>}
+    {canReceiveAlerts&&<><button type="button" className="workspace-alert-button" onClick={()=>void toggleAlerts()} disabled={alertBusy}><i className={alertsEnabled?"is-enabled":""}/>{alertBusy?"Updating…":alertsEnabled?"Alerts enabled":permissionState==="denied"?"Enable alerts":"Enable alerts"}</button>{alertMessage&&<small className="workspace-alert-message" role="status">{alertMessage}</small>}</>}
     <button type="button" className="workspace-signout-button" onClick={()=>void signOut()}>Sign out <span aria-hidden="true">↗</span></button>
    </div>
   </aside>

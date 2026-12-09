@@ -125,7 +125,7 @@ export default function MemberWorkspaceTools({section,userId,roles,initialName}:
   }else if(section==="announcements"){
    const paymentOnly=roles.includes("treasurer")&&!roles.some(x=>["manager","vice_chairperson","secretary","music_director","publicity_media","events_logistics","chaplain"].includes(x));
    if(paymentOnly&&category!=="payment")throw new Error("Treasurer announcements must be payment notices.");
-   result=editId?await db.from("announcements").update({title,body,category,updated_by:userId,updated_at:new Date().toISOString()}).eq("id",editId):await db.from("announcements").insert({title,body,category,visibility:"members",status:"published",published_at:new Date().toISOString(),created_by:userId});
+   result=editId?await db.from("announcements").update({title,body,category,updated_by:userId,updated_at:new Date().toISOString()}).eq("id",editId):await db.from("announcements").insert({title,body,category,visibility:"members",status:"published",published_at:new Date().toISOString(),created_by:userId}).select("id").single();
   }else if(section==="gallery"){
    if(!title.trim())throw new Error("Enter a title for this gallery post.");
    if(galleryFiles.some(f=>!f.type.startsWith("image/")))throw new Error("Gallery carousel posts accept image files only.");
@@ -178,7 +178,7 @@ export default function MemberWorkspaceTools({section,userId,roles,initialName}:
     cover_image_url=db.storage.from("jericho-event-covers").getPublicUrl(newlyUploadedEventPath).data.publicUrl;
    }
    const eventPayload={title:title.trim(),description:body,location:venue,starts_at:new Date(date+"T"+time).toISOString(),dress_code:category,equipment_checklist:notes,cover_image_url,updated_by:userId,updated_at:new Date().toISOString()};
-   result=editId?await db.from("events").update(eventPayload).eq("id",editId):await db.from("events").insert({...eventPayload,visibility:"public",status:"published",created_by:userId});
+   result=editId?await db.from("events").update(eventPayload).eq("id",editId):await db.from("events").insert({...eventPayload,visibility:"public",status:"published",created_by:userId}).select("id").single();
   }else if(section==="rules"){
    if(!title.trim())throw new Error("Enter a rule title.");
    const currentRule=editId?rows.find(item=>item.id===editId):null;
@@ -190,6 +190,8 @@ export default function MemberWorkspaceTools({section,userId,roles,initialName}:
    result=editId?await db.from("choir_rules").update(rule).eq("id",editId):await db.from("choir_rules").insert({...rule,pdf_path:pdf_path||null,created_by:userId});
   }
   if(result?.error)throw result.error;
+  if(!result.error&&section==="events"&&!editId){const saved=(result.data?.[0]||result.data);if(saved?.id)await fetch("/api/member/push/dispatch",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({kind:"event",relatedId:saved.id})}).catch(()=>{});}
+  if(!result.error&&section==="announcements"&&!editId){const saved=(result.data?.[0]||result.data);if(saved?.id)await fetch("/api/member/push/dispatch",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({kind:"announcement",relatedId:saved.id})}).catch(()=>{});}
   if(newlyUploadedEventPath&&previousEventCoverUrl){const marker="/storage/v1/object/public/jericho-event-covers/";const oldPath=previousEventCoverUrl.split(marker)[1];if(oldPath)await db.storage.from("jericho-event-covers").remove([decodeURIComponent(oldPath)]);}
   if(newlyUploadedRulePath&&previousRulePdfPath)await db.storage.from("jericho-rules").remove([previousRulePdfPath]);
   setTitle("");setBody("");setCategory("general");setDate("");setTime("18:00");setVenue("");setWhatsappNumber("");setNotes("");setAmount("");setDeadline("");setFile(null);setEventImage(null);setRuleActive(true);setGalleryFiles([]);setEditId("");setSelected("");setEditingContribution(false);setEditingCampaign(false);setNotice("Saved successfully.");await refresh();

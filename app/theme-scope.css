@@ -136,3 +136,41 @@ body:has(.member-layout-shell) .member-workspace-page p,
 body:has(.member-layout-shell) .member-workspace-page small {
   color: rgba(244,247,245,.78);
 }
+
+
+/* Visitors get a light, read-only profile and navigation shell. */
+body:has(.member-layout-shell[data-member-status="visitor"]),
+body:has(.member-layout-shell[data-member-status="visitor"]) .site-app-shell,
+body:has(.member-layout-shell[data-member-status="visitor"]) .member-layout-shell,
+body:has(.member-layout-shell[data-member-status="visitor"]) .member-workspace-page {
+  background:#F7F9F7 !important;
+  color:#172820 !important;
+}
+body:has(.member-layout-shell[data-member-status="visitor"]) .workspace-drawer.member-workspace-drawer {
+  background:#FFFFFF !important;
+  color:#172820 !important;
+  border-right:1px solid #E1E8E3 !important;
+  box-shadow:12px 0 36px rgba(12,35,23,.08);
+}
+body:has(.member-layout-shell[data-member-status="visitor"]) .workspace-drawer.member-workspace-drawer .workspace-drawer-head,
+body:has(.member-layout-shell[data-member-status="visitor"]) .workspace-drawer.member-workspace-drawer .workspace-drawer-footer {
+  border-color:#E1E8E3 !important;
+}
+body:has(.member-layout-shell[data-member-status="visitor"]) .workspace-drawer.member-workspace-drawer .workspace-drawer-head,
+body:has(.member-layout-shell[data-member-status="visitor"]) .workspace-drawer.member-workspace-drawer .workspace-nav-group-label,
+body:has(.member-layout-shell[data-member-status="visitor"]) .workspace-drawer.member-workspace-drawer .workspace-nav-group-toggle,
+body:has(.member-layout-shell[data-member-status="visitor"]) .workspace-drawer.member-workspace-drawer .workspace-nav-icon {color:#98731A !important}
+body:has(.member-layout-shell[data-member-status="visitor"]) .workspace-drawer.member-workspace-drawer .workspace-drawer-nav a,
+body:has(.member-layout-shell[data-member-status="visitor"]) .workspace-drawer.member-workspace-drawer .workspace-user strong {color:#263B31 !important}
+body:has(.member-layout-shell[data-member-status="visitor"]) .workspace-drawer.member-workspace-drawer .workspace-user small {color:#64756B !important}
+body:has(.member-layout-shell[data-member-status="visitor"]) .workspace-drawer.member-workspace-drawer .workspace-nav-group-items a[aria-current="page"] {background:#F1F5EF !important;color:#173D2D !important}
+body:has(.member-layout-shell[data-member-status="visitor"]) .workspace-drawer.member-workspace-drawer .workspace-signout-button {background:#F7F9F7 !important;color:#173D2D !important;border-color:#D8E2DA !important}
+body:has(.member-layout-shell[data-member-status="visitor"]) .member-profile-page {background:#F7F9F7 !important;color:#172820 !important}
+body:has(.member-layout-shell[data-member-status="visitor"]) .member-profile-page .member-profile-hero,
+body:has(.member-layout-shell[data-member-status="visitor"]) .member-profile-page .member-profile-lower {background:#FFFFFF !important;color:#172820 !important;border-color:#E1E8E3 !important}
+body:has(.member-layout-shell[data-member-status="visitor"]) .member-profile-page h1,
+body:has(.member-layout-shell[data-member-status="visitor"]) .member-profile-page h2,
+body:has(.member-layout-shell[data-member-status="visitor"]) .member-profile-page strong {color:#173D2D !important}
+body:has(.member-layout-shell[data-member-status="visitor"]) .member-profile-page p,
+body:has(.member-layout-shell[data-member-status="visitor"]) .member-profile-page small {color:#53645A !important}
+body:has(.member-layout-shell[data-member-status="visitor"]) .member-profile-page .member-profile-role-badge {background:#F1F5EF !important;color:#173D2D !important;border-color:#DCE6DE !important}
