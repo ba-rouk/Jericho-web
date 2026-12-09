@@ -300,6 +300,7 @@ export default function MemberGalleryManager({userId,roles}:{userId:string;roles
 
   <input ref={replaceInput} type="file" accept="image/*" hidden onChange={event=>{const file=event.target.files?.[0];if(file)void replacePhoto(file);event.currentTarget.value="";}}/>
   {movePhotoId&&<div className="member-management-modal-backdrop" role="presentation" onClick={event=>{if(event.target===event.currentTarget)setMovePhotoId("");}}><div className="member-management-form member-management-modal" role="dialog" aria-modal="true" aria-label="Move photo to another album"><h3>Move photo</h3><label className="field-label">Destination album<CustomSelect value={moveAlbumId} onChange={setMoveAlbumId} searchable placeholder="Choose destination" options={albums.filter(album=>album.id!==photos.find(photo=>photo.id===movePhotoId)?.album_id).map(album=>({value:album.id,label:album.title}))}/></label><div className="manager-actions"><button type="button" className="button button-primary" disabled={busy||!moveAlbumId} onClick={()=>void movePhoto()}>Move photo</button><button type="button" className="button button-secondary" onClick={()=>setMovePhotoId("")}>Cancel</button></div></div></div>}
+  <ConfirmDialog dialog={dialog} onResolve={onResolve}/>
  </section>;
 
 }
