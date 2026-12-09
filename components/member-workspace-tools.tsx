@@ -42,12 +42,13 @@ export default function MemberWorkspaceTools({section,userId,roles,initialName}:
  const {dialog:confirmDialog,confirm,onResolve:resolveConfirm}=useConfirmDialog();
  const [rows,setRows]=useState<Row[]>([]),[members,setMembers]=useState<Row[]>([]),[sessions,setSessions]=useState<Row[]>([]),[attendanceDraft,setAttendanceDraft]=useState<Record<string,string>>({}),[memberStatuses,setMemberStatuses]=useState<Row[]>([]),[rolesByMember,setRolesByMember]=useState<Record<string,string[]>>({});
  const [loading,setLoading]=useState(true),[busy,setBusy]=useState(false),[notice,setNotice]=useState(""),[error,setError]=useState("");
- const [title,setTitle]=useState(""),[body,setBody]=useState(""),[category,setCategory]=useState("general"),[date,setDate]=useState(""),[time,setTime]=useState("18:00"),[venue,setVenue]=useState(""),[voicePart,setVoicePart]=useState("soprano"),[notes,setNotes]=useState(""),[amount,setAmount]=useState(""),[deadline,setDeadline]=useState(""),[currency,setCurrency]=useState("RWF"),[selected,setSelected]=useState(""),[file,setFile]=useState<File|null>(null),[galleryFiles,setGalleryFiles]=useState<File[]>([]),[filter,setFilter]=useState(""),[voiceFilter,setVoiceFilter]=useState("all"),[editId,setEditId]=useState(""),[editingContribution,setEditingContribution]=useState(false),[editingCampaign,setEditingCampaign]=useState(false);
+ const [title,setTitle]=useState(""),[body,setBody]=useState(""),[category,setCategory]=useState("general"),[date,setDate]=useState(""),[time,setTime]=useState("18:00"),[venue,setVenue]=useState(""),[voicePart,setVoicePart]=useState("soprano"),[notes,setNotes]=useState(""),[amount,setAmount]=useState(""),[deadline,setDeadline]=useState(""),[currency,setCurrency]=useState("RWF"),[selected,setSelected]=useState(""),[roleOnly,setRoleOnly]=useState(false),[file,setFile]=useState<File|null>(null),[galleryFiles,setGalleryFiles]=useState<File[]>([]),[filter,setFilter]=useState(""),[voiceFilter,setVoiceFilter]=useState("all"),[editId,setEditId]=useState(""),[editingContribution,setEditingContribution]=useState(false),[editingCampaign,setEditingCampaign]=useState(false);
  const canWrite=canWriteWorkspaceSection(section,roles);
  const canManageAllAnnouncements=roles.some(role=>["manager","vice_chairperson","secretary","music_director","publicity_media","events_logistics","chaplain"].includes(role));
  const galleryPreviews=useMemo(()=>galleryFiles.map(file=>({file,url:URL.createObjectURL(file)})),[galleryFiles]);
  useEffect(()=>()=>galleryPreviews.forEach(item=>URL.revokeObjectURL(item.url)),[galleryPreviews]);
- const sectionRole=roles.find(x=>["soprano_leader","alto_leader","tenor_leader","bass_leader"].includes(x));
+ const sectionRoleParts=useMemo(()=>roles.filter(x=>["soprano_leader","alto_leader","tenor_leader","bass_leader"].includes(x)).map(x=>x.replace("_leader","")),[roles]);
+ const attendanceHasFullAccess=roles.some(x=>["secretary","music_director","discipline_welfare"].includes(x));
  const refresh=useCallback(async()=>{
   setLoading(true);setError("");
   try{
@@ -84,7 +85,7 @@ export default function MemberWorkspaceTools({section,userId,roles,initialName}:
      db.from("rehearsals").select("id,title,starts_at").order("starts_at",{ascending:false})
     ]);
     if(pe)throw pe;if(ae)throw ae;if(se)throw se;if(re)throw re;
-    const visible=(p??[]).filter((x:Row)=>!sectionRole||x.voice_part===sectionRole.replace("_leader",""));
+    const visible=(p??[]).filter((x:Row)=>attendanceHasFullAccess||!sectionRoleParts.length||sectionRoleParts.includes(x.voice_part));
     setMembers(visible);
     setSessions([...(s??[]).map((x:Row)=>({...x,session_type:"event"})),...(rehearsals??[]).map((x:Row)=>({...x,session_type:"rehearsal"}))]);
     setRows((a??[]).filter((x:Row)=>editId.startsWith("event:")?x.event_id===editId.slice(6):editId.startsWith("rehearsal:")?x.rehearsal_id===editId.slice(9):!x.event_id&&!x.rehearsal_id));
@@ -102,7 +103,7 @@ export default function MemberWorkspaceTools({section,userId,roles,initialName}:
    }
   }catch(e){setError(e instanceof Error?e.message:"Unable to load this section.");}
   setLoading(false);
- },[db,section,date,sectionRole,editId]);
+ },[db,section,date,sectionRoleParts,attendanceHasFullAccess,editId]);
  useEffect(()=>{void refresh();},[refresh]);
  const save=async(e:FormEvent)=>{e.preventDefault();if(busy)return;setBusy(true);setError("");setNotice("");
  try{
@@ -176,6 +177,9 @@ export default function MemberWorkspaceTools({section,userId,roles,initialName}:
  const updateAttendance=(memberId:string,status:string)=>setAttendanceDraft(current=>({...current,[memberId]:status}));
  const saveAttendance=async()=>{setBusy(true);setError("");try{for(const member of members){const status=attendanceDraft[member.id]||rows.find(x=>x.member_id===member.id)?.status;if(!status)continue;const current=rows.find(x=>x.member_id===member.id);const payload={member_id:member.id,attendance_date:date||new Date().toISOString().slice(0,10),event_id:editId.startsWith("event:")?editId.slice(6):null,rehearsal_id:editId.startsWith("rehearsal:")?editId.slice(9):null,status,recorded_by:userId};const result=current?await db.from("attendance_records").update(payload).eq("id",current.id):await db.from("attendance_records").insert(payload);if(result.error)throw result.error;}setNotice("Attendance saved.");setAttendanceDraft({});await refresh();}catch(e){setError(e instanceof Error?e.message:"Attendance could not be saved.");}finally{setBusy(false);}};
  const setContributionStatus=async(campaignId:string,contributorId:string,status:"paid"|"unpaid")=>{const campaign=rows.find(x=>x.id===campaignId);const amount_paid=status==="paid"?Number(campaign?.amount_due||0):0;const {error:e}=await db.from("contribution_member_status").upsert({campaign_id:campaignId,contributor_id:contributorId,status,amount_paid,updated_by:userId,updated_at:new Date().toISOString()},{onConflict:"campaign_id,contributor_id"});if(e)setError(e.message);else{setNotice("Contribution status updated.");await refresh();}};
+ const openMemberModal=(member:Row,onlyRoles=false)=>{
+  setSelected(member.id);setRoleOnly(onlyRoles);setTitle(member.full_name||"");setVenue(member.phone||"");setVoicePart(member.voice_part||"soprano");
+ };
  const setMemberRoles=async(memberId:string,nextRoles:string[])=>{
   const existing=rolesByMember[memberId]||[];
   let desired=[...new Set(nextRoles)];
@@ -204,14 +208,17 @@ export default function MemberWorkspaceTools({section,userId,roles,initialName}:
     {members.filter(x=>(voiceFilter==="all"||x.voice_part===voiceFilter)&&(x.full_name+" "+x.email).toLowerCase().includes(filter.toLowerCase())).map(x=>{const assigned=rolesByMember[x.id]||[];const protectedMember=assigned.includes("manager")&&!roles.includes("manager");return <tr key={x.id}>
      <td><div className="member-directory-person">{x.avatar_url?<img src={x.avatar_url} alt=""/>:<span className="member-directory-avatar">{(x.full_name||"M").slice(0,1).toUpperCase()}</span>}<div><strong>{x.full_name||"Unnamed member"}</strong><small>{x.email||"No email"}</small></div></div></td>
      <td>{x.voice_part||"—"}</td><td><div className="member-role-badges">{assigned.length?assigned.map(role=><span className="member-role-badge" key={role}>{roleLabel(role)}</span>):<span className="member-role-badge is-muted">{x.member_status==="visitor"?"Visitor":"No role"}</span>}</div></td><td>{x.phone||"—"}</td>
-     <td className="member-action-cell">{canWrite&&!protectedMember?<MemberActionMenu items={[
-      ...(x.member_status==="visitor"?[{label:"Add as singer",onSelect:async()=>{const {error:e}=await db.from("profiles").update({member_status:"active"}).eq("id",x.id);if(e){setError(e.message);return;}const {error:re}=await db.from("user_roles").insert({user_id:x.id,role_name:"singer",assigned_by:userId});if(re)setError(re.message);else{setNotice("Visitor added as a singer.");await refresh();}}}]:[{label:"Assign role",onSelect:()=>{setSelected(x.id);setTitle(x.full_name||"");setVenue(x.phone||"");setVoicePart(x.voice_part||"soprano");}}]),
-      {label:"Edit details",onSelect:()=>{setSelected(x.id);setTitle(x.full_name||"");setVenue(x.phone||"");setVoicePart(x.voice_part||"soprano");}},
-      {label:"Remove member",destructive:true,onSelect:async()=>{if(!(await confirm("Remove this member from the active choir directory? Their profile will be suspended and choir roles revoked.",{title:"Remove member",confirmLabel:"Remove member"})))return;const {error:e}=await db.from("profiles").update({member_status:"suspended"}).eq("id",x.id);if(e){setError(e.message);return;}const {error:re}=await db.from("user_roles").delete().eq("user_id",x.id);if(re)setError(re.message);else{setNotice("Member removed from the active directory.");await refresh();}}}
+     <td className="member-action-cell">{canWrite?<MemberActionMenu items={[
+      ...(x.member_status==="visitor"?[{label:"Add as singer",onSelect:async()=>{const {error:e}=await db.from("profiles").update({member_status:"active"}).eq("id",x.id);if(e){setError(e.message);return;}const {error:re}=await db.from("user_roles").insert({user_id:x.id,role_name:"singer",assigned_by:userId});if(re)setError(re.message);else{setNotice("Visitor added as a singer.");await refresh();}}}]:[]),
+      {label:protectedMember?"Edit roles":"Assign / edit roles",onSelect:()=>openMemberModal(x,protectedMember)},
+      ...(!protectedMember?[
+       {label:"Edit details",onSelect:()=>openMemberModal(x,false)},
+       {label:"Remove member",destructive:true,onSelect:async()=>{if(!(await confirm("Remove this member from the active choir directory? Their profile will be suspended and choir roles revoked.",{title:"Remove member",confirmLabel:"Remove member"})))return;const {error:e}=await db.from("profiles").update({member_status:"suspended"}).eq("id",x.id);if(e){setError(e.message);return;}const {error:re}=await db.from("user_roles").delete().eq("user_id",x.id);if(re)setError(re.message);else{setNotice("Member removed from the active directory.");await refresh();}}}
+      ]:[])
      ]}/>:<span aria-label="Read only">—</span>}</td>
     </tr>;})}
    </tbody></table></div>
-   {selected&&members.some(x=>x.id===selected)&&<div className="member-management-modal-backdrop" role="presentation" onClick={event=>{if(event.target===event.currentTarget)setSelected("");}}><div className="member-management-form member-management-modal" role="dialog" aria-modal="true" aria-label="Manage member"><h3>Manage {members.find(x=>x.id===selected)?.full_name}</h3>{field("Full name",textInput(title,setTitle))}{field("Phone",textInput(venue,setVenue))}{field("Voice part",<CustomSelect value={voicePart} onChange={setVoicePart} options={voice.map(v=>({value:v,label:roleLabel(v)}))}/>)}<div className="manager-actions"><button className={btn} onClick={async()=>{const {error:e}=await db.from("profiles").update({full_name:title,phone:venue,voice_part:voicePart}).eq("id",selected);if(e)setError(e.message);else{setSelected("");setNotice("Member details updated.");await refresh();}}}>Save details</button><button type="button" className="button button-secondary" onClick={()=>setSelected("")}>Close</button></div><div className="field-label"><span>Assign / remove roles</span><RoleCheckboxPicker options={roleChoices} value={rolesByMember[selected]||[]} onChange={next=>void setMemberRoles(selected,next)} disabledValues={roles.includes("manager")?[]:["manager"]}/></div></div></div>}
+   {selected&&members.some(x=>x.id===selected)&&<div className="member-management-modal-backdrop" role="presentation" onClick={event=>{if(event.target===event.currentTarget){setSelected("");setRoleOnly(false);}}}><div className="member-management-form member-management-modal" role="dialog" aria-modal="true" aria-label="Manage member"><h3>{roleOnly?"Edit roles for":"Manage"} {members.find(x=>x.id===selected)?.full_name}</h3>{!roleOnly&&<>{field("Full name",textInput(title,setTitle))}{field("Phone",textInput(venue,setVenue))}{field("Voice part",<CustomSelect value={voicePart} onChange={setVoicePart} options={voice.map(v=>({value:v,label:roleLabel(v)}))}/>)}</>}<div className="field-label"><span>Assign / remove roles</span><RoleCheckboxPicker options={roleChoices} value={rolesByMember[selected]||[]} onChange={next=>void setMemberRoles(selected,next)} disabledValues={roles.includes("manager")?[]:["manager"]}/></div><div className="manager-actions">{!roleOnly&&<button className={btn} onClick={async()=>{const {error:e}=await db.from("profiles").update({full_name:title,phone:venue,voice_part:voicePart}).eq("id",selected);if(e)setError(e.message);else{setSelected("");setRoleOnly(false);setNotice("Member details updated.");await refresh();}}}>Save details</button>}<button type="button" className="button button-secondary" onClick={()=>{setSelected("");setRoleOnly(false);}}>Close</button></div></div></div>}
    {!members.length&&!loading&&<p>No members found.</p>}
   </section>}
   {["songs","schedule","announcements","finance","events","rules"].includes(section)&&canWrite&&(section!=="finance"||!editId||editingCampaign)&&!(section==="finance"&&editingContribution)&&<form className={card+" manager-tool-form"} onSubmit={save}><h2>{editId?"Edit":"Add"} {heading.toLowerCase()}</h2>{field("Title",textInput(title,setTitle,"Title"))}

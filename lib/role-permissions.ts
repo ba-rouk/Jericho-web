@@ -90,7 +90,7 @@ export function getWorkspaceSectionNotice(section: string, roles: string[]) {
   if(section==="gallery"&&!canWriteWorkspaceSection(section,roles)) return "View-only gallery access.";
   if(section==="events"&&!canWriteWorkspaceSection(section,roles)) return "View published choir events and logistics.";
   if(section==="rules"&&!canWriteWorkspaceSection(section,roles)) return "View and download the current choir rules.";
-  if(section==="attendance"&&leaders.some(x=>roles.includes(x))) return "Attendance is limited to your own voice section.";
+  if(section==="attendance"&&leaders.some(x=>roles.includes(x))&&!roles.some(x=>[R.secretary,R.director,R.discipline].includes(x))) return "Attendance is limited to the voice sections assigned to you.";
   if(section==="announcements"&&roles.includes(R.treasurer)&&!roles.some(x=>[R.chair,R.vice,R.secretary,R.director,R.publicity,R.events,R.spiritual].includes(x))) return "You can publish payment notices only.";
   return "Access and editing controls are determined by your assigned choir role.";
 }

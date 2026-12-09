@@ -8,7 +8,7 @@ const NOTIFICATION_EMAIL = "jerichobreakersrw@gmail.com";
 export async function POST(request: Request) {
   try {
     const body = await request.json();
-    const email = typeof body.email === "string" ? body.email.trim().toLowerCase() : "";
+    const email = typeof body.email === "string" ? body.email.trim() : "";
     const message = typeof body.message === "string" ? body.message.trim() : "";
     const pagePath = typeof body.pagePath === "string" && body.pagePath.startsWith("/")
       ? body.pagePath.slice(0, 300)
