@@ -9,7 +9,7 @@ function decodeApplicationServerKey(value:string):Uint8Array{
 export async function enableManagerBrowserAlerts(db:any,userId:string):Promise<{pushReady:boolean}>{
  if(!("Notification" in window))throw new Error("This browser does not support notifications.");
  const permission=Notification.permission==="granted"? "granted":await Notification.requestPermission();
- if(permission!=="granted")throw new Error("Allow notifications in your browser to enable manager alerts.");
+ if(permission!=="granted")throw new Error("Allow notifications in your browser to enable website alerts.");
  let pushReady=false;
  const publicKey=process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY;
  if(publicKey&&"serviceWorker" in navigator&&"PushManager" in window){
