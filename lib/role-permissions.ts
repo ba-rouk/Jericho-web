@@ -1,7 +1,7 @@
 export type WorkspaceSection =
   | "overview" | "applications" | "members" | "songs" | "schedule"
   | "attendance" | "announcements" | "gallery" | "finance" | "events"
-  | "rules" | "profile" | "settings";
+  | "rules" | "profile" | "settings" | "notifications";
 
 export type WorkspaceNavItem = {
   href: string; label: string; icon: string; group: string; section: WorkspaceSection;
@@ -17,6 +17,13 @@ const R = {
 const leaders = [R.soprano, R.alto, R.tenor, R.bass];
 const chairVice = [R.chair, R.vice];
 const all = Object.values(R);
+export const WORKSPACE_NAV_GROUPS = [
+  "MAIN & OVERVIEW",
+  "MUSIC & ATTENDANCE",
+  "COMMUNICATION & CONTENT",
+  "FINANCE & OPERATIONS",
+  "ACCOUNT",
+] as const;
 const definitions: Array<Omit<WorkspaceNavItem, "href">> = [
   {section:"overview",group:"MAIN & OVERVIEW",label:"Overview",icon:"overview"},
   {section:"applications",group:"MAIN & OVERVIEW",label:"Pending applications",icon:"applications"},
@@ -31,6 +38,7 @@ const definitions: Array<Omit<WorkspaceNavItem, "href">> = [
   {section:"rules",group:"FINANCE & OPERATIONS",label:"Choir rules",icon:"rules"},
   {section:"profile",group:"ACCOUNT",label:"My profile",icon:"profile"},
   {section:"settings",group:"ACCOUNT",label:"Account settings",icon:"profile"},
+  {section:"notifications",group:"ACCOUNT",label:"Notifications",icon:"updates"},
 ];
 const access: Record<WorkspaceSection,string[]> = {
   overview: all.filter(x=>x!==R.visitor),
@@ -44,13 +52,13 @@ const access: Record<WorkspaceSection,string[]> = {
   finance: [...chairVice,R.treasurer],
   events: all,
   rules: all,
-  profile: all, settings: all,
+  profile: all, settings: all, notifications: all,
 };
 const hrefs: Record<WorkspaceSection,string> = {
   overview:"/member/overview", applications:"/member/applications", members:"/member/members",
   songs:"/member/songs", schedule:"/member/schedule", attendance:"/member/attendance",
   announcements:"/member/announcements", gallery:"/member/gallery", finance:"/member/finance",
-  events:"/member/events", rules:"/member/rules", profile:"/member/profile", settings:"/member/settings",
+  events:"/member/events", rules:"/member/rules", profile:"/member/profile", settings:"/member/settings", notifications:"/member/notifications",
 };
 export function isManagerAccount(email?: string | null) {
   return email?.trim().toLowerCase() === "jerichobreakersrw@gmail.com";
@@ -59,7 +67,7 @@ export function canAccessWorkspaceSection(section: string, roleNames: string[], 
   if (!definitions.some(x=>x.section===section)) return false;
   const roles = new Set(roleNames.map(x=>x.toLowerCase()));
   if (status==="pending") return section==="profile" || section==="settings";
-  if (status==="visitor") return section==="profile" || section==="settings";
+  if (status==="visitor") return ["profile","settings","gallery","events","rules","notifications"].includes(section);
   if (status!=="active") return false;
   return access[section as WorkspaceSection].some(x=>roles.has(x));
 }
@@ -92,5 +100,6 @@ export function getWorkspaceSectionNotice(section: string, roles: string[]) {
   if(section==="rules"&&!canWriteWorkspaceSection(section,roles)) return "View and download the current choir rules.";
   if(section==="attendance"&&leaders.some(x=>roles.includes(x))) return "Attendance is limited to your own voice section.";
   if(section==="announcements"&&roles.includes(R.treasurer)&&!roles.some(x=>[R.chair,R.vice,R.secretary,R.director,R.publicity,R.events,R.spiritual].includes(x))) return "You can publish payment notices only.";
+  if(section==="notifications") return "Review application, event, and choir updates sent to your account.";
   return "Access and editing controls are determined by your assigned choir role.";
 }
