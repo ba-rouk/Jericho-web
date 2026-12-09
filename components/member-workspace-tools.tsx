@@ -8,7 +8,9 @@ import MemberApplicationsReview from "@/components/member-applications-review";
 import MemberNotifications from "@/components/member-notifications";
 import CustomSelect from "@/components/custom-select";
 import ConfirmDialog,{useConfirmDialog} from "@/components/confirm-dialog";
-import RoleCheckboxPicker from "@/components/role-checkbox-picker";\nimport CustomDatePicker from "@/components/custom-date-picker";\nimport CustomTimePicker from "@/components/custom-time-picker";
+import RoleCheckboxPicker from "@/components/role-checkbox-picker";
+import CustomDatePicker from "@/components/custom-date-picker";
+import CustomTimePicker from "@/components/custom-time-picker";
 
 type Row=Record<string,any>;
 const input="form-field";
@@ -104,7 +106,7 @@ export default function MemberWorkspaceTools({section,userId,roles,initialName}:
   setLoading(false);
  },[db,section,date,sectionRole,editId]);
  useEffect(()=>{void refresh();},[refresh]);
- const save=async(e:FormEvent)=>{e.preventDefault();if(busy)return;if((section==="schedule"||section==="events")&&!date){setError("Choose a date before saving.");return;}if((section==="schedule"||section==="events")&&!/^\\d{2}:\\d{2}$/.test(time)){setError("Choose a valid time before saving.");return;}setBusy(true);setError("");setNotice("");
+ const save=async(e:FormEvent)=>{e.preventDefault();if(busy)return;if((section==="schedule"||section==="events")&&!date){setError("Choose a date before saving.");return;}if((section==="schedule"||section==="events")&&!/^\d{2}:\d{2}$/.test(time)){setError("Choose a valid time before saving.");return;}setBusy(true);setError("");setNotice("");
  try{
   let result:any;
   if(section==="songs"){
@@ -219,7 +221,7 @@ export default function MemberWorkspaceTools({section,userId,roles,initialName}:
    {section==="schedule"&&<>{field("Date",<CustomDatePicker value={date} onChange={setDate} theme="member" required placeholder="Choose date"/>)}{field("Time",<CustomTimePicker value={time} onChange={setTime} theme="member" placeholder="Choose time"/>)}{field("Venue",textInput(venue,setVenue))}{field("Focus songs (comma separated)",textInput(body,setBody))}{field("Notes",area(notes,setNotes))}</>}
    {section==="announcements"&&<>{field("Category",<CustomSelect value={category} onChange={setCategory} options={["general","rehearsal","event","payment","urgent"].map(x=>({value:x,label:roleLabel(x)}))}/>)}{field("Message",area(body,setBody,"Announcement details"))}</>}
    {section==="finance"&&<>{field("Description",area(body,setBody))}{field("Amount due",textInput(amount,setAmount,"Amount"))}{field("Currency",textInput(currency,setCurrency,"RWF"))}{field("Deadline",<CustomDatePicker value={deadline} onChange={setDeadline} theme="member" placeholder="Choose deadline"/>)}</>}
-   {section==="events"&&<>{field("Description",area(body,setBody))}{field("Date",<input className={input} type="date" required value={date} onChange={e=>setDate(e.target.value)}/>)}{field("Time",<input className={input} type="time" value={time} onChange={e=>setTime(e.target.value)}/>)}{field("Location",textInput(venue,setVenue))}{field("Dress code / uniform",textInput(category,setCategory))}{field("Equipment checklist",area(notes,setNotes))}</>}
+   {section==="events"&&<>{field("Description",area(body,setBody))}{field("Date",<CustomDatePicker value={date} onChange={setDate} theme="member" required placeholder="Choose date"/>)}{field("Time",<CustomTimePicker value={time} onChange={setTime} theme="member" placeholder="Choose time"/>)}{field("Location",textInput(venue,setVenue))}{field("Dress code / uniform",textInput(category,setCategory))}{field("Equipment checklist",area(notes,setNotes))}</>}
    {section==="rules"&&<>{field("Rule / bylaw text",area(body,setBody))}{field("PDF rulebook (optional)",<input className={input} type="file" accept="application/pdf" onChange={e=>setFile(e.target.files?.[0]||null)}/>)}</>}
    <button className={btn} disabled={busy}>{busy?"Saving…":"Save and publish"}</button></form>}
   {section==="songs"&&<section className={card}><h2>Song library</h2><div className="member-management-table-wrap"><table className="member-management-table"><thead><tr><th>Title</th><th>Voice Notes / Key</th><th>Files</th><th className="member-action-cell">Actions</th></tr></thead><tbody>{rows.map(x=><tr key={x.id}><td><strong>{x.title}</strong><small style={{display:"block",color:"#A3B8AE"}}>{x.tempo?x.tempo+" BPM":""}</small></td><td>{x.voice_notes||x.musical_key||"—"}</td><td>{x.audio_path?<audio controls src={x.audioUrl} style={{maxWidth:170}}/>:null}{x.sheet_path?<button className="button button-secondary" onClick={()=>void download("jericho-music",x.sheet_path)}>Download sheet</button>:null}{!x.audio_path&&!x.sheet_path?"—":null}</td><td className="member-action-cell">{canWrite?<MemberActionMenu items={[{label:"Edit song",onSelect:()=>{setEditId(x.id);setTitle(x.title);setCategory(x.musical_key||"");setAmount(String(x.tempo||""));setNotes(x.voice_notes||"");setBody(x.lyrics||"");window.scrollTo({top:0,behavior:"smooth"});}},{label:"Replace audio / sheet",onSelect:()=>{setEditId(x.id);setTitle(x.title);setCategory(x.musical_key||"");setAmount(String(x.tempo||""));setNotes(x.voice_notes||"");setBody(x.lyrics||"");window.scrollTo({top:0,behavior:"smooth"});}},{label:"Delete song",destructive:true,onSelect:async()=>{if(await confirm("Delete this song and its files?",{title:"Delete song",confirmLabel:"Delete song"}))await remove("choir_songs",x.id);}}]}/>:null}</td></tr>)}</tbody></table></div>{!rows.length&&!loading&&<p>No songs have been added yet.</p>}</section>}
