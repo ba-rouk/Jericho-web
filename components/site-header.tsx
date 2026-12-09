@@ -15,6 +15,11 @@ export default function SiteHeader(){
   const updateProfileOnlyMode=()=>{
    const shell=document.querySelector(".member-layout-shell");
    const status=shell?.getAttribute("data-member-status");
+   document.body.classList.toggle("has-member-layout-shell",Boolean(shell));
+   document.body.classList.toggle("member-status-visitor",status==="visitor");
+   document.body.classList.toggle("member-status-pending",status==="pending");
+   document.body.classList.toggle("has-member-messages-page",Boolean(document.querySelector(".member-messages-page")));
+   document.body.classList.toggle("has-member-notifications-inbox",Boolean(document.querySelector(".member-notifications-inbox")));
    setHasMemberShell(Boolean(shell));
    setProfileOnlyMode(status==="pending");
   };
