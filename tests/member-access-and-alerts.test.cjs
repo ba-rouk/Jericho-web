@@ -9,7 +9,10 @@ const { getManagerPushRecipientIds } = require("../.test-build/manager-push-targ
 test("visitor accounts can access only their profile and account settings", () => {
   assert.equal(canAccessWorkspaceSection("profile", ["visitor"], "visitor"), true);
   assert.equal(canAccessWorkspaceSection("settings", ["visitor"], "visitor"), true);
-  for (const section of ["overview", "applications", "gallery", "events", "rules"]) {
+  for (const section of ["gallery", "events", "rules", "notifications"]) {
+    assert.equal(canAccessWorkspaceSection(section, ["visitor"], "visitor"), true, section);
+  }
+  for (const section of ["overview", "applications"]) {
     assert.equal(canAccessWorkspaceSection(section, ["visitor"], "visitor"), false, section);
   }
 });
@@ -74,8 +77,8 @@ test("every member role uses the same five accordion categories", () => {
   }
 });
 
-test("pending applicants may read their own notifications but cannot access manager sections", () => {
-  assert.equal(canAccessWorkspaceSection("notifications", ["singer"], "pending"), true);
+test("pending applicants remain limited to profile and settings", () => {
+  assert.equal(canAccessWorkspaceSection("notifications", ["singer"], "pending"), false);
   assert.equal(canAccessWorkspaceSection("applications", ["singer"], "pending"), false);
 });
 
