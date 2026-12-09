@@ -4,7 +4,8 @@ import {createClient} from "@/lib/supabase/client";
 import {canWriteWorkspaceSection,getWorkspaceSectionNotice} from "@/lib/role-permissions";
 import MemberGalleryManager from "@/components/member-gallery-manager";
 import MemberActionMenu from "@/components/member-action-menu";
-import MemberApplicationsReview from "@/components/member-applications-review";\nimport MemberNotifications from "@/components/member-notifications";
+import MemberApplicationsReview from "@/components/member-applications-review";
+import MemberNotifications from "@/components/member-notifications";
 
 type Row=Record<string,any>;
 const input="form-field";
