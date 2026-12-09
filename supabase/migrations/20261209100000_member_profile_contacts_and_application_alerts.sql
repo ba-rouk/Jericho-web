@@ -99,3 +99,18 @@ after insert on public.member_applications
 for each row
 when (new.status = 'pending')
 execute function app_private.notify_managers_about_new_application();
+
+-- Enable foreground manager notifications while the member workspace is open.
+do $$
+begin
+  if exists (select 1 from pg_publication where pubname = 'supabase_realtime')
+     and not exists (
+       select 1 from pg_publication_tables
+       where pubname = 'supabase_realtime'
+         and schemaname = 'public'
+         and tablename = 'notifications'
+     ) then
+    alter publication supabase_realtime add table public.notifications;
+  end if;
+end;
+$$;
