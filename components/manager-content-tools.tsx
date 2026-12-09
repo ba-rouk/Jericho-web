@@ -2,6 +2,7 @@
 
 import {useEffect,useMemo,useState,type FormEvent} from "react";
 import {createClient} from "@/lib/supabase/client";
+import CustomSelect from "@/components/custom-select";
 
 type Album={id:string;title:string;description:string;visibility:"public"|"members";is_published:boolean;created_at:string};
 type GalleryItem={id:string;album_id:string|null;title:string|null;caption:string;media_url:string;visibility:"public"|"members";created_at:string;imageUrl?:string};
@@ -143,14 +144,14 @@ export default function ManagerContentTools({userId,section}:{userId:string;sect
     <form onSubmit={createAlbum} className="manager-tool-form">
      <label style={labelStyle}>Album title<input required maxLength={100} value={albumTitle} onChange={e=>setAlbumTitle(e.target.value)} style={inputStyle} placeholder="e.g. Christmas concert 2026"/></label>
      <label style={labelStyle}>Description<textarea value={albumDescription} onChange={e=>setAlbumDescription(e.target.value)} maxLength={500} rows={3} style={inputStyle} placeholder="Describe the memories in this album"/></label>
-     <label style={labelStyle}>Who can view it<select value={albumVisibility} onChange={e=>setAlbumVisibility(e.target.value as "public"|"members")} style={inputStyle}><option value="public">Everyone (public website)</option><option value="members">Approved members only</option></select></label>
+     <label style={labelStyle}>Who can view it<CustomSelect value={albumVisibility} onChange={value=>setAlbumVisibility(value as "public"|"members")} options={[{value:"public",label:"Everyone (public website)"},{value:"members",label:"Approved members only"}]}/></label>
      <button type="submit" disabled={busy||!albumTitle.trim()} style={buttonStyle}>{busy?"Saving…":"Create and publish album"}</button>
     </form>
    </section>
    <section className="dashboard-card manager-tool-card">
     <span className="eyebrow">UPLOAD PHOTOS</span><h2>Add a photo and description</h2>
     <form onSubmit={uploadGalleryItem} className="manager-tool-form">
-     <label style={labelStyle}>Album<select required value={selectedAlbum} onChange={e=>setSelectedAlbum(e.target.value)} style={inputStyle}><option value="">Choose an album</option>{albums.map(album=><option key={album.id} value={album.id}>{album.title} · {album.visibility}</option>)}</select></label>
+     <label style={labelStyle}>Album<CustomSelect value={selectedAlbum} onChange={setSelectedAlbum} placeholder="Choose an album" searchable options={[{value:"",label:"Choose an album"},...albums.map(album=>({value:album.id,label:album.title+" · "+album.visibility}))]}/></label>
      <label style={labelStyle}>Photo<input required type="file" accept="image/jpeg,image/png,image/webp,image/avif" onChange={e=>setGalleryFile(e.target.files?.[0]??null)} style={inputStyle}/></label>
      <label style={labelStyle}>Photo title<input value={galleryTitle} onChange={e=>setGalleryTitle(e.target.value)} maxLength={100} style={inputStyle} placeholder="Optional title"/></label>
      <label style={labelStyle}>Photo description<textarea value={galleryCaption} onChange={e=>setGalleryCaption(e.target.value)} rows={3} maxLength={500} style={inputStyle} placeholder="Add context or a caption"/></label>
