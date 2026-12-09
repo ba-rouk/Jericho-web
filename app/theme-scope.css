@@ -41,54 +41,54 @@ body {
 .section-about .text-link:hover { color: #8F6B12; }
 
 /* Deep-green canvas and cool-white borders are isolated to /member layouts. */
-body:has(.member-layout-shell),
-body:has(.member-layout-shell) .site-app-shell {
+body.has-member-layout-shell,
+body.has-member-layout-shell .site-app-shell {
   background: #081C15 !important;
   color: #F4F7F5;
 }
-body:has(.member-layout-shell) .member-layout-shell,
-body:has(.member-layout-shell) .member-workspace-page {
+body.has-member-layout-shell .member-layout-shell,
+body.has-member-layout-shell .member-workspace-page {
   background: #081C15 !important;
   color: #F4F7F5;
 }
-body:has(.member-layout-shell) .workspace-drawer.member-workspace-drawer {
+body.has-member-layout-shell .workspace-drawer.member-workspace-drawer {
   width: min(360px, 88vw);
   max-width: 360px;
   background: #081C15 !important;
   color: #F4F7F5;
   border-right: 1px solid rgba(255,255,255,.14);
 }
-body:has(.member-layout-shell) .workspace-drawer.member-workspace-drawer .workspace-drawer-head {
+body.has-member-layout-shell .workspace-drawer.member-workspace-drawer .workspace-drawer-head {
   color: #D4AF37;
   border-bottom-color: rgba(255,255,255,.14);
 }
-body:has(.member-layout-shell) .workspace-drawer.member-workspace-drawer .workspace-drawer-nav a {
+body.has-member-layout-shell .workspace-drawer.member-workspace-drawer .workspace-drawer-nav a {
   color: rgba(244,247,245,.86);
 }
-body:has(.member-layout-shell) .workspace-drawer.member-workspace-drawer .workspace-drawer-nav a:hover {
+body.has-member-layout-shell .workspace-drawer.member-workspace-drawer .workspace-drawer-nav a:hover {
   color: #FFFFFF;
   background: rgba(255,255,255,.08);
 }
-body:has(.member-layout-shell) .workspace-drawer.member-workspace-drawer .workspace-drawer-nav a[aria-current="page"] {
+body.has-member-layout-shell .workspace-drawer.member-workspace-drawer .workspace-drawer-nav a[aria-current="page"] {
   color: #F4F7F5;
   background: rgba(212,175,55,.15);
 }
-body:has(.member-layout-shell) .workspace-drawer.member-workspace-drawer .workspace-nav-group-label,
-body:has(.member-layout-shell) .workspace-drawer.member-workspace-drawer .workspace-nav-group-toggle,
-body:has(.member-layout-shell) .workspace-drawer.member-workspace-drawer .workspace-nav-icon {
+body.has-member-layout-shell .workspace-drawer.member-workspace-drawer .workspace-nav-group-label,
+body.has-member-layout-shell .workspace-drawer.member-workspace-drawer .workspace-nav-group-toggle,
+body.has-member-layout-shell .workspace-drawer.member-workspace-drawer .workspace-nav-icon {
   color: #D4AF37;
 }
-body:has(.member-layout-shell) .workspace-drawer.member-workspace-drawer .workspace-user strong {
+body.has-member-layout-shell .workspace-drawer.member-workspace-drawer .workspace-user strong {
   color: #F4F7F5;
 }
-body:has(.member-layout-shell) .workspace-drawer.member-workspace-drawer .workspace-user small {
+body.has-member-layout-shell .workspace-drawer.member-workspace-drawer .workspace-user small {
   color: #A3B8AE;
 }
-body:has(.member-layout-shell) .workspace-drawer.member-workspace-drawer .workspace-drawer-footer {
+body.has-member-layout-shell .workspace-drawer.member-workspace-drawer .workspace-drawer-footer {
   border-top-color: rgba(255,255,255,.14);
 }
 @media (max-width: 720px) {
-  body:has(.member-layout-shell) .workspace-drawer.member-workspace-drawer {
+  body.has-member-layout-shell .workspace-drawer.member-workspace-drawer {
     width: min(360px, 88vw);
     max-width: min(360px, 88vw);
   }
@@ -96,147 +96,147 @@ body:has(.member-layout-shell) .workspace-drawer.member-workspace-drawer .worksp
 
 
 /* Member workspace content surfaces use the approved forest-and-gold palette. */
-body:has(.member-layout-shell) .member-workspace-page .dashboard-card,
-body:has(.member-layout-shell) .member-workspace-page .profile-card {
+body.has-member-layout-shell .member-workspace-page .dashboard-card,
+body.has-member-layout-shell .member-workspace-page .profile-card {
   background: #0E2A20 !important;
   color: #F4F7F5;
   border: 1px solid rgba(212,175,55,.22);
   border-radius: 18px;
   box-shadow: 0 14px 34px rgba(0,0,0,.16);
 }
-body:has(.member-layout-shell) .member-workspace-page .dashboard-welcome h1,
-body:has(.member-layout-shell) .member-workspace-page .dashboard-card h2,
-body:has(.member-layout-shell) .member-workspace-page .profile-card h2,
-body:has(.member-layout-shell) .member-workspace-page .announcement-item h3 {
+body.has-member-layout-shell .member-workspace-page .dashboard-welcome h1,
+body.has-member-layout-shell .member-workspace-page .dashboard-card h2,
+body.has-member-layout-shell .member-workspace-page .profile-card h2,
+body.has-member-layout-shell .member-workspace-page .announcement-item h3 {
   color: #F4F7F5;
 }
-body:has(.member-layout-shell) .member-workspace-page .eyebrow,
-body:has(.member-layout-shell) .member-workspace-page .field-label {
+body.has-member-layout-shell .member-workspace-page .eyebrow,
+body.has-member-layout-shell .member-workspace-page .field-label {
   color: #D4AF37;
 }
-body:has(.member-layout-shell) .member-workspace-page .form-field {
+body.has-member-layout-shell .member-workspace-page .form-field {
   background: #081C15 !important;
   color: #F4F7F5 !important;
   border: 1px solid rgba(212,175,55,.28) !important;
 }
-body:has(.member-layout-shell) .member-workspace-page .button-primary {
+body.has-member-layout-shell .member-workspace-page .button-primary {
   background: #D4AF37 !important;
   color: #081C15 !important;
   border-color: #D4AF37 !important;
 }
-body:has(.member-layout-shell) .member-workspace-page .button-secondary {
+body.has-member-layout-shell .member-workspace-page .button-secondary {
   background: transparent !important;
   color: #E8D38B !important;
   border: 1px solid rgba(212,175,55,.48) !important;
 }
-body:has(.member-layout-shell) .member-workspace-page .announcement-item {
+body.has-member-layout-shell .member-workspace-page .announcement-item {
   border-bottom: 1px solid rgba(212,175,55,.16);
 }
-body:has(.member-layout-shell) .member-workspace-page p,
-body:has(.member-layout-shell) .member-workspace-page small {
+body.has-member-layout-shell .member-workspace-page p,
+body.has-member-layout-shell .member-workspace-page small {
   color: rgba(244,247,245,.78);
 }
 
 
 /* Visitors get a light, read-only profile and navigation shell. */
-body:has(.member-layout-shell[data-member-status="visitor"]),
-body:has(.member-layout-shell[data-member-status="visitor"]) .site-app-shell,
-body:has(.member-layout-shell[data-member-status="visitor"]) .member-layout-shell,
-body:has(.member-layout-shell[data-member-status="visitor"]) .member-workspace-page {
+body.member-status-visitor,
+body.member-status-visitor .site-app-shell,
+body.member-status-visitor .member-layout-shell,
+body.member-status-visitor .member-workspace-page {
   background:#F7F9F7 !important;
   color:#172820 !important;
 }
-body:has(.member-layout-shell[data-member-status="visitor"]) .workspace-drawer.member-workspace-drawer {
+body.member-status-visitor .workspace-drawer.member-workspace-drawer {
   background:#FFFFFF !important;
   color:#172820 !important;
   border-right:1px solid #E1E8E3 !important;
   box-shadow:12px 0 36px rgba(12,35,23,.08);
 }
-body:has(.member-layout-shell[data-member-status="visitor"]) .workspace-drawer.member-workspace-drawer .workspace-drawer-head,
-body:has(.member-layout-shell[data-member-status="visitor"]) .workspace-drawer.member-workspace-drawer .workspace-drawer-footer {
+body.member-status-visitor .workspace-drawer.member-workspace-drawer .workspace-drawer-head,
+body.member-status-visitor .workspace-drawer.member-workspace-drawer .workspace-drawer-footer {
   border-color:#E1E8E3 !important;
 }
-body:has(.member-layout-shell[data-member-status="visitor"]) .workspace-drawer.member-workspace-drawer .workspace-drawer-head,
-body:has(.member-layout-shell[data-member-status="visitor"]) .workspace-drawer.member-workspace-drawer .workspace-nav-group-label,
-body:has(.member-layout-shell[data-member-status="visitor"]) .workspace-drawer.member-workspace-drawer .workspace-nav-group-toggle,
-body:has(.member-layout-shell[data-member-status="visitor"]) .workspace-drawer.member-workspace-drawer .workspace-nav-icon {color:#98731A !important}
-body:has(.member-layout-shell[data-member-status="visitor"]) .workspace-drawer.member-workspace-drawer .workspace-drawer-nav a,
-body:has(.member-layout-shell[data-member-status="visitor"]) .workspace-drawer.member-workspace-drawer .workspace-user strong {color:#263B31 !important}
-body:has(.member-layout-shell[data-member-status="visitor"]) .workspace-drawer.member-workspace-drawer .workspace-user small {color:#64756B !important}
-body:has(.member-layout-shell[data-member-status="visitor"]) .workspace-drawer.member-workspace-drawer .workspace-nav-group-items a[aria-current="page"] {background:#F1F5EF !important;color:#173D2D !important}
-body:has(.member-layout-shell[data-member-status="visitor"]) .workspace-drawer.member-workspace-drawer .workspace-signout-button {background:#F7F9F7 !important;color:#173D2D !important;border-color:#D8E2DA !important}
-body:has(.member-layout-shell[data-member-status="visitor"]) .member-profile-page {background:#F7F9F7 !important;color:#172820 !important}
-body:has(.member-layout-shell[data-member-status="visitor"]) .member-profile-page .member-profile-hero,
-body:has(.member-layout-shell[data-member-status="visitor"]) .member-profile-page .member-profile-lower {background:#FFFFFF !important;color:#172820 !important;border-color:#E1E8E3 !important}
-body:has(.member-layout-shell[data-member-status="visitor"]) .member-profile-page h1,
-body:has(.member-layout-shell[data-member-status="visitor"]) .member-profile-page h2,
-body:has(.member-layout-shell[data-member-status="visitor"]) .member-profile-page strong {color:#173D2D !important}
-body:has(.member-layout-shell[data-member-status="visitor"]) .member-profile-page p,
-body:has(.member-layout-shell[data-member-status="visitor"]) .member-profile-page small {color:#53645A !important}
-body:has(.member-layout-shell[data-member-status="visitor"]) .member-profile-page .member-profile-role-badge {background:#F1F5EF !important;color:#173D2D !important;border-color:#DCE6DE !important}
+body.member-status-visitor .workspace-drawer.member-workspace-drawer .workspace-drawer-head,
+body.member-status-visitor .workspace-drawer.member-workspace-drawer .workspace-nav-group-label,
+body.member-status-visitor .workspace-drawer.member-workspace-drawer .workspace-nav-group-toggle,
+body.member-status-visitor .workspace-drawer.member-workspace-drawer .workspace-nav-icon {color:#98731A !important}
+body.member-status-visitor .workspace-drawer.member-workspace-drawer .workspace-drawer-nav a,
+body.member-status-visitor .workspace-drawer.member-workspace-drawer .workspace-user strong {color:#263B31 !important}
+body.member-status-visitor .workspace-drawer.member-workspace-drawer .workspace-user small {color:#64756B !important}
+body.member-status-visitor .workspace-drawer.member-workspace-drawer .workspace-nav-group-items a[aria-current="page"] {background:#F1F5EF !important;color:#173D2D !important}
+body.member-status-visitor .workspace-drawer.member-workspace-drawer .workspace-signout-button {background:#F7F9F7 !important;color:#173D2D !important;border-color:#D8E2DA !important}
+body.member-status-visitor .member-profile-page {background:#F7F9F7 !important;color:#172820 !important}
+body.member-status-visitor .member-profile-page .member-profile-hero,
+body.member-status-visitor .member-profile-page .member-profile-lower {background:#FFFFFF !important;color:#172820 !important;border-color:#E1E8E3 !important}
+body.member-status-visitor .member-profile-page h1,
+body.member-status-visitor .member-profile-page h2,
+body.member-status-visitor .member-profile-page strong {color:#173D2D !important}
+body.member-status-visitor .member-profile-page p,
+body.member-status-visitor .member-profile-page small {color:#53645A !important}
+body.member-status-visitor .member-profile-page .member-profile-role-badge {background:#F1F5EF !important;color:#173D2D !important;border-color:#DCE6DE !important}
 
 
 /* Visitor and pending-applicant profile: keep the public site's white shell. */
-body:has(.member-layout-shell[data-member-status="visitor"]),
-body:has(.member-layout-shell[data-member-status="pending"]),
-body:has(.member-layout-shell[data-member-status="visitor"]) .site-app-shell,
-body:has(.member-layout-shell[data-member-status="pending"]) .site-app-shell,
-body:has(.member-layout-shell[data-member-status="visitor"]) .member-layout-shell,
-body:has(.member-layout-shell[data-member-status="pending"]) .member-layout-shell,
-body:has(.member-layout-shell[data-member-status="visitor"]) .member-workspace-page,
-body:has(.member-layout-shell[data-member-status="pending"]) .member-workspace-page,
-body:has(.member-layout-shell[data-member-status="visitor"]) .member-profile-page,
-body:has(.member-layout-shell[data-member-status="pending"]) .member-profile-page {
+body.member-status-visitor,
+body.member-status-pending,
+body.member-status-visitor .site-app-shell,
+body.member-status-pending .site-app-shell,
+body.member-status-visitor .member-layout-shell,
+body.member-status-pending .member-layout-shell,
+body.member-status-visitor .member-workspace-page,
+body.member-status-pending .member-workspace-page,
+body.member-status-visitor .member-profile-page,
+body.member-status-pending .member-profile-page {
   background:#F7F9F7 !important;
   color:#172820 !important;
 }
-body:has(.member-layout-shell[data-member-status="visitor"]) .member-profile-topbar,
-body:has(.member-layout-shell[data-member-status="pending"]) .member-profile-topbar {border-bottom-color:#E1E8E3 !important}
-body:has(.member-layout-shell[data-member-status="visitor"]) .member-profile-topbar>div strong,
-body:has(.member-layout-shell[data-member-status="pending"]) .member-profile-topbar>div strong {color:#173D2D !important}
-body:has(.member-layout-shell[data-member-status="visitor"]) .member-profile-topbar .eyebrow,
-body:has(.member-layout-shell[data-member-status="pending"]) .member-profile-topbar .eyebrow {color:#98731A !important}
-body:has(.member-layout-shell[data-member-status="visitor"]) .member-profile-hero,
-body:has(.member-layout-shell[data-member-status="pending"]) .member-profile-hero,
-body:has(.member-layout-shell[data-member-status="visitor"]) .member-profile-lower,
-body:has(.member-layout-shell[data-member-status="pending"]) .member-profile-lower {
+body.member-status-visitor .member-profile-topbar,
+body.member-status-pending .member-profile-topbar {border-bottom-color:#E1E8E3 !important}
+body.member-status-visitor .member-profile-topbar>div strong,
+body.member-status-pending .member-profile-topbar>div strong {color:#173D2D !important}
+body.member-status-visitor .member-profile-topbar .eyebrow,
+body.member-status-pending .member-profile-topbar .eyebrow {color:#98731A !important}
+body.member-status-visitor .member-profile-hero,
+body.member-status-pending .member-profile-hero,
+body.member-status-visitor .member-profile-lower,
+body.member-status-pending .member-profile-lower {
   background:#FFFFFF !important;color:#172820 !important;border-color:#E1E8E3 !important;
   box-shadow:0 12px 28px rgba(12,35,23,.06) !important;
 }
-body:has(.member-layout-shell[data-member-status="visitor"]) .member-profile-page h1,
-body:has(.member-layout-shell[data-member-status="pending"]) .member-profile-page h1,
-body:has(.member-layout-shell[data-member-status="visitor"]) .member-profile-page h2,
-body:has(.member-layout-shell[data-member-status="pending"]) .member-profile-page h2,
-body:has(.member-layout-shell[data-member-status="visitor"]) .member-profile-page strong,
-body:has(.member-layout-shell[data-member-status="pending"]) .member-profile-page strong {color:#173D2D !important}
-body:has(.member-layout-shell[data-member-status="visitor"]) .member-profile-page p,
-body:has(.member-layout-shell[data-member-status="pending"]) .member-profile-page p,
-body:has(.member-layout-shell[data-member-status="visitor"]) .member-profile-page small,
-body:has(.member-layout-shell[data-member-status="pending"]) .member-profile-page small {color:#53645A !important}
-body:has(.member-layout-shell[data-member-status="visitor"]) .member-profile-menu>summary,
-body:has(.member-layout-shell[data-member-status="pending"]) .member-profile-menu>summary {
+body.member-status-visitor .member-profile-page h1,
+body.member-status-pending .member-profile-page h1,
+body.member-status-visitor .member-profile-page h2,
+body.member-status-pending .member-profile-page h2,
+body.member-status-visitor .member-profile-page strong,
+body.member-status-pending .member-profile-page strong {color:#173D2D !important}
+body.member-status-visitor .member-profile-page p,
+body.member-status-pending .member-profile-page p,
+body.member-status-visitor .member-profile-page small,
+body.member-status-pending .member-profile-page small {color:#53645A !important}
+body.member-status-visitor .member-profile-menu>summary,
+body.member-status-pending .member-profile-menu>summary {
   background:#FFFFFF !important;color:#173D2D !important;border-color:#DCE6DE !important;
 }
-body:has(.member-layout-shell[data-member-status="visitor"]) .member-profile-menu-popover,
-body:has(.member-layout-shell[data-member-status="pending"]) .member-profile-menu-popover {
+body.member-status-visitor .member-profile-menu-popover,
+body.member-status-pending .member-profile-menu-popover {
   background:#FFFFFF !important;border:1px solid #E1E8E3 !important;
   box-shadow:0 16px 34px rgba(12,35,23,.14) !important;
 }
-body:has(.member-layout-shell[data-member-status="visitor"]) .member-profile-menu-popover a,
-body:has(.member-layout-shell[data-member-status="pending"]) .member-profile-menu-popover a,
-body:has(.member-layout-shell[data-member-status="visitor"]) .member-profile-menu-popover button,
-body:has(.member-layout-shell[data-member-status="pending"]) .member-profile-menu-popover button {color:#263B31 !important}
-body:has(.member-layout-shell[data-member-status="visitor"]) .member-profile-menu-popover a:hover,
-body:has(.member-layout-shell[data-member-status="pending"]) .member-profile-menu-popover a:hover,
-body:has(.member-layout-shell[data-member-status="visitor"]) .member-profile-menu-popover button:hover,
-body:has(.member-layout-shell[data-member-status="pending"]) .member-profile-menu-popover button:hover {background:#F1F5EF !important}
-body:has(.member-layout-shell[data-member-status="visitor"]) .member-profile-menu-popover .is-destructive,
-body:has(.member-layout-shell[data-member-status="pending"]) .member-profile-menu-popover .is-destructive {color:#B42318 !important}
-body:has(.member-layout-shell[data-member-status="visitor"]) .member-profile-actions .button-secondary,
-body:has(.member-layout-shell[data-member-status="pending"]) .member-profile-actions .button-secondary {
+body.member-status-visitor .member-profile-menu-popover a,
+body.member-status-pending .member-profile-menu-popover a,
+body.member-status-visitor .member-profile-menu-popover button,
+body.member-status-pending .member-profile-menu-popover button {color:#263B31 !important}
+body.member-status-visitor .member-profile-menu-popover a:hover,
+body.member-status-pending .member-profile-menu-popover a:hover,
+body.member-status-visitor .member-profile-menu-popover button:hover,
+body.member-status-pending .member-profile-menu-popover button:hover {background:#F1F5EF !important}
+body.member-status-visitor .member-profile-menu-popover .is-destructive,
+body.member-status-pending .member-profile-menu-popover .is-destructive {color:#B42318 !important}
+body.member-status-visitor .member-profile-actions .button-secondary,
+body.member-status-pending .member-profile-actions .button-secondary {
   background:#FFFFFF !important;border:1px solid #D5E2D9 !important;color:#173D2D !important;
 }
-body:has(.member-layout-shell[data-member-status="pending"]) .member-profile-pending-banner {
+body.member-status-pending .member-profile-pending-banner {
   display:grid;gap:6px;margin:0 0 16px;padding:16px 18px;
   border:1px solid #E1E8E3;border-radius:14px;background:#FFFFFF;color:#173D2D;
 }
@@ -271,10 +271,10 @@ body:has(.member-layout-shell[data-member-status="pending"]) .member-profile-pen
 
 
 /* Keep the notification destination consistently forest green for every role. */
-body:has(.member-notifications-inbox),
-body:has(.member-notifications-inbox) .site-app-shell,
-body:has(.member-notifications-inbox) .member-layout-shell,
-body:has(.member-notifications-inbox) .member-workspace-page {
+body.has-member-notifications-inbox,
+body.has-member-notifications-inbox .site-app-shell,
+body.has-member-notifications-inbox .member-layout-shell,
+body.has-member-notifications-inbox .member-workspace-page {
   background:#081C15!important;
   color:#F4F1E8!important;
 }

@@ -911,83 +911,83 @@ body > footer { flex: 0 0 auto; margin-top: auto; }
   --member-muted: #A3B8AE;
   --member-gold: #D4AF37;
 }
-body:has(.member-layout-shell) {
+body.has-member-layout-shell {
   background: var(--member-bg) !important;
   color: var(--member-text);
 }
-body:has(.member-layout-shell) .workspace-site-header {
+body.has-member-layout-shell .workspace-site-header {
   background: rgba(8,28,21,.94) !important;
   color: var(--member-text);
   border-bottom: 1px solid var(--member-border-strong) !important;
   backdrop-filter: blur(18px);
 }
-body:has(.member-layout-shell) .workspace-site-header .brand-copy strong,
-body:has(.member-layout-shell) .workspace-site-header .brand-copy small { color: var(--member-text); }
-body:has(.member-layout-shell) .workspace-site-header .menu-toggle,
-body:has(.member-layout-shell) .workspace-site-header .header-updates {
+body.has-member-layout-shell .workspace-site-header .brand-copy strong,
+body.has-member-layout-shell .workspace-site-header .brand-copy small { color: var(--member-text); }
+body.has-member-layout-shell .workspace-site-header .menu-toggle,
+body.has-member-layout-shell .workspace-site-header .header-updates {
   color: var(--member-text);
   background: var(--member-surface);
   border-color: var(--member-border);
 }
-body:has(.member-layout-shell) .member-layout-shell,
-body:has(.member-layout-shell) .member-workspace-page {
+body.has-member-layout-shell .member-layout-shell,
+body.has-member-layout-shell .member-workspace-page {
   background: var(--member-bg) !important;
   color: var(--member-text);
 }
-body:has(.member-layout-shell) .member-workspace-page .workspace-content { background: transparent !important; }
-body:has(.member-layout-shell) .member-workspace-page .dashboard-welcome,
-body:has(.member-layout-shell) .member-workspace-page .dashboard-card,
-body:has(.member-layout-shell) .member-workspace-page .member-profile-settings,
-body:has(.member-layout-shell) .member-workspace-page .profile-card,
-body:has(.member-layout-shell) .member-workspace-page .announcement-item,
-body:has(.member-layout-shell) .member-workspace-page .workspace-panel,
-body:has(.member-layout-shell) .member-workspace-page [class*="card"] {
+body.has-member-layout-shell .member-workspace-page .workspace-content { background: transparent !important; }
+body.has-member-layout-shell .member-workspace-page .dashboard-welcome,
+body.has-member-layout-shell .member-workspace-page .dashboard-card,
+body.has-member-layout-shell .member-workspace-page .member-profile-settings,
+body.has-member-layout-shell .member-workspace-page .profile-card,
+body.has-member-layout-shell .member-workspace-page .announcement-item,
+body.has-member-layout-shell .member-workspace-page .workspace-panel,
+body.has-member-layout-shell .member-workspace-page [class*="card"] {
   background: var(--member-surface) !important;
   color: var(--member-text);
   border: 1px solid var(--member-border) !important;
   box-shadow: 0 14px 36px rgba(0,0,0,.14);
 }
-body:has(.member-layout-shell) .member-workspace-page h1,
-body:has(.member-layout-shell) .member-workspace-page h2,
-body:has(.member-layout-shell) .member-workspace-page h3,
-body:has(.member-layout-shell) .member-workspace-page strong,
-body:has(.member-layout-shell) .member-workspace-page label { color: var(--member-text) !important; }
-body:has(.member-layout-shell) .member-workspace-page p,
-body:has(.member-layout-shell) .member-workspace-page li,
-body:has(.member-layout-shell) .member-workspace-page small,
-body:has(.member-layout-shell) .member-workspace-page .muted { color: var(--member-muted) !important; }
-body:has(.member-layout-shell) .member-workspace-page .eyebrow,
-body:has(.member-layout-shell) .member-workspace-page .role-tags span { color: var(--member-gold) !important; }
-body:has(.member-layout-shell) .member-workspace-page input,
-body:has(.member-layout-shell) .member-workspace-page textarea,
-body:has(.member-layout-shell) .member-workspace-page select {
+body.has-member-layout-shell .member-workspace-page h1,
+body.has-member-layout-shell .member-workspace-page h2,
+body.has-member-layout-shell .member-workspace-page h3,
+body.has-member-layout-shell .member-workspace-page strong,
+body.has-member-layout-shell .member-workspace-page label { color: var(--member-text) !important; }
+body.has-member-layout-shell .member-workspace-page p,
+body.has-member-layout-shell .member-workspace-page li,
+body.has-member-layout-shell .member-workspace-page small,
+body.has-member-layout-shell .member-workspace-page .muted { color: var(--member-muted) !important; }
+body.has-member-layout-shell .member-workspace-page .eyebrow,
+body.has-member-layout-shell .member-workspace-page .role-tags span { color: var(--member-gold) !important; }
+body.has-member-layout-shell .member-workspace-page input,
+body.has-member-layout-shell .member-workspace-page textarea,
+body.has-member-layout-shell .member-workspace-page select {
   color: var(--member-text) !important;
   background: var(--member-surface-raised) !important;
   border: 1px solid var(--member-border) !important;
 }
-body:has(.member-layout-shell) .member-workspace-page input::placeholder,
-body:has(.member-layout-shell) .member-workspace-page textarea::placeholder { color: var(--member-muted) !important; }
-body:has(.member-layout-shell) .member-workspace-page hr,
-body:has(.member-layout-shell) .member-workspace-page table,
-body:has(.member-layout-shell) .member-workspace-page th,
-body:has(.member-layout-shell) .member-workspace-page td,
-body:has(.member-layout-shell) .member-workspace-page li { border-color: var(--member-border) !important; }
-body:has(.member-layout-shell) .site-footer {
+body.has-member-layout-shell .member-workspace-page input::placeholder,
+body.has-member-layout-shell .member-workspace-page textarea::placeholder { color: var(--member-muted) !important; }
+body.has-member-layout-shell .member-workspace-page hr,
+body.has-member-layout-shell .member-workspace-page table,
+body.has-member-layout-shell .member-workspace-page th,
+body.has-member-layout-shell .member-workspace-page td,
+body.has-member-layout-shell .member-workspace-page li { border-color: var(--member-border) !important; }
+body.has-member-layout-shell .site-footer {
   background: var(--member-bg) !important;
   color: var(--member-text);
   border-top: 1px solid var(--member-border-strong);
 }
-body:has(.member-layout-shell) .site-footer p,
-body:has(.member-layout-shell) .site-footer a,
-body:has(.member-layout-shell) .site-footer small { color: var(--member-muted); }
-body:has(.member-layout-shell) .mobile-dock {
+body.has-member-layout-shell .site-footer p,
+body.has-member-layout-shell .site-footer a,
+body.has-member-layout-shell .site-footer small { color: var(--member-muted); }
+body.has-member-layout-shell .mobile-dock {
   background: rgba(8,28,21,.96) !important;
   border: 1px solid var(--member-border) !important;
   border-top: 1px solid var(--member-border-strong) !important;
   backdrop-filter: blur(18px);
 }
-body:has(.member-layout-shell) .mobile-dock .dock-item { color: var(--member-muted); }
-body:has(.member-layout-shell) .mobile-dock .dock-item.dock-active {
+body.has-member-layout-shell .mobile-dock .dock-item { color: var(--member-muted); }
+body.has-member-layout-shell .mobile-dock .dock-item.dock-active {
   color: #081C15 !important;
   background: linear-gradient(135deg,#D4AF37,#C9A227) !important;
 }
@@ -1011,20 +1011,20 @@ body:has(.member-layout-shell) .mobile-dock .dock-item.dock-active {
 .workspace-nav-group-items { display: flex; flex-direction: column; }
 .workspace-drawer-nav.has-accordion .workspace-nav-group { margin-bottom: 3px; }
 @media (max-width:720px) {
-  body:has(.member-layout-shell) .workspace-site-header { background: rgba(8,28,21,.97) !important; }
-  body:has(.member-layout-shell) .mobile-dock { border-radius: 18px; }
+  body.has-member-layout-shell .workspace-site-header { background: rgba(8,28,21,.97) !important; }
+  body.has-member-layout-shell .mobile-dock { border-radius: 18px; }
 }
 
 
 /* Instagram-inspired, compact inbox and conversation view. */
-body:has(.member-messages-page) { background:#081C15 !important; color:#F4F7F5; }
-body:has(.member-messages-page) .site-header { background:rgba(8,28,21,.96) !important; border-bottom:1px solid rgba(255,255,255,.14) !important; }
-body:has(.member-messages-page) .site-header .brand-copy strong,
-body:has(.member-messages-page) .site-header .brand-copy small { color:#F4F7F5; }
-body:has(.member-messages-page) .site-header .menu-toggle,
-body:has(.member-messages-page) .site-header .header-updates { background:#0E2A20; color:#F4F7F5; border-color:rgba(255,255,255,.12); }
-body:has(.member-messages-page) .site-footer { display:none; }
-body:has(.member-messages-page) .mobile-dock { background:rgba(8,28,21,.96); border:1px solid rgba(255,255,255,.12); border-top:1px solid rgba(255,255,255,.14); }
+body.has-member-messages-page { background:#081C15 !important; color:#F4F7F5; }
+body.has-member-messages-page .site-header { background:rgba(8,28,21,.96) !important; border-bottom:1px solid rgba(255,255,255,.14) !important; }
+body.has-member-messages-page .site-header .brand-copy strong,
+body.has-member-messages-page .site-header .brand-copy small { color:#F4F7F5; }
+body.has-member-messages-page .site-header .menu-toggle,
+body.has-member-messages-page .site-header .header-updates { background:#0E2A20; color:#F4F7F5; border-color:rgba(255,255,255,.12); }
+body.has-member-messages-page .site-footer { display:none; }
+body.has-member-messages-page .mobile-dock { background:rgba(8,28,21,.96); border:1px solid rgba(255,255,255,.12); border-top:1px solid rgba(255,255,255,.14); }
 .member-messages-page {
   width:min(760px,100%);
   min-height:calc(100dvh - 82px);
@@ -1155,16 +1155,16 @@ body {
 
 
 /* Member dashboard accordion headings match the white workspace typography. */
-body:has(.member-layout-shell) .workspace-nav-group-toggle,
-body:has(.member-layout-shell) .workspace-nav-group-label {
+body.has-member-layout-shell .workspace-nav-group-toggle,
+body.has-member-layout-shell .workspace-nav-group-label {
   color: #F4F7F5 !important;
 }
-body:has(.member-layout-shell) .workspace-nav-group-toggle svg {
+body.has-member-layout-shell .workspace-nav-group-toggle svg {
   color: #F4F7F5 !important;
   stroke: currentColor;
 }
-body:has(.member-layout-shell) .workspace-nav-group-toggle:hover,
-body:has(.member-layout-shell) .workspace-nav-group-toggle:focus-visible {
+body.has-member-layout-shell .workspace-nav-group-toggle:hover,
+body.has-member-layout-shell .workspace-nav-group-toggle:focus-visible {
   color: #FFFFFF !important;
 }
 
@@ -1678,7 +1678,7 @@ body:has(.member-layout-shell) .workspace-nav-group-toggle:focus-visible {
 .role-checkbox-copy small{color:#94a99d;font-size:9px;line-height:1.35}
 .role-checkbox-option input:disabled{opacity:.45}
 .role-checkbox-mark{margin-left:auto;color:#d4af37;font-size:13px;font-weight:800}
-.role-checkbox-option:has(input:disabled){opacity:.65;cursor:not-allowed}
+.role-checkbox-option input:disabled{opacity:.65;cursor:not-allowed}
 .member-role-assignment-modal{width:min(570px,100%);max-height:90vh;overflow:auto;padding:22px;border:1px solid rgba(255,255,255,.15);border-radius:18px;background:#0e2a20;color:#f4f7f5;box-shadow:0 28px 80px rgba(0,0,0,.5)}
 .member-role-assignment-modal h2{margin:6px 0;color:#f4f7f5;font-size:21px}
 .member-role-assignment-modal>p{margin:0 0 12px;color:#a5b7ac;font-size:12px}
@@ -1977,7 +1977,7 @@ body:has(.member-layout-shell) .workspace-nav-group-toggle:focus-visible {
 .workspace-nav-group-toggle .workspace-nav-chevron {
   color:#D4AF37;font-size:18px;font-weight:750;line-height:1;min-width:14px;text-align:center;
 }
-body:has(.member-layout-shell) .workspace-nav-group-toggle .workspace-nav-chevron {color:#D4AF37}
+body.has-member-layout-shell .workspace-nav-group-toggle .workspace-nav-chevron {color:#D4AF37}
 .workspace-site-header .header-actions {display:flex!important;align-items:center;justify-content:flex-end;gap:10px;margin-left:auto}
 .member-notification-bell {
   position:relative;width:42px;height:42px;min-width:42px;display:inline-flex;align-items:center;justify-content:center;
@@ -1992,19 +1992,19 @@ body:has(.member-layout-shell) .workspace-nav-group-toggle .workspace-nav-chevro
 }
 
 /* Member inbox — deep forest green and gold, with recipient-scoped notification cards. */
-body:has(.member-notifications-inbox){background:#081C15!important;color:#F4F1E8}
-body:has(.member-notifications-inbox) .site-app-shell{background:#081C15!important}
-body:has(.member-notifications-inbox) .site-header{background:rgba(8,28,21,.97)!important;border-bottom:1px solid rgba(255,255,255,.12)!important}
-body:has(.member-notifications-inbox) .brand-copy strong,
-body:has(.member-notifications-inbox) .brand-copy small{color:#F4F1E8}
-body:has(.member-notifications-inbox) .site-footer{display:none}
-body:has(.member-notifications-inbox) .mobile-dock{background:rgba(8,28,21,.97);border-color:rgba(212,175,55,.24)}
-.member-workspace-page:has(.member-notifications-inbox){background:#081C15!important;color:#F4F1E8}
-.member-workspace-page:has(.member-notifications-inbox) .dashboard-welcome{
+body.has-member-notifications-inbox{background:#081C15!important;color:#F4F1E8}
+body.has-member-notifications-inbox .site-app-shell{background:#081C15!important}
+body.has-member-notifications-inbox .site-header{background:rgba(8,28,21,.97)!important;border-bottom:1px solid rgba(255,255,255,.12)!important}
+body.has-member-notifications-inbox .brand-copy strong,
+body.has-member-notifications-inbox .brand-copy small{color:#F4F1E8}
+body.has-member-notifications-inbox .site-footer{display:none}
+body.has-member-notifications-inbox .mobile-dock{background:rgba(8,28,21,.97);border-color:rgba(212,175,55,.24)}
+body.has-member-notifications-inbox .member-workspace-page{background:#081C15!important;color:#F4F1E8}
+body.has-member-notifications-inbox .member-workspace-page .dashboard-welcome{
   background:linear-gradient(130deg,#0E2A20,#081C15)!important;border:1px solid rgba(212,175,55,.18);
 }
-.member-workspace-page:has(.member-notifications-inbox) .dashboard-welcome h1{color:#F4F1E8}
-.member-workspace-page:has(.member-notifications-inbox) .dashboard-welcome p{color:#B9C9BD}
+body.has-member-notifications-inbox .member-workspace-page .dashboard-welcome h1{color:#F4F1E8}
+body.has-member-notifications-inbox .member-workspace-page .dashboard-welcome p{color:#B9C9BD}
 .member-notifications-inbox{
   display:flex;flex-direction:column;gap:0;margin-top:18px;overflow:hidden;
   border:1px solid rgba(212,175,55,.22);border-radius:18px;background:#0E2A20;color:#F4F1E8;

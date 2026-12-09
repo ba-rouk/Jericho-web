@@ -116,3 +116,22 @@ test("overview has no inline inbox and the header bell links to notifications", 
   assert.match(drawer, /MAIN & OVERVIEW/);
   assert.doesNotMatch(layout, /<ManagerApplicationAlerts/);
 });
+
+
+
+test("mobile browser theme styling avoids CSS :has and targets older Samsung and Android browsers", () => {
+  const globalStyles = fs.readFileSync(path.join(__dirname, "../app/globals.css"), "utf8");
+  const themeStyles = fs.readFileSync(path.join(__dirname, "../app/theme-scope.css"), "utf8");
+  const header = fs.readFileSync(path.join(__dirname, "../components/site-header.tsx"), "utf8");
+  const packageJson = JSON.parse(fs.readFileSync(path.join(__dirname, "../package.json"), "utf8"));
+  assert.doesNotMatch(globalStyles + themeStyles, /:has\s*\(/);
+  assert.match(header, /classList\.toggle\("has-member-layout-shell"/);
+  assert.match(header, /classList\.toggle\("member-status-visitor"/);
+  assert.match(header, /classList\.toggle\("member-status-pending"/);
+  assert.match(header, /classList\.toggle\("has-member-messages-page"/);
+  assert.match(header, /classList\.toggle\("has-member-notifications-inbox"/);
+  assert.ok(packageJson.browserslist.includes("samsung >= 14"));
+  assert.ok(packageJson.browserslist.includes("chrome >= 87"));
+  assert.ok(packageJson.browserslist.includes("and_chr >= 87"));
+  assert.ok(packageJson.browserslist.includes("ios_saf >= 14"));
+});
