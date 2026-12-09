@@ -1,5 +1,5 @@
 "use client";
-import {FormEvent,useState} from "react";
+import {FormEvent,useEffect,useState} from "react";
 import {createClient} from "@/lib/supabase/client";
 import PhoneNumberField from "@/components/phone-number-field";
 import CustomSelect from "@/components/custom-select";
@@ -18,7 +18,8 @@ const rules=[
 ] as const;
 
 export default function MemberApplicationForm(){
- const [name,setName]=useState(""),[phone,setPhone]=useState(""),[whatsapp,setWhatsapp]=useState(""),[sameAsPhone,setSameAsPhone]=useState(false);
+ const [name,setName]=useState(""),[email,setEmail]=useState(""),[phone,setPhone]=useState(""),[whatsapp,setWhatsapp]=useState(""),[sameAsPhone,setSameAsPhone]=useState(false);
+ useEffect(()=>{void createClient().auth.getUser().then(({data})=>{if(data.user?.email)setEmail(current=>current||data.user?.email||"");});},[]);
  const [part,setPart]=useState("other"),[message,setMessage]=useState(""),[accepted,setAccepted]=useState<string[]>([]);
  const [status,setStatus]=useState(""),[busy,setBusy]=useState(false);
  function toggle(rule:string,checked:boolean){setAccepted(old=>checked?[...old,rule]:old.filter(x=>x!==rule));}
@@ -30,17 +31,19 @@ export default function MemberApplicationForm(){
    if(!/^\+\d{7,15}$/.test(phone))throw new Error("Enter a valid phone number, including its country calling code.");
    const supabase=createClient();const {data:{user}}=await supabase.auth.getUser();
    if(!user)throw new Error("Sign in with your public account before applying.");
+    if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim()))throw new Error("Enter a valid email address.");
    const agreement=rules.map(([title,description],index)=>`${index+1}. ${title} — ${description}`).join("\n");
-   const response=await fetch("/api/member/applications",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({fullName:name.trim(),phoneNumber:phone,whatsappNumber:(sameAsPhone?phone:whatsapp).trim(),voicePart:part,message:message.trim(),rulesAgreed:true,rulesAgreement:agreement})});
+   const response=await fetch("/api/member/applications",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({fullName:name.trim(),email:email.trim(),phoneNumber:phone,whatsappNumber:(sameAsPhone?phone:whatsapp).trim(),voicePart:part,message:message.trim(),rulesAgreed:true,rulesAgreement:agreement})});
    const result=await response.json().catch(()=>({}));
    if(!response.ok)throw new Error(result.error||"Could not submit application.");
    setStatus("Application submitted. The choir manager has been notified and will review your details before membership is activated.");
-   setName("");setPhone("");setWhatsapp("");setSameAsPhone(false);setMessage("");setAccepted([]);
+   setName("");setEmail(user.email||"");setPhone("");setWhatsapp("");setSameAsPhone(false);setMessage("");setAccepted([]);
   }catch(err){setStatus(err instanceof Error?err.message:"Could not submit application.");}
   finally{setBusy(false);}
  }
  return <form className="application-form" onSubmit={submit}>
   <label className="field-label">Full name<input className="form-field" required maxLength={120} value={name} onChange={e=>setName(e.target.value)} autoComplete="name"/></label>
+  <label className="field-label">Email address<input className="form-field" type="email" required maxLength={254} value={email} onChange={e=>setEmail(e.target.value)} autoComplete="email" placeholder="you@example.com"/></label>
   <PhoneNumberField theme="public" label="Phone number" value={phone} onChange={updatePhone} required placeholder="Enter phone number"/>
   <PhoneNumberField theme="public" label="WhatsApp number" value={whatsapp} onChange={value=>{setWhatsapp(value);setSameAsPhone(false);}} placeholder="Enter WhatsApp number"/>
   <label className="same-phone-option"><input type="checkbox" checked={sameAsPhone} onChange={e=>{setSameAsPhone(e.target.checked);if(e.target.checked)setWhatsapp(phone);}}/><span>Same as phone number</span></label>
