@@ -191,8 +191,6 @@ export default function MemberWorkspaceTools({section,userId,roles,initialName}:
   }catch(e){setError(e instanceof Error?e.message:"Member roles could not be updated.");}
   finally{setBusy(false);}
  };
- const approve=async(id:string,role:string)=>{const {error:e}=await db.from("member_applications").update({status:"approved",approved_role:role,reviewed_by:userId,reviewed_at:new Date().toISOString()}).eq("id",id);if(e)setError(e.message);else{setNotice("Application approved.");await refresh();}};
- const reject=async(id:string)=>{const {error:e}=await db.from("member_applications").update({status:"rejected",reviewed_by:userId,reviewed_at:new Date().toISOString()}).eq("id",id);if(e)setError(e.message);else await refresh();};
  const heading=({overview:"Overview",applications:"Pending applications",members:"Members & roles",songs:"Songs & repertoire",schedule:"Rehearsal schedule",attendance:"Attendance",announcements:"Announcements",gallery:"Gallery",finance:"Contributions & finance",events:"Events & logistics",rules:"Choir rules"} as Record<string,string>)[section]||section;
  return <main className="workspace-page member-workspace-page"><div className="workspace-content">
   <section className="dashboard-welcome"><span className="eyebrow">JERICHO BREAKERS · MEMBER SPACE</span><h1>{heading}</h1>{section!=="gallery"&&<p>{getWorkspaceSectionNotice(section,roles)}</p>}</section>
