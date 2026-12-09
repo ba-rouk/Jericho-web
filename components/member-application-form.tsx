@@ -1,5 +1,5 @@
 "use client";
-import {FormEvent,useEffect,useState} from "react";
+import {FormEvent,useCallback,useEffect,useState} from "react";
 import {createClient} from "@/lib/supabase/client";
 import PhoneNumberField from "@/components/phone-number-field";
 import CustomSelect from "@/components/custom-select";
@@ -12,15 +12,25 @@ export default function MemberApplicationForm(){
  const [part,setPart]=useState("other"),[message,setMessage]=useState(""),[accepted,setAccepted]=useState<string[]>([]);
  const [rules,setRules]=useState<ChoirRule[]>([]),[rulesLoading,setRulesLoading]=useState(true),[rulesError,setRulesError]=useState("");
  const [status,setStatus]=useState(""),[busy,setBusy]=useState(false);
- useEffect(()=>{
-  const controller=new AbortController();
-  void fetch("/api/choir-rules",{cache:"no-store",signal:controller.signal})
-   .then(async response=>{const result=await response.json().catch(()=>({}));if(!response.ok)throw new Error(result.error||"Choir rules could not be loaded.");return result as {rules?:ChoirRule[]};})
-   .then(result=>{setRules(Array.isArray(result.rules)?result.rules:[]);setAccepted([]);setRulesError("");})
-   .catch(error=>{if(!controller.signal.aborted)setRulesError(error instanceof Error?error.message:"Choir rules could not be loaded.");})
-   .finally(()=>{if(!controller.signal.aborted)setRulesLoading(false);});
-  return()=>controller.abort();
+ const loadRules=useCallback(async()=>{
+  setRulesLoading(true);
+  try{
+   const response=await fetch("/api/choir-rules?refresh="+Date.now(),{cache:"no-store",headers:{"Cache-Control":"no-cache"}});
+   const result=await response.json().catch(()=>({}));
+   if(!response.ok)throw new Error(result.error||"Choir rules could not be loaded.");
+   const nextRules=Array.isArray(result.rules)?result.rules as ChoirRule[]:[];
+   setRules(nextRules);
+   setAccepted(current=>current.filter(id=>nextRules.some(rule=>rule.id===id)));
+   setRulesError("");
+  }catch(error){setRulesError(error instanceof Error?error.message:"Choir rules could not be loaded.");}
+  finally{setRulesLoading(false);}
  },[]);
+ useEffect(()=>{
+  void loadRules();
+  const refreshOnReturn=()=>void loadRules();
+  window.addEventListener("focus",refreshOnReturn);
+  return()=>window.removeEventListener("focus",refreshOnReturn);
+ },[loadRules]);
  function toggle(ruleId:string,checked:boolean){setAccepted(old=>checked?[...new Set([...old,ruleId])]:old.filter(x=>x!==ruleId));}
  function updatePhone(value:string){setPhone(value);if(sameAsPhone)setWhatsapp(value);}
  async function submit(e:FormEvent<HTMLFormElement>){
@@ -49,7 +59,7 @@ export default function MemberApplicationForm(){
   <label className="same-phone-option"><input type="checkbox" checked={sameAsPhone} onChange={e=>{setSameAsPhone(e.target.checked);if(e.target.checked)setWhatsapp(phone);}}/><span>Same as phone number</span></label>
   <label className="field-label">Voice part<CustomSelect theme="public" value={part} onChange={setPart} options={[{value:"soprano",label:"Soprano"},{value:"alto",label:"Alto"},{value:"tenor",label:"Tenor"},{value:"bass",label:"Bass"},{value:"other",label:"Not sure / Other"}]}/></label>
   <label className="field-label">Tell us about yourself<textarea className="form-field" rows={4} maxLength={1500} value={message} onChange={e=>setMessage(e.target.value)} placeholder="Your experience, motivation or anything the choir should know…"/></label>
-  <section className="choir-rules"><span className="eyebrow">CHOIR COMMITMENT</span><h3>Read and agree to our choir rules</h3>
+  <section className="choir-rules"><div className="choir-rules-heading"><div><span className="eyebrow">CHOIR COMMITMENT</span><h3>Read and agree to our choir rules</h3></div><button type="button" className="button button-secondary" onClick={()=>void loadRules()} disabled={rulesLoading}>{rulesLoading?"Refreshing…":"Refresh rules"}</button></div>
    {rulesLoading&&<p className="auth-muted">Loading the current choir rules…</p>}
    {rulesError&&<p className="auth-error" role="alert">{rulesError}</p>}
    {!rulesLoading&&!rulesError&&!rules.length&&<p className="auth-muted">No active choir rules have been published yet. Applications will reopen when the checklist is available.</p>}
