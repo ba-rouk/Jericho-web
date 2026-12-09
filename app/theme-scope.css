@@ -174,3 +174,97 @@ body:has(.member-layout-shell[data-member-status="visitor"]) .member-profile-pag
 body:has(.member-layout-shell[data-member-status="visitor"]) .member-profile-page p,
 body:has(.member-layout-shell[data-member-status="visitor"]) .member-profile-page small {color:#53645A !important}
 body:has(.member-layout-shell[data-member-status="visitor"]) .member-profile-page .member-profile-role-badge {background:#F1F5EF !important;color:#173D2D !important;border-color:#DCE6DE !important}
+
+
+/* Visitor and pending-applicant profile: keep the public site's white shell. */
+body:has(.member-layout-shell[data-member-status="visitor"]),
+body:has(.member-layout-shell[data-member-status="pending"]),
+body:has(.member-layout-shell[data-member-status="visitor"]) .site-app-shell,
+body:has(.member-layout-shell[data-member-status="pending"]) .site-app-shell,
+body:has(.member-layout-shell[data-member-status="visitor"]) .member-layout-shell,
+body:has(.member-layout-shell[data-member-status="pending"]) .member-layout-shell,
+body:has(.member-layout-shell[data-member-status="visitor"]) .member-workspace-page,
+body:has(.member-layout-shell[data-member-status="pending"]) .member-workspace-page,
+body:has(.member-layout-shell[data-member-status="visitor"]) .member-profile-page,
+body:has(.member-layout-shell[data-member-status="pending"]) .member-profile-page {
+  background:#F7F9F7 !important;
+  color:#172820 !important;
+}
+body:has(.member-layout-shell[data-member-status="visitor"]) .member-profile-topbar,
+body:has(.member-layout-shell[data-member-status="pending"]) .member-profile-topbar {border-bottom-color:#E1E8E3 !important}
+body:has(.member-layout-shell[data-member-status="visitor"]) .member-profile-topbar>div strong,
+body:has(.member-layout-shell[data-member-status="pending"]) .member-profile-topbar>div strong {color:#173D2D !important}
+body:has(.member-layout-shell[data-member-status="visitor"]) .member-profile-topbar .eyebrow,
+body:has(.member-layout-shell[data-member-status="pending"]) .member-profile-topbar .eyebrow {color:#98731A !important}
+body:has(.member-layout-shell[data-member-status="visitor"]) .member-profile-hero,
+body:has(.member-layout-shell[data-member-status="pending"]) .member-profile-hero,
+body:has(.member-layout-shell[data-member-status="visitor"]) .member-profile-lower,
+body:has(.member-layout-shell[data-member-status="pending"]) .member-profile-lower {
+  background:#FFFFFF !important;color:#172820 !important;border-color:#E1E8E3 !important;
+  box-shadow:0 12px 28px rgba(12,35,23,.06) !important;
+}
+body:has(.member-layout-shell[data-member-status="visitor"]) .member-profile-page h1,
+body:has(.member-layout-shell[data-member-status="pending"]) .member-profile-page h1,
+body:has(.member-layout-shell[data-member-status="visitor"]) .member-profile-page h2,
+body:has(.member-layout-shell[data-member-status="pending"]) .member-profile-page h2,
+body:has(.member-layout-shell[data-member-status="visitor"]) .member-profile-page strong,
+body:has(.member-layout-shell[data-member-status="pending"]) .member-profile-page strong {color:#173D2D !important}
+body:has(.member-layout-shell[data-member-status="visitor"]) .member-profile-page p,
+body:has(.member-layout-shell[data-member-status="pending"]) .member-profile-page p,
+body:has(.member-layout-shell[data-member-status="visitor"]) .member-profile-page small,
+body:has(.member-layout-shell[data-member-status="pending"]) .member-profile-page small {color:#53645A !important}
+body:has(.member-layout-shell[data-member-status="visitor"]) .member-profile-menu>summary,
+body:has(.member-layout-shell[data-member-status="pending"]) .member-profile-menu>summary {
+  background:#FFFFFF !important;color:#173D2D !important;border-color:#DCE6DE !important;
+}
+body:has(.member-layout-shell[data-member-status="visitor"]) .member-profile-menu-popover,
+body:has(.member-layout-shell[data-member-status="pending"]) .member-profile-menu-popover {
+  background:#FFFFFF !important;border:1px solid #E1E8E3 !important;
+  box-shadow:0 16px 34px rgba(12,35,23,.14) !important;
+}
+body:has(.member-layout-shell[data-member-status="visitor"]) .member-profile-menu-popover a,
+body:has(.member-layout-shell[data-member-status="pending"]) .member-profile-menu-popover a,
+body:has(.member-layout-shell[data-member-status="visitor"]) .member-profile-menu-popover button,
+body:has(.member-layout-shell[data-member-status="pending"]) .member-profile-menu-popover button {color:#263B31 !important}
+body:has(.member-layout-shell[data-member-status="visitor"]) .member-profile-menu-popover a:hover,
+body:has(.member-layout-shell[data-member-status="pending"]) .member-profile-menu-popover a:hover,
+body:has(.member-layout-shell[data-member-status="visitor"]) .member-profile-menu-popover button:hover,
+body:has(.member-layout-shell[data-member-status="pending"]) .member-profile-menu-popover button:hover {background:#F1F5EF !important}
+body:has(.member-layout-shell[data-member-status="visitor"]) .member-profile-menu-popover .is-destructive,
+body:has(.member-layout-shell[data-member-status="pending"]) .member-profile-menu-popover .is-destructive {color:#B42318 !important}
+body:has(.member-layout-shell[data-member-status="visitor"]) .member-profile-actions .button-secondary,
+body:has(.member-layout-shell[data-member-status="pending"]) .member-profile-actions .button-secondary {
+  background:#FFFFFF !important;border:1px solid #D5E2D9 !important;color:#173D2D !important;
+}
+body:has(.member-layout-shell[data-member-status="pending"]) .member-profile-pending-banner {
+  display:grid;gap:6px;margin:0 0 16px;padding:16px 18px;
+  border:1px solid #E1E8E3;border-radius:14px;background:#FFFFFF;color:#173D2D;
+}
+.member-profile-pending-banner .eyebrow{color:#98731A;font-size:9px;letter-spacing:.15em;font-weight:800}
+.member-profile-pending-banner strong{font-size:14px}
+.member-profile-pending-banner p{margin:0;font-size:12px;line-height:1.6}
+
+/* Persistent manager inbox alert, visible on mobile and desktop. */
+.manager-application-alert-stack {
+  position:fixed;z-index:160;top:calc(74px + 12px);right:18px;
+  display:grid;gap:10px;width:min(390px,calc(100vw - 36px));pointer-events:none;
+}
+.manager-application-alert {
+  display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;padding:15px;
+  border:1px solid #DCE6DE;border-radius:15px;background:#FFFFFF;color:#173D2D;
+  box-shadow:0 16px 38px rgba(4,35,22,.22);pointer-events:auto;
+}
+.manager-application-alert-content{min-width:0}
+.manager-application-alert-content .eyebrow{color:#98731A;font-size:9px;letter-spacing:.13em;font-weight:800}
+.manager-application-alert-content h2{margin:6px 0 5px;color:#173D2D;font-size:15px;line-height:1.3}
+.manager-application-alert-content p{max-height:88px;overflow:auto;margin:0 0 7px;color:#53645A;font-size:11px;line-height:1.55;white-space:pre-line}
+.manager-application-alert-content small{display:block;margin-bottom:8px;color:#728177;font-size:10px}
+.manager-application-alert-content a{color:#087F5B;font-size:11px;font-weight:800;text-decoration:none}
+.manager-application-alert-actions{display:flex;flex-direction:column;align-items:flex-end;gap:8px}
+.manager-application-alert-actions button{border:0;background:transparent;color:#52675A;font-size:11px;cursor:pointer}
+.manager-application-alert-actions button:first-child{font-size:20px;line-height:1}
+.manager-application-alert-error{padding:10px 12px;border-radius:10px;background:#FFF5F4;color:#B42318;font-size:11px}
+@media(max-width:720px){
+ .manager-application-alert-stack{top:calc(62px + 10px);right:10px;width:calc(100vw - 20px)}
+ .manager-application-alert{padding:13px}
+}
