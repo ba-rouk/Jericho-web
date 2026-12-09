@@ -117,6 +117,7 @@ export default function MemberWorkspaceTools({section,userId,roles,initialName}:
  let newlyUploadedEventPath:string|null=null;let previousEventCoverUrl:string|null=null;let newlyUploadedRulePath:string|null=null;let previousRulePdfPath:string|null=null;
  try{
   let result:any;
+  let notificationNotice="";
   if(section==="songs"){
    let media_url=null;if(file){const path=`${Date.now()}-${file.name.replace(/[^a-zA-Z0-9._-]/g,"-")}`;const {error}=await db.storage.from("jericho-music").upload(path,file,{upsert:false});if(error)throw error;media_url=path;}
    const song:Row={title:title.trim(),musical_key:category,tempo:amount?Number(amount):null,voice_notes:notes,lyrics:body};if(file){if(file.type.startsWith("audio/"))song.audio_path=media_url;else song.sheet_path=media_url;}if(editId&&file){const {data:old}=await db.from("choir_songs").select("audio_path,sheet_path").eq("id",editId).maybeSingle();const oldPath=file.type.startsWith("audio/")?old?.audio_path:old?.sheet_path;result=await db.from("choir_songs").update(song).eq("id",editId);if(!result.error&&oldPath)await db.storage.from("jericho-music").remove([oldPath]);}else result=editId?await db.from("choir_songs").update(song).eq("id",editId):await db.from("choir_songs").insert({...song,audio_path:song.audio_path||null,sheet_path:song.sheet_path||null,created_by:userId});
@@ -195,14 +196,14 @@ export default function MemberWorkspaceTools({section,userId,roles,initialName}:
    if(createdId){
     const response=await fetch("/api/member/notifications",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({kind:section==="events"?"event":"announcement",id:createdId,category})});
     const delivery=await response.json().catch(()=>({}));
-    if(!response.ok)setNotice("Saved successfully. Notification delivery issue: "+(delivery.error||"Please check notification settings."));
-    else if(!delivery.pushConfigured)setNotice("Saved successfully. In-app alerts were created; configure VAPID keys on Render for Android push when the site is closed.");
-    else setNotice("Saved successfully. Notified "+delivery.recipients+" approved members; "+delivery.pushSent+" device push alerts delivered.");
+    if(!response.ok)notificationNotice="Saved successfully. Notification delivery issue: "+(delivery.error||"Please check notification settings.");
+    else if(!delivery.pushConfigured)notificationNotice="Saved successfully. In-app alerts were created; configure VAPID keys on Render for Android push when the site is closed.";
+    else notificationNotice="Saved successfully. Notified "+delivery.recipients+" approved members; "+delivery.pushSent+" device push alerts delivered.";
    }
   }
   if(newlyUploadedEventPath&&previousEventCoverUrl){const marker="/storage/v1/object/public/jericho-event-covers/";const oldPath=previousEventCoverUrl.split(marker)[1];if(oldPath)await db.storage.from("jericho-event-covers").remove([decodeURIComponent(oldPath)]);}
   if(newlyUploadedRulePath&&previousRulePdfPath)await db.storage.from("jericho-rules").remove([previousRulePdfPath]);
-  setTitle("");setBody("");setCategory("general");setDate("");setTime("18:00");setVenue("");setWhatsappNumber("");setNotes("");setAmount("");setDeadline("");setFile(null);setEventImage(null);setRuleActive(true);setGalleryFiles([]);setEditId("");setSelected("");setEditingContribution(false);setEditingCampaign(false);setNotice("Saved successfully.");await refresh();
+  setTitle("");setBody("");setCategory("general");setDate("");setTime("18:00");setVenue("");setWhatsappNumber("");setNotes("");setAmount("");setDeadline("");setFile(null);setEventImage(null);setRuleActive(true);setGalleryFiles([]);setEditId("");setSelected("");setEditingContribution(false);setEditingCampaign(false);setNotice(notificationNotice||"Saved successfully.");await refresh();
  }catch(e){if(newlyUploadedEventPath)await db.storage.from("jericho-event-covers").remove([newlyUploadedEventPath]);if(newlyUploadedRulePath)await db.storage.from("jericho-rules").remove([newlyUploadedRulePath]);setError(e instanceof Error?e.message:"Could not save changes.");}finally{setBusy(false);}
  };
  const remove=async(table:string,id:string)=>{if(!canWrite)return;setBusy(true);setError("");try{
