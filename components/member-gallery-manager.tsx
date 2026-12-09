@@ -3,7 +3,7 @@
 import {useCallback,useEffect,useMemo,useRef,useState} from "react";
 import {createClient} from "@/lib/supabase/client";
 import MemberActionMenu from "@/components/member-action-menu";
-import CustomSelect from "@/components/custom-select";
+import CustomSelect from "@/components/custom-select";\nimport CustomDatePicker from "@/components/custom-date-picker";
 import ConfirmDialog,{useConfirmDialog} from "@/components/confirm-dialog";
 
 type Row=Record<string,any>;
@@ -272,7 +272,7 @@ export default function MemberGalleryManager({userId,roles}:{userId:string;roles
    </div>
    {creatingAlbum&&<div className="member-gallery-create-fields">
     <label className="field-label">Album title<input className={input} value={newTitle} onChange={event=>setNewTitle(event.target.value)} placeholder="Album title"/></label>
-    <label className="field-label">Event date<input className={input} type="date" value={newDate} onChange={event=>setNewDate(event.target.value)}/></label>
+    <label className="field-label">Event date<CustomDatePicker value={newDate} onChange={setNewDate} theme="member" placeholder="Choose event date"/></label>
     <label className="field-label">Album visibility<CustomSelect value={newVisibility} onChange={value=>setNewVisibility(value as "public"|"members")} options={[{value:"public",label:"Public"},{value:"members",label:"Members only"}]}/></label>
     <label className="field-label">Album cover image<input className={input} type="file" accept="image/*" onChange={event=>setNewCover(event.target.files?.[0]||null)}/></label>
    </div>}
@@ -289,7 +289,7 @@ export default function MemberGalleryManager({userId,roles}:{userId:string;roles
    {canManage&&activeAlbum&&<MemberActionMenu items={[{label:"Edit album",onSelect:()=>beginAlbumEdit(activeAlbum)},{label:"Delete album and photos",destructive:true,onSelect:()=>void deleteAlbum(activeAlbum)}]}/>}
   </div>
 
-  {albumEditId&&<div className="member-gallery-edit-panel"><h3>Edit album</h3><label className="field-label">Album title<input className={input} value={albumEditTitle} onChange={event=>setAlbumEditTitle(event.target.value)}/></label><label className="field-label">Event date<input className={input} type="date" value={albumEditDate} onChange={event=>setAlbumEditDate(event.target.value)}/></label><label className="field-label">Replace cover image<input className={input} type="file" accept="image/*" onChange={event=>setAlbumEditCover(event.target.files?.[0]||null)}/></label><div className="manager-actions"><button className="button button-primary" type="button" disabled={busy} onClick={()=>void saveAlbumEdit()}>Save album</button><button className="button button-secondary" type="button" onClick={()=>setAlbumEditId("")}>Cancel</button></div></div>}
+  {albumEditId&&<div className="member-gallery-edit-panel"><h3>Edit album</h3><label className="field-label">Album title<input className={input} value={albumEditTitle} onChange={event=>setAlbumEditTitle(event.target.value)}/></label><label className="field-label">Event date<CustomDatePicker value={albumEditDate} onChange={setAlbumEditDate} theme="member" placeholder="Choose event date"/></label><label className="field-label">Replace cover image<input className={input} type="file" accept="image/*" onChange={event=>setAlbumEditCover(event.target.files?.[0]||null)}/></label><div className="manager-actions"><button className="button button-primary" type="button" disabled={busy} onClick={()=>void saveAlbumEdit()}>Save album</button><button className="button button-secondary" type="button" onClick={()=>setAlbumEditId("")}>Cancel</button></div></div>}
 
   {activeAlbum&&<div className="member-gallery-selected-album">
    <div className="member-gallery-selected-heading">{activeAlbum.coverUrl?<img src={activeAlbum.coverUrl} alt=""/>:<div className="member-gallery-cover-empty">✦</div>}<div><span className="eyebrow">{activeAlbum.visibility==="public"?"PUBLIC ALBUM":"MEMBERS ALBUM"}</span><h3>{activeAlbum.title}</h3></div></div>
