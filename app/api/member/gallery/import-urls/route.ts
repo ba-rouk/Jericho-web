@@ -82,19 +82,21 @@ export async function POST(request:Request){
   const {data:lastPhoto}=await supabase.from("gallery_photos").select("sort_order").eq("album_id",albumId).order("sort_order",{ascending:false}).limit(1).maybeSingle();
   let nextOrder=(lastPhoto?.sort_order??-1)+1;
 
-  let uploaded=0;const failures:string[]=[];
+  let uploaded=0;let firstImportedPath:string|null=null;const failures:string[]=[];
   for(let index=0;index<urls.length;index+=3){
    const batch=await Promise.allSettled(urls.slice(index,index+3).map(async(url,offset)=>{
     const image=await fetchRemoteImage(url);
     const path=`albums/${albumId}/import-${Date.now()}-${index+offset}.${image.extension}`;
     const {error:storageError}=await supabase.storage.from(bucket).upload(path,new Uint8Array(image.buffer),{upsert:false,contentType:image.contentType});
     if(storageError)throw storageError;
+    if(!firstImportedPath)firstImportedPath=path;
     const {error:rowError}=await supabase.from("gallery_photos").insert({album_id:albumId,media_url:path,visibility,is_published:true,sort_order:nextOrder++,uploaded_by:user.id});
     if(rowError){await supabase.storage.from(bucket).remove([path]);throw rowError;}
     uploaded++;
    }));
    for(const item of batch)if(item.status==="rejected")failures.push(item.reason instanceof Error?item.reason.message:"An image URL could not be imported.");
   }
+  if(firstImportedPath)await supabase.from("gallery_albums").update({cover_url:firstImportedPath}).eq("id",albumId).is("cover_url",null);
   return NextResponse.json({uploaded,failed:failures.length,errors:failures.slice(0,5)});
  }catch(error){
   console.error("Gallery URL import failed:",error);
