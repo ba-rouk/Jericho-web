@@ -149,7 +149,7 @@ export default function MemberChat({currentUserId,initialMembers}:{currentUserId
     {error&&<p className="member-chat-error" role="alert">{error}</p>}
     <form className="member-chat-composer" onSubmit={sendMessage}>
      <input value={draft} onChange={event=>setDraft(event.target.value)} placeholder={"Message "+selectedMember.full_name.split(" ")[0]} aria-label="Write a message" maxLength={4000}/>
-     <button type="submit" disabled={!draft.trim()||sending} aria-label="Send message">{sending?"…":<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>}</button>
+     <button type="submit" disabled={!draft.trim()||sending} aria-label="Send message">{sending?"…":<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"/></svg>}</button>
     </form>
    </>:<div className="member-chat-welcome">
     <span className="member-chat-welcome-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 11.5a8.4 8.4 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.4 8.4 0 0 1-3.8-.9L3 21l1.9-5.7a8.4 8.4 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.4 8.4 0 0 1 3.8-.9h.5a8.5 8.5 0 0 1 8 8z"/></svg></span>

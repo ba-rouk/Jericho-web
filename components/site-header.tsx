@@ -13,9 +13,18 @@ export function BrandMark({small=false}:{small?:boolean}) {
 
 const publicDestinations=[
  {href:"/",label:"Home"},
+ {href:"/songs",label:"Songs"},
  {href:"/#about",label:"About"},
  {href:"/#contact",label:"Contact"},
  {href:"/#our-story",label:"Our Story"},
+];
+
+const memberDestinations=[
+ {href:"/member/overview",label:"Home"},
+ {href:"/member/gallery",label:"Gallery"},
+ {href:"/songs",label:"Songs"},
+ {href:"/messages",label:"Chat"},
+ {href:"/member/profile",label:"Profile"},
 ];
 
 export default function SiteHeader(){
@@ -24,7 +33,7 @@ export default function SiteHeader(){
  const [menuOpen,setMenuOpen]=useState(false);
  const [workspaceMenuOpen,setWorkspaceMenuOpen]=useState(false);
  const pathname=usePathname();
- const hasWorkspacePath=pathname==="/manager"||pathname.startsWith("/manager/")||pathname.startsWith("/member/")||pathname==="/songs"||pathname==="/messages";
+ const hasWorkspacePath=pathname==="/manager"||pathname.startsWith("/manager/")||pathname.startsWith("/member/")||pathname==="/messages";
 
  useEffect(()=>{
   const updateShell=()=>{
@@ -35,7 +44,8 @@ export default function SiteHeader(){
    document.body.classList.toggle("member-status-pending",status==="pending");
    document.body.classList.toggle("has-member-messages-page",Boolean(document.querySelector(".member-messages-page")));
    document.body.classList.toggle("has-member-notifications-inbox",Boolean(document.querySelector(".member-notifications-inbox")));
-   document.body.classList.toggle("has-member-songs-page",Boolean(document.querySelector(".member-songs-page")));
+   document.body.classList.toggle("has-member-songs-page",Boolean(document.querySelector(".member-layout-shell .member-songs-page")));
+   document.body.classList.toggle("has-public-songs-page",Boolean(document.querySelector(".public-songs-page")));
    setHasMemberShell(Boolean(shell));
    setMemberStatus(status);
   };
@@ -58,7 +68,7 @@ export default function SiteHeader(){
   return()=>document.removeEventListener("keydown",onKey);
  },[menuOpen]);
 
- const workspaceDrawerAvailable=(hasWorkspacePath&&hasMemberShell&&memberStatus==="active")||pathname==="/messages"||pathname==="/songs";
+ const workspaceDrawerAvailable=(hasWorkspacePath&&hasMemberShell&&memberStatus==="active")||pathname==="/messages";
  const workspaceRoute=workspaceDrawerAvailable||(hasWorkspacePath&&hasMemberShell&&memberStatus!=="pending");
  const toggleMenu=()=>{
   if(workspaceDrawerAvailable){
@@ -75,8 +85,18 @@ export default function SiteHeader(){
     <BrandMark/>
     <span className="brand-copy"><strong>JERICHO BREAKERS</strong><small>BREAKING BARRIERS · BUILDING FAITH</small></span>
    </Link>
+   {workspaceRoute&&memberStatus==="active"&&<nav className="desktop-member-nav" aria-label="Member navigation">
+    {memberDestinations.map(item=>{
+     const active=item.href==="/member/overview"
+      ?pathname==="/member/overview"||pathname==="/member/dashboard"
+      :item.href==="/songs"
+       ?pathname==="/songs"||pathname==="/member/songs"
+       :pathname===item.href||pathname.startsWith(item.href+"/");
+     return <Link key={item.href} href={item.href} className={active?"desktop-nav-link is-active":"desktop-nav-link"} aria-current={active?"page":undefined}>{item.label}</Link>;
+    })}
+   </nav>}
    {!workspaceRoute&&<nav id="public-main-navigation" className={menuOpen?"main-nav nav-open":"main-nav"} aria-label="Main navigation">
-    {publicDestinations.map(item=><Link key={item.href} href={item.href} onClick={()=>setMenuOpen(false)}>{item.label}</Link>)}
+    {publicDestinations.map(item=><Link key={item.href} href={item.href} className={pathname===item.href?"is-active":""} onClick={()=>setMenuOpen(false)}>{item.label}</Link>)}
    </nav>}
    <div className="header-actions">
     <button type="button" className={workspaceRoute?"menu-toggle workspace-header-menu":"menu-toggle"}

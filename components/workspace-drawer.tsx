@@ -29,7 +29,7 @@ export default function WorkspaceDrawer({items,role,userLabel,heading="WORKSPACE
  userId?:string;isManager?:boolean;canReceiveAlerts?:boolean;initialAlertsEnabled?:boolean;
 }) {
  const [open,setOpen]=useState(false);
- const [expandedGroups,setExpandedGroups]=useState<string[]>(["MUSIC & ATTENDANCE"]);
+ const [expandedGroups,setExpandedGroups]=useState<string[]>(["OVERVIEW & MEMBERSHIP"]);
  const [alertsEnabled,setAlertsEnabled]=useState(initialAlertsEnabled);
  const [permissionState,setPermissionState]=useState<"default"|"granted"|"denied">("default");
  const [alertBusy,setAlertBusy]=useState(false);
@@ -44,7 +44,7 @@ export default function WorkspaceDrawer({items,role,userLabel,heading="WORKSPACE
  useEffect(()=>{
   if(!hasAccordion)return;
   const activeGroup=pathname==="/member/notifications"?"ACCOUNT":groups.find(group=>group.items.some(item=>pathname===item.href||pathname.startsWith(item.href+"/")) )?.group;
-  setExpandedGroups([activeGroup||"MUSIC & ATTENDANCE"]);
+  setExpandedGroups([activeGroup||"OVERVIEW & MEMBERSHIP"]);
  },[hasAccordion,pathname,items]);
  const renderItem=(item:WorkspaceNavItem)=><div className="workspace-nav-entry" key={item.href}><Link href={item.href} aria-current={(activeHref===item.href||(!activeHref&&pathname===item.href))?"page":undefined} onClick={()=>setOpen(false)}><span className="workspace-nav-icon"><NavIcon name={item.icon}/></span><span>{item.label}</span></Link></div>;
  useEffect(()=>{const show=()=>setOpen(true);window.addEventListener("jericho:workspace-menu",show);return()=>window.removeEventListener("jericho:workspace-menu",show)},[]);

@@ -18,9 +18,9 @@ const leaders = [R.soprano, R.alto, R.tenor, R.bass];
 const chairVice = [R.chair, R.vice];
 const all = Object.values(R);
 export const WORKSPACE_NAV_GROUPS = [
+  "OVERVIEW & MEMBERSHIP",
   "MUSIC & ATTENDANCE",
   "COMMUNICATION & CONTENT",
-  "OVERVIEW & MEMBERSHIP",
   "FINANCE & OPERATIONS",
   "ACCOUNT",
 ] as const;
