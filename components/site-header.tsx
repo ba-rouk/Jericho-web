@@ -12,7 +12,8 @@ export function BrandMark({small=false}:{small?:boolean}) {
 }
 
 const publicDestinations=[
- {href:"/",label:"Home"},\n {href:"/songs",label:"Songs"},
+ {href:"/",label:"Home"},
+ {href:"/songs",label:"Songs"},
  {href:"/#about",label:"About"},
  {href:"/#contact",label:"Contact"},
  {href:"/#our-story",label:"Our Story"},
@@ -24,7 +25,7 @@ export default function SiteHeader(){
  const [menuOpen,setMenuOpen]=useState(false);
  const [workspaceMenuOpen,setWorkspaceMenuOpen]=useState(false);
  const pathname=usePathname();
- const hasWorkspacePath=pathname==="/manager"||pathname.startsWith("/manager/")||pathname.startsWith("/member/")||pathname==="/songs"||pathname==="/messages";
+ const hasWorkspacePath=pathname==="/manager"||pathname.startsWith("/manager/")||pathname.startsWith("/member/")||pathname==="/messages";
 
  useEffect(()=>{
   const updateShell=()=>{
@@ -58,7 +59,7 @@ export default function SiteHeader(){
   return()=>document.removeEventListener("keydown",onKey);
  },[menuOpen]);
 
- const workspaceDrawerAvailable=(hasWorkspacePath&&hasMemberShell&&memberStatus==="active")||pathname==="/messages"||pathname==="/songs";
+ const workspaceDrawerAvailable=(hasWorkspacePath&&hasMemberShell&&memberStatus==="active")||pathname==="/messages";
  const workspaceRoute=workspaceDrawerAvailable||(hasWorkspacePath&&hasMemberShell&&memberStatus!=="pending");
  const toggleMenu=()=>{
   if(workspaceDrawerAvailable){
