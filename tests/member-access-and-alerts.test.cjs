@@ -66,9 +66,11 @@ test("gallery swipe requires a meaningful horizontal gesture", () => {
 
 test("member navigation separates overview and membership from finance operations", () => {
   assert.deepEqual(WORKSPACE_NAV_GROUPS, [
-    "MUSIC & ATTENDANCE",
-    "COMMUNICATION & CONTENT",
     "OVERVIEW & MEMBERSHIP",
+
+    "MUSIC & ATTENDANCE",
+
+    "COMMUNICATION & CONTENT",
     "FINANCE & OPERATIONS",
     "ACCOUNT",
   ]);
