@@ -80,18 +80,17 @@ export default function SiteHeader(){
     <BrandMark/>
     <span className="brand-copy"><strong>JERICHO BREAKERS</strong><small>BREAKING BARRIERS · BUILDING FAITH</small></span>
    </Link>
-   <button type="button" className="menu-toggle workspace-header-menu" onClick={toggleMenu}
-    aria-label={(workspaceDrawerAvailable?workspaceMenuOpen:menuOpen)?"Close navigation menu":"Open navigation menu"} aria-expanded={workspaceDrawerAvailable?workspaceMenuOpen:menuOpen}
-    aria-controls={workspaceDrawerAvailable?"member-workspace-navigation":"site-public-navigation"}>
-    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
-   </button>
-   <nav className="desktop-member-nav" aria-label="Member navigation">
-    {memberQuickDestinations.map(item=>{
+   <nav className="desktop-member-nav" aria-label={workspaceDrawerAvailable?"Member navigation":"Main navigation"}>
+    {(workspaceDrawerAvailable?memberQuickDestinations:publicDestinations).map(item=>{
      const active=pathname===item.href||(item.href==="/member/overview"&&(pathname==="/member/dashboard"||pathname==="/member/overview"))||(item.href==="/member/songs"&&pathname==="/songs");
      return <Link key={item.href} className="desktop-nav-link" href={item.href} aria-current={active?"page":undefined}>{item.label}</Link>;
     })}
    </nav>
-   <div className="header-actions"><MemberNotificationBell/></div>
+   <div className="header-actions"><MemberNotificationBell/><button type="button" className="menu-toggle workspace-header-menu" onClick={toggleMenu}
+    aria-label={(workspaceDrawerAvailable?workspaceMenuOpen:menuOpen)?"Close navigation menu":"Open navigation menu"} aria-expanded={workspaceDrawerAvailable?workspaceMenuOpen:menuOpen}
+    aria-controls={workspaceDrawerAvailable?"member-workspace-navigation":"site-public-navigation"}>
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+   </button></div>
   </div>
   {!workspaceDrawerAvailable&&menuOpen&&<>
    <button type="button" className="site-menu-backdrop" onClick={()=>setMenuOpen(false)} aria-label="Close navigation menu"/>
@@ -103,5 +102,13 @@ export default function SiteHeader(){
     })}
    </nav>
   </>}
- </header>;
+ </header>
+  <nav className={`mobile-bottom-nav ${workspaceDrawerAvailable?"mobile-bottom-nav-member":""}`} aria-label="Quick navigation">
+   {(workspaceDrawerAvailable?memberQuickDestinations:publicDestinations).map(item=>{
+    const active=pathname===item.href||(item.href==="/member/overview"&&(pathname==="/member/dashboard"||pathname==="/member/overview"))||(item.href==="/member/songs"&&pathname==="/songs");
+    return <Link key={item.href} href={item.href} className="mobile-bottom-nav-link" aria-current={active?"page":undefined}>
+     <span className="mobile-bottom-nav-label">{item.label}</span>
+    </Link>;
+   })}
+  </nav>
 }
