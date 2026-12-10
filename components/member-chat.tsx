@@ -215,7 +215,7 @@ export default function MemberChat({currentUserId,initialMembers}:{currentUserId
       onTouchEnd={clearPressTimer}
       onTouchMove={clearPressTimer}
       onTouchCancel={clearPressTimer}
-      onContextMenu={event=>{event.preventDefault();setActionMessageId(message.id);}}>
+      onContextMenu={event=>{event.preventDefault();suppressMessageClickRef.current=true;setActionMessageId(message.id);}}>
       <div className="member-chat-bubble">{message.body||"Message"}</div>
       {message.sender_id===currentUserId&&<div className="member-chat-message-actions" aria-label="Message actions">
        <button type="button" onClick={event=>{event.stopPropagation();void copyMessage(message);}} aria-label="Copy message" title="Copy message">
