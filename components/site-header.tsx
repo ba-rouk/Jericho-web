@@ -85,12 +85,12 @@ export default function SiteHeader(){
     aria-controls={workspaceDrawerAvailable?"member-workspace-navigation":"site-public-navigation"}>
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
    </button>
-   {workspaceDrawerAvailable&&<nav className="desktop-member-nav" aria-label="Member quick navigation">
+   <nav className="desktop-member-nav" aria-label="Member navigation">
     {memberQuickDestinations.map(item=>{
      const active=pathname===item.href||(item.href==="/member/overview"&&(pathname==="/member/dashboard"||pathname==="/member/overview"))||(item.href==="/member/songs"&&pathname==="/songs");
      return <Link key={item.href} className="desktop-nav-link" href={item.href} aria-current={active?"page":undefined}>{item.label}</Link>;
     })}
-   </nav>}
+   </nav>
    <div className="header-actions"><MemberNotificationBell/></div>
   </div>
   {!workspaceDrawerAvailable&&menuOpen&&<>
