@@ -1,6 +1,7 @@
 "use client";
 
 import {useMemo,useState} from "react";
+import Link from "next/link";
 import {getYouTubeVideoId,getYouTubeThumbnailUrl,getYouTubeEmbedUrl} from "@/lib/youtube";
 
 export type ChoirSong={
@@ -21,6 +22,7 @@ export default function MemberSongs({songs}:{songs:ChoirSong[]}){
    <h1>Our songs.</h1>
    <p>Listen, learn the lyrics and access the music shared by choir members.</p>
    <div className="member-songs-summary"><strong>{songs.length}</strong><span>{songs.length===1?"song":"songs"} in the choir library</span></div>
+   <Link className="member-songs-add-link" href="/member/songs">Add a song to the repertoire ↗</Link>
   </header>
   <div className="member-songs-toolbar">
    <label className="member-songs-search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m16 16 5 5"/></svg><input value={search} onChange={event=>setSearch(event.target.value)} placeholder="Search songs, key or voice notes" aria-label="Search choir songs"/></label>
