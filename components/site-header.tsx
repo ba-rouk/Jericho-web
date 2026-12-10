@@ -74,7 +74,7 @@ export default function SiteHeader(){
   }
  };
 
- return <header className={workspaceRoute?"site-header workspace-site-header":"site-header"}>
+ return <><header className={workspaceRoute?"site-header workspace-site-header":"site-header"}>
   <div className="header-inner">
    <Link href="/" className="brand" aria-label="Jericho Breakers home">
     <BrandMark/>
@@ -110,5 +110,5 @@ export default function SiteHeader(){
      <span className="mobile-bottom-nav-label">{item.label}</span>
     </Link>;
    })}
-  </nav>
+  </nav></>;
 }
