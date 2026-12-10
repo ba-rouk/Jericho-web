@@ -1,6 +1,6 @@
 "use client";
 
-import {useCallback,useEffect,useMemo,useRef,useState,type FormEvent} from "react";
+import {useEffect,useMemo,useRef,useState,type FormEvent} from "react";
 import {createClient} from "@/lib/supabase/client";
 
 type MemberContact={id:string;full_name:string;avatar_url:string|null;voice_part:string|null};
