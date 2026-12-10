@@ -19,6 +19,14 @@ const publicDestinations=[
  {href:"/#our-story",label:"Our Story"},
 ];
 
+const memberDestinations=[
+ {href:"/member/overview",label:"Home"},
+ {href:"/member/gallery",label:"Gallery"},
+ {href:"/songs",label:"Songs"},
+ {href:"/messages",label:"Chat"},
+ {href:"/member/profile",label:"Profile"},
+];
+
 export default function SiteHeader(){
  const [memberStatus,setMemberStatus]=useState("");
  const [hasMemberShell,setHasMemberShell]=useState(false);
@@ -76,6 +84,16 @@ export default function SiteHeader(){
     <BrandMark/>
     <span className="brand-copy"><strong>JERICHO BREAKERS</strong><small>BREAKING BARRIERS · BUILDING FAITH</small></span>
    </Link>
+   {workspaceRoute&&memberStatus==="active"&&<nav className="desktop-member-nav" aria-label="Member navigation">
+    {memberDestinations.map(item=>{
+     const active=item.href==="/member/overview"
+      ?pathname==="/member/overview"||pathname==="/member/dashboard"
+      :item.href==="/songs"
+       ?pathname==="/songs"||pathname==="/member/songs"
+       :pathname===item.href||pathname.startsWith(item.href+"/");
+     return <Link key={item.href} href={item.href} className={active?"desktop-nav-link is-active":"desktop-nav-link"} aria-current={active?"page":undefined}>{item.label}</Link>;
+    })}
+   </nav>}
    {!workspaceRoute&&<nav id="public-main-navigation" className={menuOpen?"main-nav nav-open":"main-nav"} aria-label="Main navigation">
     {publicDestinations.map(item=><Link key={item.href} href={item.href} className={pathname===item.href?"is-active":""} onClick={()=>setMenuOpen(false)}>{item.label}</Link>)}
    </nav>}
