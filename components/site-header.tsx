@@ -44,7 +44,8 @@ export default function SiteHeader(){
    document.body.classList.toggle("member-status-pending",status==="pending");
    document.body.classList.toggle("has-member-messages-page",Boolean(document.querySelector(".member-messages-page")));
    document.body.classList.toggle("has-member-notifications-inbox",Boolean(document.querySelector(".member-notifications-inbox")));
-   document.body.classList.toggle("has-member-songs-page",Boolean(document.querySelector(".member-layout-shell .member-songs-page")));\n   document.body.classList.toggle("has-public-songs-page",Boolean(document.querySelector(".public-songs-page")));
+   document.body.classList.toggle("has-member-songs-page",Boolean(document.querySelector(".member-layout-shell .member-songs-page")));
+   document.body.classList.toggle("has-public-songs-page",Boolean(document.querySelector(".public-songs-page")));
    setHasMemberShell(Boolean(shell));
    setMemberStatus(status);
   };
