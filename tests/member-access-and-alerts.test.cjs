@@ -322,3 +322,15 @@ test("desktop member header keeps the selected navigation link underline-only", 
   assert.match(styles, /border-radius:0!important/);
   assert.match(styles, /desktop-member-nav \.desktop-nav-link\.is-active::after/);
 });
+
+
+test("mobile bottom navigation has side insets and vertically centered icon targets", () => {
+  const styles = fs.readFileSync(path.join(__dirname, "../app/globals.css"), "utf8");
+  const dockStyles = styles.slice(styles.lastIndexOf("/* Give the mobile navigation dock breathing room"));
+  assert.match(dockStyles, /left:14px!important/);
+  assert.match(dockStyles, /right:14px!important/);
+  assert.match(dockStyles, /padding:5px 10px!important/);
+  assert.match(dockStyles, /align-items:center!important/);
+  assert.match(dockStyles, /justify-content:center!important/);
+  assert.match(dockStyles, /place-items:center!important/);
+});
