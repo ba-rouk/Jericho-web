@@ -144,15 +144,35 @@ test("all approved members can view Songs while visitors and pending applicants 
   assert.equal(canAccessWorkspaceSection("songs", ["singer"], "pending"), false);
 });
 
-test("desktop navigation and mobile dock include Home, Gallery, Chat, Songs and Profile", () => {
+test("responsive header provides the four public links and a notification control", () => {
   const header = fs.readFileSync(path.join(__dirname, "../components/site-header.tsx"), "utf8");
+  const drawer = fs.readFileSync(path.join(__dirname, "../components/workspace-drawer.tsx"), "utf8");
+  const layout = fs.readFileSync(path.join(__dirname, "../app/layout.tsx"), "utf8");
   const dock = fs.readFileSync(path.join(__dirname, "../components/mobile-dock.tsx"), "utf8");
-  for (const [href,label] of [["/","Home"],["/gallery","Gallery"],["/messages","Chat"],["/songs","Songs"],["/profile","Profile"]]) {
-    assert.ok(header.includes('href:"' + href + '"') || header.includes('href:"' + href + '"'));
-    assert.ok(dock.includes('href:"' + href + '"'));
+  for (const [href,label] of [["/","Home"],["/#about","About"],["/#contact","Contact"],["/#our-story","Our Story"]]) {
+    assert.ok(header.includes('href:"' + href + '"'));
     assert.ok(header.includes('label:"' + label + '"'));
-    assert.ok(dock.includes('label:"' + label + '"'));
+    assert.ok(drawer.includes('href="' + href + '"') || drawer.includes('href="' + href + '"'));
   }
+  assert.match(header, /workspace-header-menu/);
+  assert.match(header, /MemberNotificationBell/);
+  assert.match(header, /jericho:workspace-menu/);
+  assert.match(drawer, /member-workspace-navigation/);
+  assert.match(drawer, /workspace-public-nav/);
+  assert.doesNotMatch(layout, /MobileDock/);
+  assert.match(dock, /return null/);
+});
+
+test("password inputs have an accessible show and hide control", () => {
+  const field = fs.readFileSync(path.join(__dirname, "../components/password-field.tsx"), "utf8");
+  const auth = fs.readFileSync(path.join(__dirname, "../components/auth-form.tsx"), "utf8");
+  const profile = fs.readFileSync(path.join(__dirname, "../components/profile-settings.tsx"), "utf8");
+  assert.match(field, /type={visible\\?"text":"password"}/);
+  assert.match(field, /aria-pressed={visible}/);
+  assert.match(field, /Show \\+label\\.toLowerCase\\(\\)/);
+  assert.match(auth, /<PasswordField label="Password"/);
+  assert.match(profile, /<PasswordField label="New password"/);
+  assert.match(profile, /<PasswordField label="Confirm new password"/);
 });
 
 test("member chat lists other active profiles and opens secure direct conversations", () => {
