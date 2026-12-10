@@ -4,6 +4,7 @@ import {createClient} from "@/lib/supabase/client";
 import PhoneNumberField from "@/components/phone-number-field";
 import CustomSelect from "@/components/custom-select";
 import {disableManagerBrowserAlerts,enableManagerBrowserAlerts} from "@/lib/push-client";
+import PasswordField from "@/components/password-field";
 
 type Props={
  email:string;initialName:string;initialPhone:string;initialPhoneNumber?:string;initialWhatsappNumber?:string;
@@ -69,7 +70,7 @@ export default function ProfileSettings({email,initialName,initialPhone,initialP
    </form>
   </section>
   {!compact&&<>{canManageAlerts&&<section className="profile-card profile-alert-settings"><span className="eyebrow">MANAGER NOTIFICATIONS</span><h2>Application alerts</h2><p>Receive a browser alert when a new membership application is submitted. Enable notifications in Chrome to receive alerts on this device.</p><div className="profile-alert-toggle-row"><span><strong>{alertsEnabled?"Alerts enabled":"Alerts disabled"}</strong><small>{alertsEnabled?"New applications can alert this browser.":"No browser application alerts are sent to this device."}</small></span><button type="button" className={alertsEnabled?"button button-secondary":"button button-primary"} onClick={()=>void toggleAlerts()} disabled={alertBusy}>{alertBusy?"Updating…":alertsEnabled?"Disable alerts":"Enable alerts"}</button></div></section>}
-   <section className="profile-card"><h2>Change password</h2><p>Choose a private password with at least eight characters.</p><form onSubmit={changePassword}><div className="profile-grid"><label className="field-label">New password<input className="form-field" type="password" minLength={8} autoComplete="new-password" value={password} onChange={e=>setPassword(e.target.value)} required/></label><label className="field-label">Confirm new password<input className="form-field" type="password" minLength={8} autoComplete="new-password" value={confirm} onChange={e=>setConfirm(e.target.value)} required/></label></div><button className="button button-primary" disabled={busy}>{busy?"Updating…":"Update password"}</button></form></section></>}
+   <section className="profile-card"><h2>Change password</h2><p>Choose a private password with at least eight characters.</p><form onSubmit={changePassword}><div className="profile-grid"><PasswordField label="New password" value={password} onChange={setPassword} autoComplete="new-password" minLength={8}/><PasswordField label="Confirm new password" value={confirm} onChange={setConfirm} autoComplete="new-password" minLength={8}/></div><button className="button button-primary" disabled={busy}>{busy?"Updating…":"Update password"}</button></form></section></>}
   {status&&<p className="profile-status" role="status">{status}</p>}{error&&<p className="auth-error" role="alert">{error}</p>}
  </div>;
 }
