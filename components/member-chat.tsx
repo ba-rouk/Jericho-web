@@ -17,6 +17,22 @@ function Avatar({member,size="large"}:{member:Pick<MemberContact,"full_name"|"av
 function clock(value:string){
  return new Date(value).toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"});
 }
+async function copyMessageText(value:string){
+ if(navigator.clipboard?.writeText){
+  await navigator.clipboard.writeText(value);
+  return;
+ }
+ const field=document.createElement("textarea");
+ field.value=value;
+ field.setAttribute("readonly","");
+ field.style.position="fixed";
+ field.style.opacity="0";
+ document.body.appendChild(field);
+ field.select();
+ const copied=document.execCommand("copy");
+ field.remove();
+ if(!copied)throw new Error("Copy is not available in this browser.");
+}
 
 export default function MemberChat({currentUserId,initialMembers}:{currentUserId:string;initialMembers:MemberContact[]}){
  const db=useMemo(()=>createClient() as any,[]);
@@ -29,13 +45,67 @@ export default function MemberChat({currentUserId,initialMembers}:{currentUserId
  const [loadingMessages,setLoadingMessages]=useState(false);
  const [sending,setSending]=useState(false);
  const [error,setError]=useState("");
+ const [actionMessageId,setActionMessageId]=useState("");
+ const [actionFeedback,setActionFeedback]=useState("");
+ const [messageActionBusy,setMessageActionBusy]=useState("");
  const bottomRef=useRef<HTMLDivElement|null>(null);
+ const pressTimerRef=useRef<ReturnType<typeof setTimeout>|null>(null);
+ const suppressMessageClickRef=useRef(false);
 
  const visibleMembers=useMemo(()=>members.filter(member=>member.full_name.toLowerCase().includes(search.trim().toLowerCase())),[members,search]);
+
+ const clearPressTimer=()=>{
+  if(pressTimerRef.current!==null){
+   clearTimeout(pressTimerRef.current);
+   pressTimerRef.current=null;
+  }
+ };
+ const startMessagePress=(messageId:string)=>{
+  clearPressTimer();
+  pressTimerRef.current=setTimeout(()=>{
+   suppressMessageClickRef.current=true;
+   setActionMessageId(messageId);
+   pressTimerRef.current=null;
+  },480);
+ };
+ useEffect(()=>()=>clearPressTimer(),[]);
+ const copyMessage=async(message:ChatMessage)=>{
+  if(!message.body)return;
+  try{
+   await copyMessageText(message.body);
+   setActionMessageId("");
+   setActionFeedback("Message copied");
+   setError("");
+  }catch(e){
+   setError(e instanceof Error?e.message:"The message could not be copied.");
+  }
+ };
+ const unsendMessage=async(message:ChatMessage)=>{
+  if(message.sender_id!==currentUserId||messageActionBusy)return;
+  setMessageActionBusy(message.id);
+  setError("");
+  try{
+   const {data,error:updateError}=await db.from("messages")
+    .update({body:null,media_url:null,deleted_at:new Date().toISOString()})
+    .eq("id",message.id).eq("sender_id",currentUserId).is("deleted_at",null)
+    .select("id").maybeSingle();
+   if(updateError)throw updateError;
+   if(!data)throw new Error("This message could not be unsent. Refresh the chat and try again.");
+   setMessages(current=>current.filter(item=>item.id!==message.id));
+   setActionMessageId("");
+   setActionFeedback("Message unsent");
+  }catch(e){
+   setError(e instanceof Error?e.message:"The message could not be unsent.");
+  }finally{
+   setMessageActionBusy("");
+  }
+ };
 
  const openConversation=async(member:MemberContact)=>{
   if(selectedMember?.id===member.id&&conversationId)return;
   setError("");
+  setActionMessageId("");
+  setActionFeedback("");
   setSelectedMember(member);
   setConversationId("");
   setMessages([]);
@@ -99,7 +169,7 @@ export default function MemberChat({currentUserId,initialMembers}:{currentUserId
  };
 
  const closeMobileConversation=()=>{
-  setSelectedMember(null);setConversationId("");setMessages([]);setError("");
+  setSelectedMember(null);setConversationId("");setMessages([]);setError("");setActionMessageId("");setActionFeedback("");
  };
 
  return <section className={"member-chat-shell"+(selectedMember?" is-open":"")}>
@@ -132,15 +202,47 @@ export default function MemberChat({currentUserId,initialMembers}:{currentUserId
      <Avatar member={selectedMember} size="small"/>
      <div><strong>{selectedMember.full_name}</strong><small>Jericho Breakers member</small></div>
     </header>
-    <div className="member-chat-messages" aria-live="polite">
+    <div className="member-chat-messages" aria-live="polite"
+     onClick={()=>{
+      if(suppressMessageClickRef.current){suppressMessageClickRef.current=false;return;}
+      setActionMessageId("");
+     }}>
      {loadingMessages&&<p className="member-chat-loading">Opening conversation…</p>}
      {!loadingMessages&&messages.length===0&&<div className="member-chat-first-message"><span>✦</span><strong>Start the conversation</strong><p>Say hello to {selectedMember.full_name.split(" ")[0]}.</p></div>}
-     {messages.map(message=><div key={message.id} className={"member-chat-message-row"+(message.sender_id===currentUserId?" own-message":"")}>
+     {messages.map(message=><div key={message.id}
+      className={"member-chat-message-row"+(message.sender_id===currentUserId?" own-message":"")}
+      onTouchStart={()=>startMessagePress(message.id)}
+      onTouchEnd={clearPressTimer}
+      onTouchMove={clearPressTimer}
+      onTouchCancel={clearPressTimer}
+      onContextMenu={event=>{event.preventDefault();setActionMessageId(message.id);}}>
       <div className="member-chat-bubble">{message.body||"Message"}</div>
+      {message.sender_id===currentUserId&&<div className="member-chat-message-actions" aria-label="Message actions">
+       <button type="button" onClick={event=>{event.stopPropagation();void copyMessage(message);}} aria-label="Copy message" title="Copy message">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg>
+       </button>
+       <button type="button" onClick={event=>{event.stopPropagation();void unsendMessage(message);}} aria-label="Unsend message" title="Unsend message" disabled={messageActionBusy===message.id}>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M5 7l1 13h12l1-13M9 7V4h6v3"/></svg>
+       </button>
+      </div>}
+      {actionMessageId===message.id&&<div className="member-chat-message-menu" role="group" aria-label="Message options"
+       onClick={event=>event.stopPropagation()}
+       onTouchStart={event=>event.stopPropagation()}
+       onTouchEnd={event=>event.stopPropagation()}>
+       <button type="button" onClick={()=>void copyMessage(message)}>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg>
+        <span>Copy</span>
+       </button>
+       {message.sender_id===currentUserId&&<button type="button" className="is-destructive" onClick={()=>void unsendMessage(message)} disabled={messageActionBusy===message.id}>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M5 7l1 13h12l1-13M9 7V4h6v3"/></svg>
+        <span>{messageActionBusy===message.id?"Unsending…":"Unsend"}</span>
+       </button>}
+      </div>}
       <time>{clock(message.created_at)}</time>
      </div>)}
      <div ref={bottomRef}/>
     </div>
+    {actionFeedback&&<p className="member-chat-action-feedback" role="status">{actionFeedback}</p>}
     {error&&<p className="member-chat-error" role="alert">{error}</p>}
     <form className="member-chat-composer" onSubmit={sendMessage}>
      <input value={draft} onChange={event=>setDraft(event.target.value)} placeholder={"Message "+selectedMember.full_name.split(" ")[0]} aria-label="Write a message" maxLength={4000}/>
