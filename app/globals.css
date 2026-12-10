@@ -3152,3 +3152,63 @@ body.member-chat-fullscreen .member-chat-composer{padding-bottom:max(10px,env(sa
  body.member-chat-fullscreen .member-chat-shell{height:100dvh;min-height:100dvh}
  body.member-chat-fullscreen .member-chat-thread-head{padding-top:max(9px,env(safe-area-inset-top))}
 }
+
+
+/* Public repertoire: a clean light page available without signing in. */
+.public-songs-page{
+ min-height:calc(100dvh - 74px);
+ padding:36px 24px 70px;
+ color:#173B2D;
+ background:#FFFFFF;
+}
+.public-songs-page .member-songs-hero{
+ border:1px solid #DCE8DF;
+ background:radial-gradient(circle at 90% 15%,rgba(212,175,55,.13),transparent 37%),linear-gradient(125deg,#F8FBF8,#EFF5F0);
+}
+.public-songs-page .member-songs-hero h1{color:#123B2C}
+.public-songs-page .member-songs-hero p{color:#607368}
+.public-songs-page .member-songs-summary{color:#607368}
+.public-songs-page .member-songs-summary strong{color:#A47C12}
+.public-songs-page .member-songs-toolbar>span{color:#6B7C72}
+.public-songs-page .member-songs-search{background:#F7FAF7;border:1px solid #DCE7DF}
+.public-songs-page .member-songs-search input{color:#173B2D}
+.public-songs-page .member-songs-search input::placeholder{color:#829188}
+.public-songs-page .member-song-card{
+ border-color:#E1E9E3;color:#173B2D;background:#FFFFFF;
+ box-shadow:0 12px 30px rgba(16,48,31,.07);
+}
+.public-songs-page .member-song-number{color:#78887E}
+.public-songs-page .member-song-note{color:#A47C12}
+.public-songs-page .member-song-card h2{color:#173B2D}
+.public-songs-page .member-song-meta span{border-color:#E5D9B0;color:#85660D;background:#FBF8EF}
+.public-songs-page .member-song-no-audio{color:#78887E}
+.public-songs-page .member-song-voice-notes{color:#52665A}
+.public-songs-page .member-song-lyrics{border-color:#E6ECE7}
+.public-songs-page .member-song-lyrics summary{color:#85660D}
+.public-songs-page .member-song-lyrics p{color:#52665A}
+.public-songs-page .member-song-card-footer{color:#78887E}
+.public-songs-page .member-song-card-footer strong{color:#173B2D}
+.public-songs-page .member-song-card-footer a{color:#85660D}
+.public-songs-page .member-songs-empty{border-color:#E1E9E3;background:#F8FBF8}
+.public-songs-page .member-songs-empty h2{color:#173B2D}
+.public-songs-page .member-songs-empty p{color:#607368}
+.public-songs-page .member-songs-empty>span{border-color:#E5D9B0;color:#A47C12}
+.public-songs-page .member-song-doubleclick-hint{color:#78887E}
+.public-songs-page .member-song-actions>a{color:#85660D}
+body.has-public-songs-page .site-header{background:#FFFFFF!important;border-bottom:1px solid #E5ECE7!important}
+body.has-public-songs-page .brand-copy strong{color:#173B2D!important}
+body.has-public-songs-page .brand-copy small{color:#718076!important}
+body.has-public-songs-page .main-nav a{color:#52665A}
+body.has-public-songs-page .main-nav a.is-active{color:#123B2C}
+.site-header .header-inner{display:flex;align-items:center;flex-wrap:nowrap}
+.site-header .main-nav{align-items:center;flex-wrap:nowrap;white-space:nowrap}
+.site-header .header-actions{align-items:center}
+.member-chat-composer button{
+ min-width:46px!important;width:46px!important;height:46px!important;
+ flex:0 0 46px!important;padding:0!important;border-radius:50%!important;
+ display:grid!important;place-items:center;
+}
+@media(max-width:720px){
+ .public-songs-page{padding:20px 14px 34px}
+ .member-chat-composer button{min-width:46px!important;width:46px!important;height:46px!important;flex-basis:46px!important}
+}

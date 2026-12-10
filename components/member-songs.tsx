@@ -9,7 +9,7 @@ export type ChoirSong={
  audio_url:string|null;sheet_url:string|null;youtube_url:string|null;created_at:string;uploader_name:string;
 };
 
-export default function MemberSongs({songs}:{songs:ChoirSong[]}){
+export default function MemberSongs({songs,showAddLink=true}:{songs:ChoirSong[];showAddLink?:boolean}){
  const [search,setSearch]=useState("");
  const [playingSongId,setPlayingSongId]=useState<string|null>(null);
  const filtered=useMemo(()=>songs.filter(song=>
@@ -22,7 +22,7 @@ export default function MemberSongs({songs}:{songs:ChoirSong[]}){
    <h1>Our songs.</h1>
    <p>Listen, learn the lyrics and access the music shared by choir members.</p>
    <div className="member-songs-summary"><strong>{songs.length}</strong><span>{songs.length===1?"song":"songs"} in the choir library</span></div>
-   <Link className="member-songs-add-link" href="/member/songs">Add a song to the repertoire ↗</Link>
+   {showAddLink&&<Link className="member-songs-add-link" href="/member/songs">Add a song to the repertoire ↗</Link>}
   </header>
   <div className="member-songs-toolbar">
    <label className="member-songs-search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m16 16 5 5"/></svg><input value={search} onChange={event=>setSearch(event.target.value)} placeholder="Search songs, key or voice notes" aria-label="Search choir songs"/></label>
