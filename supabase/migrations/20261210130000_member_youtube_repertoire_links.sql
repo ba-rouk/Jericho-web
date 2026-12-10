@@ -22,7 +22,7 @@ with check (
   and created_by = (select auth.uid())
   and youtube_url is not null
   and length(btrim(youtube_url)) > 0
-  and youtube_url ~* '^https?://(www\\.)?(m\\.|music\\.)?(youtube\\.com|youtu\\.be|youtube-nocookie\\.com)(/|\\?|$)'
+  and youtube_url ~* '^https?://(www[.]|m[.]|music[.]|)?(youtube[.]com|youtu[.]be|youtube-nocookie[.]com)(/|[?]|$)'
   and audio_path is null
   and sheet_path is null
 );
