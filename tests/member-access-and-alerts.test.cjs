@@ -164,7 +164,7 @@ test("member chat lists other active profiles and opens secure direct conversati
   assert.match(chat, /table:"messages",filter:"conversation_id=eq\."/);
   assert.match(chat, /sender_id:currentUserId/);
   assert.match(chat, /member-chat-avatar/);
-  assert.match(styles, /grid-template-columns:\\s*30%\\s+70%/);
+  assert.match(styles, /grid-template-columns:\s*30%\s+70%/);
   assert.match(styles, /member-chat-shell\.is-open \.member-chat-sidebar/);
 });
 
