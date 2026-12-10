@@ -22,7 +22,7 @@ const publicDestinations=[
 ];
 
 const memberDestinations=[
- {href:"/member/overview",label:"Home"},
+ {href:"/",label:"Home"},
  {href:"/gallery",label:"Gallery"},
  {href:"/songs",label:"Songs"},
  {href:"/messages",label:"Chat"},
@@ -89,8 +89,8 @@ export default function SiteHeader(){
    </Link>
    {workspaceRoute&&memberStatus==="active"&&<nav className="desktop-member-nav" aria-label="Member navigation">
     {memberDestinations.map(item=>{
-     const active=item.href==="/member/overview"
-      ?pathname==="/member/overview"||pathname==="/member/dashboard"
+     const active=item.href==="/"
+      ?pathname==="/"
       :item.href==="/songs"
        ?pathname==="/songs"||pathname==="/member/songs"
        :pathname===item.href||pathname.startsWith(item.href+"/");

@@ -80,11 +80,6 @@ export default function MemberChat({currentUserId,initialMembers}:{currentUserId
   return()=>{alive=false;void db.removeChannel(channel);};
  },[conversationId,db]);
 
- useEffect(()=>{
-  document.body.classList.toggle("member-chat-fullscreen",Boolean(selectedMember));
-  return()=>document.body.classList.remove("member-chat-fullscreen");
- },[selectedMember]);
-
  useEffect(()=>{bottomRef.current?.scrollIntoView({behavior:"smooth",block:"end"});},[messages]);
 
  const sendMessage=async(event:FormEvent)=>{
