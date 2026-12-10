@@ -81,7 +81,7 @@ export default function SiteHeader(){
    <nav className="site-menu-panel" id="site-public-navigation" aria-label="Main navigation">
     <span className="site-menu-eyebrow">EXPLORE JERICHO BREAKERS</span>
     {publicDestinations.map(item=>{
-     const active=item.href==="/"?pathname==="/":pathname==="/";
+     const active=item.href==="/"&&pathname==="/";
      return <Link key={item.href} href={item.href} className={active?"site-menu-link is-active":"site-menu-link"} onClick={()=>setMenuOpen(false)}>{item.label}<span aria-hidden="true">↗</span></Link>;
     })}
    </nav>
