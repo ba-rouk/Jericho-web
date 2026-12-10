@@ -22,6 +22,7 @@ export default function SiteHeader(){
  const [memberStatus,setMemberStatus]=useState("");
  const [hasMemberShell,setHasMemberShell]=useState(false);
  const [menuOpen,setMenuOpen]=useState(false);
+ const [workspaceMenuOpen,setWorkspaceMenuOpen]=useState(false);
  const pathname=usePathname();
  const hasWorkspacePath=pathname==="/manager"||pathname.startsWith("/manager/")||pathname.startsWith("/member/");
 
@@ -45,6 +46,7 @@ export default function SiteHeader(){
  },[pathname]);
 
  useEffect(()=>{setMenuOpen(false);},[pathname]);
+ useEffect(()=>{const update=(event:Event)=>setWorkspaceMenuOpen(Boolean((event as CustomEvent<{open?:boolean}>).detail?.open));window.addEventListener("jericho:workspace-menu-state",update);return()=>window.removeEventListener("jericho:workspace-menu-state",update);},[]);
  useEffect(()=>{
   if(!menuOpen)return;
   const onKey=(event:KeyboardEvent)=>{if(event.key==="Escape")setMenuOpen(false);};
@@ -57,7 +59,7 @@ export default function SiteHeader(){
  const toggleMenu=()=>{
   if(workspaceDrawerAvailable){
    setMenuOpen(false);
-   window.dispatchEvent(new CustomEvent("jericho:workspace-menu"));
+   window.dispatchEvent(new CustomEvent("jericho:workspace-menu-toggle"));
   }else{
    setMenuOpen(open=>!open);
   }
@@ -70,7 +72,7 @@ export default function SiteHeader(){
     <span className="brand-copy"><strong>JERICHO BREAKERS</strong><small>BREAKING BARRIERS · BUILDING FAITH</small></span>
    </Link>
    <button type="button" className="menu-toggle workspace-header-menu" onClick={toggleMenu}
-    aria-label="Open navigation menu" aria-expanded={workspaceDrawerAvailable?false:menuOpen}
+    aria-label={(workspaceDrawerAvailable?workspaceMenuOpen:menuOpen)?"Close navigation menu":"Open navigation menu"} aria-expanded={workspaceDrawerAvailable?workspaceMenuOpen:menuOpen}
     aria-controls={workspaceDrawerAvailable?"member-workspace-navigation":"site-public-navigation"}>
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
    </button>
