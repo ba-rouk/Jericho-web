@@ -29,7 +29,7 @@ export default function WorkspaceDrawer({items,role,userLabel,heading="WORKSPACE
  userId?:string;isManager?:boolean;canReceiveAlerts?:boolean;initialAlertsEnabled?:boolean;
 }) {
  const [open,setOpen]=useState(false);
- const [expandedGroups,setExpandedGroups]=useState<string[]>(["MAIN & OVERVIEW"]);
+ const [expandedGroups,setExpandedGroups]=useState<string[]>(["MUSIC & ATTENDANCE"]);
  const [alertsEnabled,setAlertsEnabled]=useState(initialAlertsEnabled);
  const [permissionState,setPermissionState]=useState<"default"|"granted"|"denied">("default");
  const [alertBusy,setAlertBusy]=useState(false);
@@ -44,7 +44,7 @@ export default function WorkspaceDrawer({items,role,userLabel,heading="WORKSPACE
  useEffect(()=>{
   if(!hasAccordion)return;
   const activeGroup=pathname==="/member/notifications"?"ACCOUNT":groups.find(group=>group.items.some(item=>pathname===item.href||pathname.startsWith(item.href+"/")) )?.group;
-  setExpandedGroups([...new Set(["MAIN & OVERVIEW",...(activeGroup?[activeGroup]:[])])]);
+  setExpandedGroups([activeGroup||"MUSIC & ATTENDANCE"]);
  },[hasAccordion,pathname,items]);
  const renderItem=(item:WorkspaceNavItem)=><div className="workspace-nav-entry" key={item.href}><Link href={item.href} aria-current={(activeHref===item.href||(!activeHref&&pathname===item.href))?"page":undefined} onClick={()=>setOpen(false)}><span className="workspace-nav-icon"><NavIcon name={item.icon}/></span><span>{item.label}</span></Link></div>;
  useEffect(()=>{const show=()=>setOpen(true);window.addEventListener("jericho:workspace-menu",show);return()=>window.removeEventListener("jericho:workspace-menu",show)},[]);
@@ -66,12 +66,6 @@ export default function WorkspaceDrawer({items,role,userLabel,heading="WORKSPACE
   <div className={open?"workspace-drawer-backdrop is-open":"workspace-drawer-backdrop"} onClick={()=>setOpen(false)} aria-hidden="true"/>
   <aside id={variant==="member"?"member-workspace-navigation":undefined} className={`workspace-drawer ${variant==="member"?"member-workspace-drawer":""} ${open?"is-open":""}`} aria-label="Workspace navigation" aria-hidden={!open}>
    <div className="workspace-drawer-head"><span>{heading}</span><button type="button" className="workspace-drawer-close" onClick={()=>setOpen(false)} aria-label="Close menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div>
-   {variant==="member"&&<nav className="workspace-public-nav" aria-label="Public site navigation">
-    <Link href="/" onClick={()=>setOpen(false)}>Home</Link>
-    <Link href="/#about" onClick={()=>setOpen(false)}>About</Link>
-    <Link href="/#contact" onClick={()=>setOpen(false)}>Contact</Link>
-    <Link href="/#our-story" onClick={()=>setOpen(false)}>Our Story</Link>
-   </nav>}
    <nav className={hasAccordion?"workspace-drawer-nav has-accordion":"workspace-drawer-nav"}>
     {groups.map(group=>{
      const expanded=expandedGroups.includes(group.group);
