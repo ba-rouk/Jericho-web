@@ -2048,3 +2048,444 @@ body.has-member-notifications-inbox .member-workspace-page .dashboard-welcome p{
  .member-notification-content h3{font-size:18px}
  .member-notification-meta{align-items:flex-start;flex-direction:column}
 }
+
+
+/* Desktop navigation replaces the old header action buttons with five clear destinations. */
+.desktop-member-nav{
+  display:none;
+  flex:1;
+  align-items:center;
+  justify-content:center;
+  gap:clamp(18px,3vw,38px);
+  margin:0 24px;
+}
+.desktop-nav-link{
+  position:relative;
+  display:inline-flex;
+  align-items:center;
+  min-height:42px;
+  color:#53645A;
+  font-size:12px;
+  font-weight:750;
+  letter-spacing:.01em;
+  transition:color .18s ease;
+}
+.desktop-nav-link:hover,.desktop-nav-link.is-active{color:var(--green-deep)}
+.desktop-nav-link.is-active::after{
+  position:absolute;
+  right:0;
+  bottom:3px;
+  left:0;
+  height:2px;
+  border-radius:99px;
+  background:var(--green);
+  content:"";
+}
+.workspace-site-header .header-inner{min-height:74px}
+.workspace-site-header .desktop-member-nav{display:flex!important}
+.workspace-site-header .header-actions{display:flex!important;min-width:40px;margin-left:0}
+.workspace-site-header .menu-toggle{display:none!important}
+body.has-member-messages-page .site-header,
+body.has-member-songs-page .site-header{
+  background:rgba(8,28,21,.97)!important;
+  border-bottom:1px solid rgba(255,255,255,.12)!important;
+}
+body.has-member-messages-page .brand-copy strong,
+body.has-member-messages-page .brand-copy small,
+body.has-member-songs-page .brand-copy strong,
+body.has-member-songs-page .brand-copy small{color:#F4F7F5!important}
+body.has-member-messages-page .desktop-nav-link,
+body.has-member-songs-page .desktop-nav-link{color:#B8C8BE}
+body.has-member-messages-page .desktop-nav-link:hover,
+body.has-member-messages-page .desktop-nav-link.is-active,
+body.has-member-songs-page .desktop-nav-link:hover,
+body.has-member-songs-page .desktop-nav-link.is-active{color:#F4F7F5}
+body.has-member-messages-page .desktop-nav-link.is-active::after,
+body.has-member-songs-page .desktop-nav-link.is-active::after{background:#D4AF37}
+
+/* Direct chat workspace: member list 30%, conversation panel 70%. */
+.member-messages-page{
+  width:min(1480px,calc(100% - 44px));
+  max-width:none;
+  min-height:calc(100dvh - 74px);
+  margin:0 auto;
+  padding:18px 0 28px;
+  display:flex;
+  flex-direction:column;
+  background:#081C15;
+  color:#F4F7F5;
+}
+.member-chat-shell{
+  width:100%;
+  min-height:580px;
+  height:calc(100dvh - 130px);
+  display:grid;
+  grid-template-columns:30% 70%;
+  overflow:hidden;
+  border:1px solid rgba(212,175,55,.2);
+  border-radius:20px;
+  background:#0A2119;
+  box-shadow:0 20px 55px rgba(0,0,0,.2);
+}
+.member-chat-sidebar{
+  min-width:0;
+  min-height:0;
+  display:flex;
+  flex-direction:column;
+  border-right:1px solid rgba(255,255,255,.1);
+  background:#0B241B;
+}
+.member-chat-sidebar-head{
+  display:flex;
+  align-items:flex-end;
+  justify-content:space-between;
+  gap:12px;
+  padding:24px 22px 15px;
+}
+.member-chat-kicker,.member-songs-kicker{
+  display:block;
+  color:#D4AF37;
+  font-size:9px;
+  font-weight:850;
+  letter-spacing:.16em;
+}
+.member-chat-sidebar-head h1{
+  margin:8px 0 0;
+  color:#F4F7F5;
+  font-family:var(--font-editorial,Georgia,serif);
+  font-size:31px;
+  font-weight:500;
+  letter-spacing:-.045em;
+}
+.member-chat-count{
+  padding:6px 9px;
+  border:1px solid rgba(212,175,55,.24);
+  border-radius:999px;
+  color:#E5CC7B;
+  font-size:10px;
+  font-weight:750;
+  white-space:nowrap;
+}
+.member-chat-search,.member-songs-search{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  min-height:43px;
+  margin:0 17px 14px;
+  padding:0 13px;
+  border:1px solid rgba(255,255,255,.11);
+  border-radius:12px;
+  background:#102D22;
+}
+.member-chat-search svg,.member-songs-search svg{
+  width:18px;
+  height:18px;
+  flex:0 0 18px;
+  fill:none;
+  stroke:#9FB3A6;
+  stroke-width:1.8;
+  stroke-linecap:round;
+}
+.member-chat-search input,.member-songs-search input{
+  width:100%;
+  min-width:0;
+  height:40px;
+  border:0;
+  outline:0;
+  color:#F4F7F5;
+  background:transparent;
+  font:inherit;
+  font-size:12px;
+}
+.member-chat-search input::placeholder,.member-songs-search input::placeholder{color:#91A79A}
+.member-chat-contacts{
+  min-height:0;
+  flex:1;
+  overflow:auto;
+  padding:0 9px 10px;
+}
+.member-chat-contact{
+  width:100%;
+  min-height:76px;
+  display:flex;
+  align-items:center;
+  gap:12px;
+  padding:10px 11px;
+  border:0;
+  border-bottom:1px solid rgba(255,255,255,.07);
+  border-radius:12px;
+  color:#F4F7F5;
+  background:transparent;
+  text-align:left;
+  cursor:pointer;
+  transition:background .16s ease;
+}
+.member-chat-contact:hover,.member-chat-contact.is-selected{background:rgba(212,175,55,.11)}
+.member-chat-avatar{
+  width:50px;
+  height:50px;
+  flex:0 0 50px;
+  display:grid;
+  place-items:center;
+  overflow:hidden;
+  border:1px solid rgba(212,175,55,.32);
+  border-radius:50%;
+  color:#E8D18A;
+  background:#173D2D;
+  font-size:13px;
+  font-weight:850;
+}
+.member-chat-avatar img{width:100%;height:100%;object-fit:cover}
+.member-chat-avatar.avatar-small{width:42px;height:42px;flex-basis:42px}
+.member-chat-contact-copy{min-width:0;flex:1;display:flex;flex-direction:column;gap:5px}
+.member-chat-contact-copy strong{
+  overflow:hidden;
+  color:#F4F7F5;
+  font-size:12px;
+  font-weight:750;
+  text-overflow:ellipsis;
+  white-space:nowrap;
+}
+.member-chat-contact-copy small{color:#A3B8AE;font-size:10px;text-transform:capitalize}
+.member-chat-contact-arrow{color:#D4AF37;font-size:24px;line-height:1}
+.member-chat-list-empty{padding:20px 12px;color:#A3B8AE;font-size:12px;line-height:1.7}
+.member-chat-sidebar-foot{
+  padding:14px 17px;
+  border-top:1px solid rgba(255,255,255,.08);
+  color:#8FA69A;
+  font-size:10px;
+  line-height:1.6;
+}
+.member-chat-panel{
+  min-width:0;
+  min-height:0;
+  display:flex;
+  flex-direction:column;
+  position:relative;
+  background:linear-gradient(180deg,#0B241B,#081C15);
+}
+.member-chat-thread-head{
+  min-height:75px;
+  display:flex;
+  align-items:center;
+  gap:12px;
+  padding:12px 22px;
+  border-bottom:1px solid rgba(255,255,255,.1);
+  background:rgba(14,42,32,.68);
+}
+.member-chat-thread-head>div{min-width:0}
+.member-chat-thread-head strong{display:block;overflow:hidden;color:#F4F7F5;font-size:13px;font-weight:800;text-overflow:ellipsis;white-space:nowrap}
+.member-chat-thread-head small{display:block;margin-top:4px;color:#A3B8AE;font-size:10px}
+.member-chat-back{display:none}
+.member-chat-messages{
+  min-height:0;
+  flex:1;
+  display:flex;
+  flex-direction:column;
+  gap:12px;
+  overflow:auto;
+  padding:24px clamp(16px,3vw,40px);
+}
+.member-chat-loading{margin:auto;color:#A3B8AE;font-size:12px}
+.member-chat-first-message{
+  margin:auto;
+  display:grid;
+  justify-items:center;
+  gap:8px;
+  padding:25px;
+  text-align:center;
+}
+.member-chat-first-message>span{color:#D4AF37;font-size:25px}
+.member-chat-first-message strong{color:#F4F7F5;font-size:15px}
+.member-chat-first-message p{margin:0;color:#A3B8AE;font-size:11px}
+.member-chat-message-row{max-width:min(76%,620px);display:flex;flex-direction:column;align-self:flex-start;gap:5px}
+.member-chat-message-row.own-message{align-self:flex-end;align-items:flex-end}
+.member-chat-bubble{
+  padding:12px 15px;
+  border:1px solid rgba(255,255,255,.1);
+  border-radius:16px 16px 16px 5px;
+  color:#EAF0EC;
+  background:#15382A;
+  font-size:13px;
+  line-height:1.7;
+  white-space:pre-wrap;
+  overflow-wrap:anywhere;
+}
+.member-chat-message-row.own-message .member-chat-bubble{
+  border-color:rgba(212,175,55,.25);
+  border-radius:16px 16px 5px 16px;
+  color:#10251B;
+  background:#D4AF37;
+}
+.member-chat-message-row time{padding:0 4px;color:#849A8E;font-size:9px}
+.member-chat-error{margin:0 18px 10px;color:#FFB5B5;font-size:11px}
+.member-chat-composer{
+  display:flex;
+  align-items:center;
+  gap:10px;
+  padding:14px 18px;
+  border-top:1px solid rgba(255,255,255,.1);
+  background:#0E2A20;
+}
+.member-chat-composer input{
+  min-width:0;
+  flex:1;
+  height:46px;
+  padding:0 15px;
+  border:1px solid rgba(255,255,255,.12);
+  border-radius:999px;
+  outline:0;
+  color:#F4F7F5;
+  background:#081C15;
+  font:inherit;
+  font-size:12px;
+}
+.member-chat-composer input::placeholder{color:#8FA69A}
+.member-chat-composer button{
+  width:44px;
+  height:44px;
+  flex:0 0 44px;
+  display:grid;
+  place-items:center;
+  border:0;
+  border-radius:50%;
+  color:#081C15;
+  background:#D4AF37;
+  cursor:pointer;
+}
+.member-chat-composer button:disabled{opacity:.45;cursor:not-allowed}
+.member-chat-composer button svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.member-chat-welcome{
+  width:min(510px,calc(100% - 40px));
+  margin:auto;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  text-align:center;
+}
+.member-chat-welcome-icon{
+  width:70px;height:70px;display:grid;place-items:center;margin-bottom:24px;
+  border:1px solid rgba(212,175,55,.3);border-radius:50%;color:#D4AF37;background:rgba(212,175,55,.08)
+}
+.member-chat-welcome-icon svg{width:30px;height:30px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.member-chat-welcome h2{margin:10px 0;color:#F4F7F5;font-family:var(--font-editorial,Georgia,serif);font-size:clamp(26px,3vw,38px);font-weight:500;letter-spacing:-.04em}
+.member-chat-welcome p{max-width:380px;margin:4px 0 0;color:#A3B8AE;font-size:12px;line-height:1.85}
+.member-chat-restricted{
+  width:min(620px,100%);margin:80px auto;padding:42px 30px;
+  border:1px solid rgba(212,175,55,.2);border-radius:20px;background:#0E2A20;color:#F4F7F5;text-align:center;
+}
+.member-chat-restricted h1{margin:12px 0;color:#F4F7F5;font-family:var(--font-editorial,Georgia,serif);font-size:36px;font-weight:500}
+.member-chat-restricted p{color:#B8C8BE;font-size:13px;line-height:1.8}
+.member-chat-restricted a{display:inline-flex;margin-top:12px;padding:10px 16px;border-radius:999px;color:#081C15;background:#D4AF37;font-size:11px;font-weight:800}
+
+/* Songs library — signed member-only repertoire with audio, lyrics and sheet music. */
+.member-songs-page{
+  min-height:calc(100dvh - 74px);
+  padding:40px 24px 70px;
+  color:#F4F7F5;
+  background:#081C15;
+}
+.member-songs-container{width:min(1160px,100%);margin:0 auto}
+.member-songs-hero{
+  position:relative;
+  overflow:hidden;
+  padding:42px 44px;
+  border:1px solid rgba(212,175,55,.21);
+  border-radius:22px;
+  background:radial-gradient(circle at 90% 15%,rgba(212,175,55,.15),transparent 37%),linear-gradient(125deg,#0E2A20,#0A2119);
+}
+.member-songs-hero h1{margin:13px 0 8px;color:#F4F7F5;font-family:var(--font-editorial,Georgia,serif);font-size:clamp(43px,6vw,68px);font-weight:500;letter-spacing:-.06em;line-height:1}
+.member-songs-hero p{margin:0;color:#AFC1B5;font-size:13px;line-height:1.8}
+.member-songs-summary{display:flex;align-items:baseline;gap:8px;margin-top:28px;color:#AFC1B5;font-size:11px}
+.member-songs-summary strong{color:#D4AF37;font-size:27px;font-weight:750}
+.member-songs-toolbar{display:flex;align-items:center;justify-content:space-between;gap:14px;margin:26px 0 16px}
+.member-songs-search{width:min(440px,100%);margin:0;background:#0E2A20}
+.member-songs-toolbar>span{color:#91A79A;font-size:10px}
+.member-songs-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.member-song-card{
+  min-width:0;
+  display:flex;
+  flex-direction:column;
+  padding:24px;
+  border:1px solid rgba(255,255,255,.1);
+  border-radius:18px;
+  color:#F4F7F5;
+  background:#0E2A20;
+  box-shadow:0 14px 36px rgba(0,0,0,.12);
+}
+.member-song-card-top{display:flex;align-items:center;justify-content:space-between}
+.member-song-number{color:#A3B8AE;font-size:10px;font-weight:850;letter-spacing:.12em}
+.member-song-note{color:#D4AF37;font-size:23px}
+.member-song-card h2{margin:13px 0 10px;color:#F4F7F5;font-family:var(--font-editorial,Georgia,serif);font-size:26px;font-weight:500;letter-spacing:-.035em}
+.member-song-meta{display:flex;flex-wrap:wrap;gap:7px;margin:0 0 17px}
+.member-song-meta span{padding:6px 9px;border:1px solid rgba(212,175,55,.22);border-radius:999px;color:#E3CA7D;font-size:9px;font-weight:750}
+.member-song-card audio{width:100%;height:42px;margin:4px 0 12px}
+.member-song-no-audio{margin:5px 0 14px;color:#91A79A;font-size:11px}
+.member-song-voice-notes{margin:0 0 12px;color:#BDCCC2;font-size:11px;line-height:1.7}
+.member-song-lyrics{margin:0 0 16px;border-top:1px solid rgba(255,255,255,.08);border-bottom:1px solid rgba(255,255,255,.08)}
+.member-song-lyrics summary{padding:12px 0;color:#E4CB7A;font-size:11px;font-weight:800;cursor:pointer}
+.member-song-lyrics p{margin:0 0 14px;color:#C3D0C7;font-size:12px;line-height:1.85;white-space:pre-wrap}
+.member-song-card-footer{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:auto;padding-top:14px;color:#91A79A;font-size:9px}
+.member-song-card-footer strong{color:#D9E2DC;font-weight:750}
+.member-song-card-footer a{color:#E5CC7B;font-size:10px;font-weight:800;white-space:nowrap}
+.member-songs-empty,.member-songs-restricted{
+  display:grid;justify-items:center;gap:10px;margin:24px 0;padding:48px 22px;
+  border:1px solid rgba(212,175,55,.18);border-radius:18px;background:#0E2A20;text-align:center;
+}
+.member-songs-empty>span{color:#D4AF37;font-size:30px}
+.member-songs-empty h2,.member-songs-restricted h1{margin:4px 0;color:#F4F7F5;font-family:var(--font-editorial,Georgia,serif);font-size:28px;font-weight:500}
+.member-songs-empty p,.member-songs-restricted p{margin:0;color:#AFC1B5;font-size:12px;line-height:1.8}
+.member-songs-restricted a{margin-top:8px;color:#E5CC7B;font-size:11px;font-weight:800}
+
+@media(min-width:721px){
+  .desktop-member-nav{display:flex}
+  .site-header .header-actions{display:flex;min-width:36px}
+  .workspace-site-header .desktop-member-nav{display:flex!important}
+  .workspace-site-header .header-actions{display:flex!important}
+  .member-chat-back{display:none!important}
+}
+@media(max-width:720px){
+  .desktop-member-nav{display:none!important}
+  .site-header .header-actions,.workspace-site-header .header-actions{display:none!important}
+  .site-header .header-inner{min-height:64px;width:calc(100% - 32px);gap:10px}
+  .mobile-dock{grid-template-columns:repeat(5,minmax(0,1fr))!important}
+  .dock-item{font-size:8px;gap:3px}
+  .dock-item svg{width:18px;height:18px}
+  .member-messages-page{
+    width:100%;min-height:calc(100dvh - 150px);height:calc(100dvh - 150px);
+    padding:10px 10px 14px;
+  }
+  .member-chat-shell{
+    min-height:0;height:100%;grid-template-columns:minmax(0,1fr);
+    border-radius:16px;
+  }
+  .member-chat-shell:not(.is-open) .member-chat-panel{display:none}
+  .member-chat-shell.is-open .member-chat-sidebar{display:none}
+  .member-chat-shell.is-open .member-chat-panel{display:flex}
+  .member-chat-sidebar-head{padding:19px 16px 13px}
+  .member-chat-sidebar-head h1{font-size:27px}
+  .member-chat-search{margin:0 12px 10px}
+  .member-chat-contacts{padding:0 7px 8px}
+  .member-chat-contact{min-height:72px}
+  .member-chat-avatar{width:46px;height:46px;flex-basis:46px}
+  .member-chat-thread-head{min-height:64px;padding:9px 13px}
+  .member-chat-back{
+    width:34px;height:34px;display:grid;place-items:center;flex:0 0 34px;
+    border:0;border-radius:50%;color:#F4F7F5;background:#173D2D;font-size:26px;line-height:1;
+  }
+  .member-chat-messages{padding:16px 13px;gap:10px}
+  .member-chat-message-row{max-width:88%}
+  .member-chat-composer{padding:10px}
+  .member-chat-composer input{height:43px;font-size:12px}
+  .member-chat-composer button{width:41px;height:41px;flex-basis:41px}
+  .member-chat-restricted{margin:35px auto;padding:30px 20px}
+  .member-songs-page{min-height:calc(100dvh - 150px);padding:20px 14px 34px}
+  .member-songs-hero{padding:28px 22px;border-radius:18px}
+  .member-songs-hero h1{font-size:44px}
+  .member-songs-grid{grid-template-columns:minmax(0,1fr);gap:12px}
+  .member-song-card{padding:19px}
+  .member-song-card h2{font-size:23px}
+  .member-song-card-footer{align-items:flex-start;flex-direction:column}
+  .member-songs-toolbar{align-items:flex-start;flex-direction:column}
+  .member-songs-search{width:100%}
+}
