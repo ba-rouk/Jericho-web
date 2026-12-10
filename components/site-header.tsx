@@ -18,10 +18,11 @@ const publicDestinations=[
  {href:"/#our-story",label:"Our Story"},
 ];
 
+// Keep these destinations aligned with the approved-member mobile navigation.
 const memberQuickDestinations=[
  {href:"/member/overview",label:"Home"},
- {href:"/songs",label:"Songs"},
  {href:"/member/gallery",label:"Gallery"},
+ {href:"/member/songs",label:"Song"},
  {href:"/messages",label:"Chat"},
  {href:"/member/profile",label:"Profile"},
 ];
@@ -86,8 +87,8 @@ export default function SiteHeader(){
    </button>
    {workspaceDrawerAvailable&&<nav className="desktop-member-nav" aria-label="Member quick navigation">
     {memberQuickDestinations.map(item=>{
-     const active=pathname===item.href||(item.href==="/member/overview"&&pathname==="/member/dashboard");
-     return <Link key={item.href} href={item.href} aria-current={active?"page":undefined}>{item.label}</Link>;
+     const active=pathname===item.href||(item.href==="/member/overview"&&(pathname==="/member/dashboard"||pathname==="/member/overview"))||(item.href==="/member/songs"&&pathname==="/songs");
+     return <Link key={item.href} className="desktop-nav-link" href={item.href} aria-current={active?"page":undefined}>{item.label}</Link>;
     })}
    </nav>}
    <div className="header-actions"><MemberNotificationBell/></div>
@@ -98,7 +99,7 @@ export default function SiteHeader(){
     <span className="site-menu-eyebrow">EXPLORE JERICHO BREAKERS</span>
     {publicDestinations.map(item=>{
      const active=item.href==="/"&&pathname==="/";
-     return <Link key={item.href} href={item.href} className={active?"site-menu-link is-active":"site-menu-link"} onClick={()=>setMenuOpen(false)}>{item.label}<span aria-hidden="true">↗</span></Link>;
+     return <Link key={item.href} href={item.href} className={active?"site-menu-link is-active":"site-menu-link"} onClick={()=>setMenuOpen(false)}>{item.label}</Link>;
     })}
    </nav>
   </>}
