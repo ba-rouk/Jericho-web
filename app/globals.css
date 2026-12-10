@@ -3433,3 +3433,43 @@ body.has-member-layout-shell .member-profile-header-link{
 @media (prefers-reduced-motion:reduce){
  .member-chat-message-actions{transition:none!important;transform:none!important}
 }
+
+
+/* Give the mobile navigation dock balanced side insets and center its icons vertically. */
+@media (max-width:720px) {
+ .mobile-dock {
+  left:14px!important;
+  right:14px!important;
+  width:auto!important;
+  max-width:520px!important;
+  padding:5px 12px!important;
+  align-items:center!important;
+  align-content:center!important;
+ }
+ .mobile-dock .dock-item {
+  display:grid!important;
+  place-items:center!important;
+  align-self:center!important;
+  justify-self:center!important;
+  width:100%!important;
+  min-height:42px!important;
+  height:42px!important;
+  padding:0!important;
+  margin:0!important;
+ }
+ .mobile-dock .dock-icon-wrap {
+  display:grid!important;
+  place-items:center!important;
+  align-self:center!important;
+  justify-self:center!important;
+  width:30px!important;
+  height:30px!important;
+  margin:0!important;
+ }
+ .mobile-dock .dock-icon-wrap>svg {
+  display:block!important;
+  width:20px!important;
+  height:20px!important;
+  margin:auto!important;
+ }
+}
