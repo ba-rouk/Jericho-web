@@ -3300,18 +3300,8 @@ body.has-member-layout-shell .member-profile-header-link{
  .site-header .header-inner { min-height:58px!important; }
  .desktop-member-nav .desktop-nav-link {
   min-height:34px!important;
-  padding:0 10px!important;
-  font-size:0!important;
-  gap:0!important;
- }
- .desktop-member-nav .desktop-nav-link::before {
-  content:"";
-  display:block;
-  width:7px;height:7px;border-radius:50%;
-  background:currentColor;opacity:.72;
- }
- .desktop-member-nav .desktop-nav-link[aria-current="page"]::before {
-  width:9px;height:9px;opacity:1;
+  padding:0 9px!important;
+  font-size:11px!important;
  }
  .member-messages-page {
   width:min(1600px,calc(100% - 40px))!important;
