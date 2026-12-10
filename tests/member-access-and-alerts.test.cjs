@@ -135,3 +135,46 @@ test("mobile browser theme styling avoids CSS :has and targets older Samsung and
   assert.ok(packageJson.browserslist.includes("and_chr >= 87"));
   assert.ok(packageJson.browserslist.includes("ios_saf >= 14"));
 });
+
+
+test("all approved members can view Songs while visitors and pending applicants cannot", () => {
+  assert.equal(canAccessWorkspaceSection("songs", ["singer"], "active"), true);
+  assert.equal(canAccessWorkspaceSection("songs", [], "active"), true);
+  assert.equal(canAccessWorkspaceSection("songs", ["visitor"], "visitor"), false);
+  assert.equal(canAccessWorkspaceSection("songs", ["singer"], "pending"), false);
+});
+
+test("desktop navigation and mobile dock include Home, Gallery, Chat, Songs and Profile", () => {
+  const header = fs.readFileSync(path.join(__dirname, "../components/site-header.tsx"), "utf8");
+  const dock = fs.readFileSync(path.join(__dirname, "../components/mobile-dock.tsx"), "utf8");
+  for (const [href,label] of [["/","Home"],["/gallery","Gallery"],["/messages","Chat"],["/songs","Songs"],["/profile","Profile"]]) {
+    assert.ok(header.includes('href:"' + href + '"') || header.includes('href:"' + href + '"'));
+    assert.ok(dock.includes('href:"' + href + '"'));
+    assert.ok(header.includes('label:"' + label + '"'));
+    assert.ok(dock.includes('label:"' + label + '"'));
+  }
+});
+
+test("member chat lists other active profiles and opens secure direct conversations", () => {
+  const page = fs.readFileSync(path.join(__dirname, "../app/messages/page.tsx"), "utf8");
+  const chat = fs.readFileSync(path.join(__dirname, "../components/member-chat.tsx"), "utf8");
+  const styles = fs.readFileSync(path.join(__dirname, "../app/globals.css"), "utf8");
+  assert.match(page, /eq\("member_status","active"\)\.neq\("id",user\.id\)/);
+  assert.match(chat, /rpc\("get_or_create_direct_conversation"/);
+  assert.match(chat, /table:"messages",filter:"conversation_id=eq\."/);
+  assert.match(chat, /sender_id:currentUserId/);
+  assert.match(chat, /member-chat-avatar/);
+  assert.match(styles, /grid-template-columns:minmax\(0,30%\)\s+minmax\(0,70%\)/);
+  assert.match(styles, /member-chat-shell\.is-open \.member-chat-sidebar/);
+});
+
+test("Songs page reads the private choir repertoire and labels the uploader", () => {
+  const page = fs.readFileSync(path.join(__dirname, "../app/songs/page.tsx"), "utf8");
+  const songs = fs.readFileSync(path.join(__dirname, "../components/member-songs.tsx"), "utf8");
+  assert.match(page, /from\("choir_songs"\)/);
+  assert.match(page, /createSignedUrl/);
+  assert.match(page, /uploader_name/);
+  assert.match(songs, /Added by/);
+  assert.match(songs, /<audio controls/);
+  assert.match(songs, /View lyrics/);
+});
