@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import {usePathname} from "next/navigation";
-import {useEffect,useMemo,useState} from "react";
+import {useEffect,useState} from "react";
 import {createClient} from "@/lib/supabase/client";
 
 const items=[
@@ -34,7 +34,7 @@ export default function MobileDock(){
   window.addEventListener("jericho:chat-unread-refresh",onRefresh);
   document.addEventListener("visibilitychange",onVisibility);
   return()=>{cancelled=true;window.removeEventListener("jericho:chat-unread-refresh",onRefresh);document.removeEventListener("visibilitychange",onVisibility);if(channel)void db.removeChannel(channel);};
- },[db]);
+ },[]);
  return <nav className="mobile-dock" aria-label="Quick navigation">{items.map(item=>{
   const active=item.href==="/"
    ?pathname==="/"||pathname==="/member/dashboard"||pathname==="/member/overview"
