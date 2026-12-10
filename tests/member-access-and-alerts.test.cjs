@@ -208,14 +208,17 @@ test("member chat lists other active profiles and opens secure direct conversati
   assert.match(styles, /member-chat-shell\.is-open \.member-chat-sidebar/);
 });
 
-test("Songs page reads the private choir repertoire and labels the uploader", () => {
+test("Songs page exposes the safe public repertoire without authentication or private storage paths", () => {
   const page = fs.readFileSync(path.join(__dirname, "../app/songs/page.tsx"), "utf8");
   const songs = fs.readFileSync(path.join(__dirname, "../components/member-songs.tsx"), "utf8");
-  assert.match(page, /from\("choir_songs"\)/);
-  assert.match(page, /createSignedUrl/);
-  assert.match(page, /uploader_name/);
+  const migration = fs.readFileSync(path.join(__dirname, "../supabase/migrations/20261210121244_public_song_library_and_grants.sql"), "utf8");
+  assert.match(page, /from\("public_choir_songs"\)/);
+  assert.doesNotMatch(page, /auth\.getUser|createSignedUrl|audio_path|sheet_path/);
+  assert.match(page, /showAddLink=\{false\}/);
+  assert.match(migration, /create or replace view public\.public_choir_songs/);
+  assert.match(migration, /grant select on public\.public_choir_songs to anon, authenticated/);
+  assert.match(migration, /grant select, insert, update, delete on table public\.choir_songs to authenticated/);
   assert.match(songs, /Added by/);
-  assert.match(songs, /<audio controls/);
   assert.match(songs, /View lyrics/);
 });
 
@@ -231,24 +234,26 @@ test("YouTube URLs are normalized and only supported YouTube video URLs are acce
   assert.match(getYouTubeEmbedUrl("dQw4w9WgXcQ"), /youtube-nocookie\.com\/embed\/dQw4w9WgXcQ\?autoplay=1/);
 });
 
-test("active members can submit YouTube-only songs and view playback cards", () => {
+test("active members can submit YouTube-only songs from the member repertoire workflow", () => {
   const manager = fs.readFileSync(path.join(__dirname, "../components/member-workspace-tools.tsx"), "utf8");
   const songs = fs.readFileSync(path.join(__dirname, "../components/member-songs.tsx"), "utf8");
   const page = fs.readFileSync(path.join(__dirname, "../app/songs/page.tsx"), "utf8");
-  const migration = fs.readFileSync(path.join(__dirname, "../supabase/migrations/20261210130000_member_youtube_repertoire_links.sql"), "utf8");
+  const policyMigration = fs.readFileSync(path.join(__dirname, "../supabase/migrations/20261210130000_member_youtube_repertoire_links.sql"), "utf8");
+  const grantsMigration = fs.readFileSync(path.join(__dirname, "../supabase/migrations/20261210121244_public_song_library_and_grants.sql"), "utf8");
   assert.match(manager, /const canSubmitSongLink=section==="songs"/);
   assert.match(manager, /field\("YouTube link"/);
   assert.match(manager, /getYouTubeVideoId\(youtubeUrl\)/);
   assert.match(manager, /youtube_url:youtubeUrl\.trim\(\)\|\|null/);
+  assert.match(manager, /insert\(\{\.\.\.song,[\s\S]*?\}\)\.select\("id"\)\.single\(\)/);
   assert.match(songs, /member-song-cover/);
   assert.match(songs, /Play here/);
   assert.match(songs, /onDoubleClick=/);
   assert.match(songs, /getYouTubeEmbedUrl/);
-  assert.match(page, /youtube_url/);
-  assert.match(page, /WorkspaceDrawer/);
-  assert.match(migration, /Active members submit YouTube songs/);
-  assert.match(migration, /audio_path is null/);
-  assert.match(migration, /sheet_path is null/);
+  assert.match(page, /public_choir_songs/);
+  assert.match(policyMigration, /Active members submit YouTube songs/);
+  assert.match(policyMigration, /audio_path is null/);
+  assert.match(policyMigration, /sheet_path is null/);
+  assert.match(grantsMigration, /grant select, insert, update, delete/);
 });
 
 test("gallery uploads resize and encode every image before parallel storage upload with progress feedback", () => {
