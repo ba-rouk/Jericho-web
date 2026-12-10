@@ -136,7 +136,7 @@ export default function MemberWorkspaceTools({section,userId,roles,initialName}:
     if(file){const {data:old}=await db.from("choir_songs").select("audio_path,sheet_path").eq("id",editId).maybeSingle();const oldPath=file.type.startsWith("audio/")?old?.audio_path:old?.sheet_path;result=await db.from("choir_songs").update(song).eq("id",editId);if(!result.error&&oldPath)await db.storage.from("jericho-music").remove([oldPath]);}
     else result=await db.from("choir_songs").update(song).eq("id",editId);
    }else result=await db.from("choir_songs").insert({...song,audio_path:song.audio_path||null,sheet_path:song.sheet_path||null,created_by:userId});
-  }  }else if(section==="schedule"){
+  }else if(section==="schedule"){
    const rehearsal={title:title.trim()||"Choir rehearsal",starts_at:new Date(date+"T"+time).toISOString(),venue,focus_songs:body.split(",").map(x=>x.trim()).filter(Boolean),notes};result=editId?await db.from("rehearsals").update(rehearsal).eq("id",editId):await db.from("rehearsals").insert({...rehearsal,created_by:userId});
   }else if(section==="announcements"){
    const paymentOnly=roles.includes("treasurer")&&!roles.some(x=>["manager","vice_chairperson","secretary","music_director","publicity_media","events_logistics","chaplain"].includes(x));
