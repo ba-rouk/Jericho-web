@@ -116,7 +116,10 @@ test("overview has no inline inbox and the header bell links to notifications", 
   assert.match(bell, /eq\("recipient_id",user\.id\)/);
   const drawer = fs.readFileSync(path.join(__dirname, "../components/workspace-drawer.tsx"), "utf8");
   assert.match(drawer, /WORKSPACE_NAV_GROUPS\.map/);
-  assert.match(drawer, /MAIN & OVERVIEW/);
+  assert.match(drawer, /MUSIC & ATTENDANCE/);
+  assert.match(drawer, /COMMUNICATION & CONTENT/);
+  assert.match(drawer, /FINANCE & OPERATIONS/);
+  assert.match(drawer, /ACCOUNT/);
   assert.doesNotMatch(layout, /<ManagerApplicationAlerts/);
 });
 
@@ -155,13 +158,16 @@ test("responsive header provides the four public links and a notification contro
   for (const [href,label] of [["/","Home"],["/#about","About"],["/#contact","Contact"],["/#our-story","Our Story"]]) {
     assert.ok(header.includes('href:"' + href + '"'));
     assert.ok(header.includes('label:"' + label + '"'));
-    assert.ok(drawer.includes('href="' + href + '"') || drawer.includes('href="' + href + '"'));
   }
   assert.match(header, /workspace-header-menu/);
   assert.match(header, /MemberNotificationBell/);
   assert.match(header, /jericho:workspace-menu/);
+  assert.match(header, /memberStatus==="active"/);
+  assert.match(header, /!workspaceDrawerAvailable&&menuOpen/);
   assert.match(drawer, /member-workspace-navigation/);
   assert.doesNotMatch(drawer, /workspace-public-nav/);
+  assert.doesNotMatch(drawer, /Home<\\/Link>|About<\\/Link>|Contact<\\/Link>|Our Story<\\/Link>/);
+  assert.match(layout, /profile\\.member_status==="active"&&<WorkspaceDrawer/);
   assert.match(header, /memberStatus==="active"/);
   assert.match(header, /!workspaceDrawerAvailable&&menuOpen/);
   assert.match(layout, /profile\.member_status==="active"&&<WorkspaceDrawer/);
