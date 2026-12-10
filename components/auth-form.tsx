@@ -2,6 +2,7 @@
 import { FormEvent, useState } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
+import PasswordField from "@/components/password-field";
 
 const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://jerichobreakers.onrender.com";
 
@@ -52,7 +53,7 @@ export default function AuthForm({mode}:{mode:"public"|"member"|"signup"}) {
     <form onSubmit={submit}>
       {mode==="signup" && <label className="field-label">Full name<input className="form-field" required autoComplete="name" value={fullName} onChange={e=>setFullName(e.target.value)} /></label>}
       <label className="field-label">Email address<input className="form-field" required type="email" autoComplete="email" value={email} onChange={e=>setEmail(e.target.value)} placeholder="you@example.com"/></label>
-      <label className="field-label">Password<input className="form-field" required type="password" minLength={8} autoComplete={mode==="signup"?"new-password":"current-password"} value={password} onChange={e=>setPassword(e.target.value)} placeholder={mode==="signup"?"At least 8 characters":"Enter your password"}/></label>
+      <PasswordField label="Password" value={password} onChange={setPassword} required minLength={8} autoComplete={mode==="signup"?"new-password":"current-password"} placeholder={mode==="signup"?"At least 8 characters":"Enter your password"}/>
       <button className="button button-primary button-full" disabled={busy}>{busy?"Please wait…":mode==="signup"?"Create public account":"Sign in"}</button>
     </form>
     <div className="form-divider"><span>OR</span></div>

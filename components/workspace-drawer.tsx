@@ -48,6 +48,8 @@ export default function WorkspaceDrawer({items,role,userLabel,heading="WORKSPACE
  },[hasAccordion,pathname,items]);
  const renderItem=(item:WorkspaceNavItem)=><div className="workspace-nav-entry" key={item.href}><Link href={item.href} aria-current={(activeHref===item.href||(!activeHref&&pathname===item.href))?"page":undefined} onClick={()=>setOpen(false)}><span className="workspace-nav-icon"><NavIcon name={item.icon}/></span><span>{item.label}</span></Link></div>;
  useEffect(()=>{const show=()=>setOpen(true);window.addEventListener("jericho:workspace-menu",show);return()=>window.removeEventListener("jericho:workspace-menu",show)},[]);
+ useEffect(()=>{const toggle=()=>setOpen(current=>!current);window.addEventListener("jericho:workspace-menu-toggle",toggle);return()=>window.removeEventListener("jericho:workspace-menu-toggle",toggle)},[]);
+ useEffect(()=>{window.dispatchEvent(new CustomEvent("jericho:workspace-menu-state",{detail:{open}}));},[open]);
  useEffect(()=>{const update=(event:Event)=>{const detail=(event as CustomEvent<{enabled?:boolean}>).detail;setAlertsEnabled(Boolean(detail?.enabled));};window.addEventListener("jericho:alerts-updated",update);return()=>window.removeEventListener("jericho:alerts-updated",update)},[]);
  useEffect(()=>{if(!canReceiveAlerts||!("Notification" in window)){setPermissionState("denied");return;}setPermissionState(Notification.permission);},[canReceiveAlerts]);
  useEffect(()=>{if(!open)return;const onKey=(e:KeyboardEvent)=>{if(e.key==="Escape")setOpen(false)};document.addEventListener("keydown",onKey);document.body.style.overflow="hidden";return()=>{document.removeEventListener("keydown",onKey);document.body.style.overflow=""}},[open]);
@@ -62,8 +64,14 @@ export default function WorkspaceDrawer({items,role,userLabel,heading="WORKSPACE
  const signOut=async()=>{await supabase.auth.signOut();router.replace("/member");router.refresh()};
  return <>
   <div className={open?"workspace-drawer-backdrop is-open":"workspace-drawer-backdrop"} onClick={()=>setOpen(false)} aria-hidden="true"/>
-  <aside className={`workspace-drawer ${variant==="member"?"member-workspace-drawer":""} ${open?"is-open":""}`} aria-label="Workspace navigation" aria-hidden={!open}>
+  <aside id={variant==="member"?"member-workspace-navigation":undefined} className={`workspace-drawer ${variant==="member"?"member-workspace-drawer":""} ${open?"is-open":""}`} aria-label="Workspace navigation" aria-hidden={!open}>
    <div className="workspace-drawer-head"><span>{heading}</span><button type="button" className="workspace-drawer-close" onClick={()=>setOpen(false)} aria-label="Close menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div>
+   {variant==="member"&&<nav className="workspace-public-nav" aria-label="Public site navigation">
+    <Link href="/" onClick={()=>setOpen(false)}>Home</Link>
+    <Link href="/#about" onClick={()=>setOpen(false)}>About</Link>
+    <Link href="/#contact" onClick={()=>setOpen(false)}>Contact</Link>
+    <Link href="/#our-story" onClick={()=>setOpen(false)}>Our Story</Link>
+   </nav>}
    <nav className={hasAccordion?"workspace-drawer-nav has-accordion":"workspace-drawer-nav"}>
     {groups.map(group=>{
      const expanded=expandedGroups.includes(group.group);
