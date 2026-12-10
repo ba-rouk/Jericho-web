@@ -16,10 +16,9 @@ export default async function MemberLayout({children}:{children:React.ReactNode}
  if(isManagerAccount(user.email)&&!roleNames.includes("manager"))roleNames.push("manager");
  const roleLabel=[...new Set([...(roles?.map(r=>r.choir_roles?.[0]?.display_name||r.role_name.replaceAll("_"," "))??[]),...(Array.isArray(profile.roles)?profile.roles.map((role:string)=>role==="manager"?"Chairperson":role.replaceAll("_"," ")):[])])].join(" · ")||(profile.member_status==="visitor"?"Visitor":profile.member_status==="pending"?"Pending approval":"Unassigned");
  const canReviewApplications=roleNames.some(role=>["manager","vice_chairperson"].includes(role));
- const profileOnly=profile.member_status==="pending";
- const items=getWorkspaceNavigation(roleNames,"/member",profile.member_status);
+  const items=getWorkspaceNavigation(roleNames,"/member",profile.member_status);
  return <div className="member-layout-shell" data-member-status={profile.member_status}>
-  {!profileOnly&&<WorkspaceDrawer variant="member" items={items} role={roleLabel} userLabel={profile.full_name||user.email||"Choir member"} heading="MEMBER MANAGEMENT" activeHref="" userId={user.id} isManager={canReviewApplications} canReceiveAlerts={profile.member_status==="active"} initialAlertsEnabled={profile.alerts_enabled??false}/>}
+  {profile.member_status==="active"&&<WorkspaceDrawer variant="member" items={items} role={roleLabel} userLabel={profile.full_name||user.email||"Choir member"} heading="" activeHref="" userId={user.id} isManager={canReviewApplications} canReceiveAlerts initialAlertsEnabled={profile.alerts_enabled??false}/>}
   {children}
  </div>;
 }

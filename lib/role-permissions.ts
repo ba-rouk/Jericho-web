@@ -18,16 +18,15 @@ const leaders = [R.soprano, R.alto, R.tenor, R.bass];
 const chairVice = [R.chair, R.vice];
 const all = Object.values(R);
 export const WORKSPACE_NAV_GROUPS = [
-  "MAIN & OVERVIEW",
   "MUSIC & ATTENDANCE",
   "COMMUNICATION & CONTENT",
   "FINANCE & OPERATIONS",
   "ACCOUNT",
 ] as const;
 const definitions: Array<Omit<WorkspaceNavItem, "href">> = [
-  {section:"overview",group:"MAIN & OVERVIEW",label:"Overview",icon:"overview"},
-  {section:"applications",group:"MAIN & OVERVIEW",label:"Pending applications",icon:"applications"},
-  {section:"members",group:"MAIN & OVERVIEW",label:"Members & roles",icon:"members"},
+  {section:"overview",group:"FINANCE & OPERATIONS",label:"Overview",icon:"overview"},
+  {section:"applications",group:"FINANCE & OPERATIONS",label:"Pending applications",icon:"applications"},
+  {section:"members",group:"FINANCE & OPERATIONS",label:"Members & roles",icon:"members"},
   {section:"songs",group:"MUSIC & ATTENDANCE",label:"Songs & repertoire",icon:"songs"},
   {section:"schedule",group:"MUSIC & ATTENDANCE",label:"Rehearsal schedule",icon:"schedule"},
   {section:"attendance",group:"MUSIC & ATTENDANCE",label:"Attendance",icon:"attendance"},

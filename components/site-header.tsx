@@ -24,7 +24,7 @@ export default function SiteHeader(){
  const [menuOpen,setMenuOpen]=useState(false);
  const [workspaceMenuOpen,setWorkspaceMenuOpen]=useState(false);
  const pathname=usePathname();
- const hasWorkspacePath=pathname==="/manager"||pathname.startsWith("/manager/")||pathname.startsWith("/member/");
+ const hasWorkspacePath=pathname==="/manager"||pathname.startsWith("/manager/")||pathname.startsWith("/member/")||pathname==="/songs";
 
  useEffect(()=>{
   const updateShell=()=>{
@@ -54,7 +54,7 @@ export default function SiteHeader(){
   return()=>document.removeEventListener("keydown",onKey);
  },[menuOpen]);
 
- const workspaceDrawerAvailable=hasWorkspacePath&&hasMemberShell&&memberStatus!=="pending";
+ const workspaceDrawerAvailable=hasWorkspacePath&&hasMemberShell&&memberStatus==="active";
  const workspaceRoute=hasWorkspacePath&&hasMemberShell&&memberStatus!=="pending";
  const toggleMenu=()=>{
   if(workspaceDrawerAvailable){

@@ -5,6 +5,7 @@ const test = require("node:test");
 
 const { canAccessWorkspaceSection } = require("../.test-build/role-permissions.js");
 const { getManagerPushRecipientIds } = require("../.test-build/manager-push-targets.js");
+const { getYouTubeVideoId,getYouTubeThumbnailUrl,getYouTubeEmbedUrl } = require("../.test-build/youtube.js");
 
 test("visitor accounts retain read-only gallery, event, rules, profile and inbox access", () => {
   assert.equal(canAccessWorkspaceSection("profile", ["visitor"], "visitor"), true);
@@ -63,9 +64,8 @@ test("gallery swipe requires a meaningful horizontal gesture", () => {
   assert.equal(getGallerySwipeDelta(100, 80), 0);
 });
 
-test("every member role uses the same five accordion categories", () => {
+test("every member role uses only the four requested accordion categories", () => {
   assert.deepEqual(WORKSPACE_NAV_GROUPS, [
-    "MAIN & OVERVIEW",
     "MUSIC & ATTENDANCE",
     "COMMUNICATION & CONTENT",
     "FINANCE & OPERATIONS",
@@ -115,8 +115,12 @@ test("overview has no inline inbox and the header bell links to notifications", 
   assert.match(bell, /setDestination\("\/member\/notifications"\)/);
   assert.match(bell, /eq\("recipient_id",user\.id\)/);
   const drawer = fs.readFileSync(path.join(__dirname, "../components/workspace-drawer.tsx"), "utf8");
+  const navConfig = fs.readFileSync(path.join(__dirname, "../lib/role-permissions.ts"), "utf8");
   assert.match(drawer, /WORKSPACE_NAV_GROUPS\.map/);
-  assert.match(drawer, /MAIN & OVERVIEW/);
+  assert.match(navConfig, /"MUSIC & ATTENDANCE"/);
+  assert.match(navConfig, /"COMMUNICATION & CONTENT"/);
+  assert.match(navConfig, /"FINANCE & OPERATIONS"/);
+  assert.match(navConfig, /"ACCOUNT"/);
   assert.doesNotMatch(layout, /<ManagerApplicationAlerts/);
 });
 
@@ -147,22 +151,24 @@ test("all approved members can view Songs while visitors and pending applicants 
   assert.equal(canAccessWorkspaceSection("songs", ["singer"], "pending"), false);
 });
 
-test("responsive header provides the four public links and a notification control", () => {
+test("public links are visible to visitors and pending applicants, while active members get only the member drawer", () => {
   const header = fs.readFileSync(path.join(__dirname, "../components/site-header.tsx"), "utf8");
   const drawer = fs.readFileSync(path.join(__dirname, "../components/workspace-drawer.tsx"), "utf8");
-  const layout = fs.readFileSync(path.join(__dirname, "../app/layout.tsx"), "utf8");
+  const memberLayout = fs.readFileSync(path.join(__dirname, "../app/member/layout.tsx"), "utf8");
+  const appLayout = fs.readFileSync(path.join(__dirname, "../app/layout.tsx"), "utf8");
   const dock = fs.readFileSync(path.join(__dirname, "../components/mobile-dock.tsx"), "utf8");
   for (const [href,label] of [["/","Home"],["/#about","About"],["/#contact","Contact"],["/#our-story","Our Story"]]) {
     assert.ok(header.includes('href:"' + href + '"'));
     assert.ok(header.includes('label:"' + label + '"'));
-    assert.ok(drawer.includes('href="' + href + '"') || drawer.includes('href="' + href + '"'));
   }
   assert.match(header, /workspace-header-menu/);
   assert.match(header, /MemberNotificationBell/);
-  assert.match(header, /jericho:workspace-menu/);
+  assert.match(header, /memberStatus==="active"/);
+  assert.match(header, /!workspaceDrawerAvailable&&menuOpen/);
   assert.match(drawer, /member-workspace-navigation/);
-  assert.match(drawer, /workspace-public-nav/);
-  assert.doesNotMatch(layout, /MobileDock/);
+  assert.doesNotMatch(drawer, /workspace-public-nav/);
+  assert.match(memberLayout, /profile\.member_status==="active"&&<WorkspaceDrawer/);
+  assert.doesNotMatch(appLayout, /MobileDock/);
   assert.match(dock, /return null/);
 });
 
@@ -200,4 +206,36 @@ test("Songs page reads the private choir repertoire and labels the uploader", ()
   assert.match(songs, /Added by/);
   assert.match(songs, /<audio controls/);
   assert.match(songs, /View lyrics/);
+});
+
+test("YouTube URLs are normalized and only supported YouTube video URLs are accepted", () => {
+  assert.equal(getYouTubeVideoId("https://www.youtube.com/watch?v=dQw4w9WgXcQ"), "dQw4w9WgXcQ");
+  assert.equal(getYouTubeVideoId("https://youtu.be/dQw4w9WgXcQ?t=4"), "dQw4w9WgXcQ");
+  assert.equal(getYouTubeVideoId("https://youtube.com/shorts/dQw4w9WgXcQ"), "dQw4w9WgXcQ");
+  assert.equal(getYouTubeVideoId("https://youtube.com/embed/dQw4w9WgXcQ"), "dQw4w9WgXcQ");
+  assert.equal(getYouTubeVideoId("https://example.com/watch?v=dQw4w9WgXcQ"), null);
+  assert.equal(getYouTubeVideoId("https://youtu.be/not-a-video1"), null);
+  assert.equal(getYouTubeVideoId("not a url"), null);
+  assert.match(getYouTubeThumbnailUrl("dQw4w9WgXcQ"), /img\.youtube\.com\/vi\/dQw4w9WgXcQ\/hqdefault\.jpg/);
+  assert.match(getYouTubeEmbedUrl("dQw4w9WgXcQ"), /youtube-nocookie\.com\/embed\/dQw4w9WgXcQ\?autoplay=1/);
+});
+
+test("active members can submit YouTube-only songs and view playback cards", () => {
+  const manager = fs.readFileSync(path.join(__dirname, "../components/member-workspace-tools.tsx"), "utf8");
+  const songs = fs.readFileSync(path.join(__dirname, "../components/member-songs.tsx"), "utf8");
+  const page = fs.readFileSync(path.join(__dirname, "../app/songs/page.tsx"), "utf8");
+  const migration = fs.readFileSync(path.join(__dirname, "../supabase/migrations/20261210130000_member_youtube_repertoire_links.sql"), "utf8");
+  assert.match(manager, /const canSubmitSongLink=section==="songs"/);
+  assert.match(manager, /field\("YouTube link"/);
+  assert.match(manager, /getYouTubeVideoId\(youtubeUrl\)/);
+  assert.match(manager, /youtube_url:youtubeUrl\.trim\(\)\|\|null/);
+  assert.match(songs, /member-song-cover/);
+  assert.match(songs, /Play here/);
+  assert.match(songs, /onDoubleClick=/);
+  assert.match(songs, /getYouTubeEmbedUrl/);
+  assert.match(page, /youtube_url/);
+  assert.match(page, /WorkspaceDrawer/);
+  assert.match(migration, /Active members submit YouTube songs/);
+  assert.match(migration, /audio_path is null/);
+  assert.match(migration, /sheet_path is null/);
 });
