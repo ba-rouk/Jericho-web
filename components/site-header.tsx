@@ -18,13 +18,21 @@ const publicDestinations=[
  {href:"/#our-story",label:"Our Story"},
 ];
 
+const memberQuickDestinations=[
+ {href:"/member/overview",label:"Home"},
+ {href:"/songs",label:"Songs"},
+ {href:"/member/gallery",label:"Gallery"},
+ {href:"/messages",label:"Chat"},
+ {href:"/member/profile",label:"Profile"},
+];
+
 export default function SiteHeader(){
  const [memberStatus,setMemberStatus]=useState("");
  const [hasMemberShell,setHasMemberShell]=useState(false);
  const [menuOpen,setMenuOpen]=useState(false);
  const [workspaceMenuOpen,setWorkspaceMenuOpen]=useState(false);
  const pathname=usePathname();
- const hasWorkspacePath=pathname==="/manager"||pathname.startsWith("/manager/")||pathname.startsWith("/member/")||pathname==="/songs";
+ const hasWorkspacePath=pathname==="/manager"||pathname.startsWith("/manager/")||pathname.startsWith("/member/")||pathname==="/songs"||pathname==="/messages";
 
  useEffect(()=>{
   const updateShell=()=>{
@@ -76,6 +84,12 @@ export default function SiteHeader(){
     aria-controls={workspaceDrawerAvailable?"member-workspace-navigation":"site-public-navigation"}>
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
    </button>
+   {workspaceDrawerAvailable&&<nav className="desktop-member-nav" aria-label="Member quick navigation">
+    {memberQuickDestinations.map(item=>{
+     const active=pathname===item.href||(item.href==="/member/overview"&&pathname==="/member/dashboard");
+     return <Link key={item.href} href={item.href} aria-current={active?"page":undefined}>{item.label}</Link>;
+    })}
+   </nav>}
    <div className="header-actions"><MemberNotificationBell/></div>
   </div>
   {!workspaceDrawerAvailable&&menuOpen&&<>

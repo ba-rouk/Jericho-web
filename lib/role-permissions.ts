@@ -20,13 +20,14 @@ const all = Object.values(R);
 export const WORKSPACE_NAV_GROUPS = [
   "MUSIC & ATTENDANCE",
   "COMMUNICATION & CONTENT",
+  "OVERVIEW & MEMBERSHIP",
   "FINANCE & OPERATIONS",
   "ACCOUNT",
 ] as const;
 const definitions: Array<Omit<WorkspaceNavItem, "href">> = [
-  {section:"overview",group:"FINANCE & OPERATIONS",label:"Overview",icon:"overview"},
-  {section:"applications",group:"FINANCE & OPERATIONS",label:"Pending applications",icon:"applications"},
-  {section:"members",group:"FINANCE & OPERATIONS",label:"Members & roles",icon:"members"},
+  {section:"overview",group:"OVERVIEW & MEMBERSHIP",label:"Overview",icon:"overview"},
+  {section:"applications",group:"OVERVIEW & MEMBERSHIP",label:"Pending applications",icon:"applications"},
+  {section:"members",group:"OVERVIEW & MEMBERSHIP",label:"Members & roles",icon:"members"},
   {section:"songs",group:"MUSIC & ATTENDANCE",label:"Songs & repertoire",icon:"songs"},
   {section:"schedule",group:"MUSIC & ATTENDANCE",label:"Rehearsal schedule",icon:"schedule"},
   {section:"attendance",group:"MUSIC & ATTENDANCE",label:"Attendance",icon:"attendance"},
