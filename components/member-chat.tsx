@@ -50,7 +50,6 @@ export default function MemberChat({currentUserId,initialMembers}:{currentUserId
  const [messageActionBusy,setMessageActionBusy]=useState("");
  const bottomRef=useRef<HTMLDivElement|null>(null);
  const pressTimerRef=useRef<ReturnType<typeof setTimeout>|null>(null);
- const suppressMessageClickRef=useRef(false);
 
  const visibleMembers=useMemo(()=>members.filter(member=>member.full_name.toLowerCase().includes(search.trim().toLowerCase())),[members,search]);
 
@@ -63,7 +62,6 @@ export default function MemberChat({currentUserId,initialMembers}:{currentUserId
  const startMessagePress=(messageId:string)=>{
   clearPressTimer();
   pressTimerRef.current=setTimeout(()=>{
-   suppressMessageClickRef.current=true;
    setActionMessageId(messageId);
    pressTimerRef.current=null;
   },480);
@@ -203,19 +201,21 @@ export default function MemberChat({currentUserId,initialMembers}:{currentUserId
      <div><strong>{selectedMember.full_name}</strong><small>Jericho Breakers member</small></div>
     </header>
     <div className="member-chat-messages" aria-live="polite"
-     onClick={()=>{
-      if(suppressMessageClickRef.current){suppressMessageClickRef.current=false;return;}
+     onClick={event=>{
+      const clickedRow=(event.target as HTMLElement).closest<HTMLElement>(".member-chat-message-row");
+      if(clickedRow?.dataset.messageId===actionMessageId)return;
       setActionMessageId("");
      }}>
      {loadingMessages&&<p className="member-chat-loading">Opening conversation…</p>}
      {!loadingMessages&&messages.length===0&&<div className="member-chat-first-message"><span>✦</span><strong>Start the conversation</strong><p>Say hello to {selectedMember.full_name.split(" ")[0]}.</p></div>}
      {messages.map(message=><div key={message.id}
+      data-message-id={message.id}
       className={"member-chat-message-row"+(message.sender_id===currentUserId?" own-message":"")}
       onTouchStart={()=>startMessagePress(message.id)}
       onTouchEnd={clearPressTimer}
       onTouchMove={clearPressTimer}
       onTouchCancel={clearPressTimer}
-      onContextMenu={event=>{event.preventDefault();suppressMessageClickRef.current=true;setActionMessageId(message.id);}}>
+      onContextMenu={event=>{if(window.matchMedia("(max-width:720px)").matches){event.preventDefault();setActionMessageId(message.id);}}}>
       <div className="member-chat-bubble">{message.body||"Message"}</div>
       {message.sender_id===currentUserId&&<div className="member-chat-message-actions" aria-label="Message actions">
        <button type="button" onClick={event=>{event.stopPropagation();void copyMessage(message);}} aria-label="Copy message" title="Copy message">
