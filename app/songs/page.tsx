@@ -26,7 +26,7 @@ export default async function SongsPage(){
  const {data:uploaders}=uploaderIds.length
   ?await supabase.from("profiles").select("id,full_name").in("id",uploaderIds)
   :{data:[]};
- const names=new Map((uploaders??[]).map(row=>[row.id,row.full_name]));
+ const names=new Map<string,string>((uploaders??[]).map(row=>[row.id,row.full_name] as [string,string]));
  const library:ChoirSong[]=await Promise.all((songs??[]).map(async song=>{
   const [audio,sheet]=await Promise.all([
    song.audio_path?supabase.storage.from("jericho-music").createSignedUrl(song.audio_path,3600):Promise.resolve({data:null}),
