@@ -62,8 +62,14 @@ export default function WorkspaceDrawer({items,role,userLabel,heading="WORKSPACE
  const signOut=async()=>{await supabase.auth.signOut();router.replace("/member");router.refresh()};
  return <>
   <div className={open?"workspace-drawer-backdrop is-open":"workspace-drawer-backdrop"} onClick={()=>setOpen(false)} aria-hidden="true"/>
-  <aside className={`workspace-drawer ${variant==="member"?"member-workspace-drawer":""} ${open?"is-open":""}`} aria-label="Workspace navigation" aria-hidden={!open}>
+  <aside id={variant==="member"?"member-workspace-navigation":undefined} className={`workspace-drawer ${variant==="member"?"member-workspace-drawer":""} ${open?"is-open":""}`} aria-label="Workspace navigation" aria-hidden={!open}>
    <div className="workspace-drawer-head"><span>{heading}</span><button type="button" className="workspace-drawer-close" onClick={()=>setOpen(false)} aria-label="Close menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div>
+   {variant==="member"&&<nav className="workspace-public-nav" aria-label="Public site navigation">
+    <Link href="/" onClick={()=>setOpen(false)}>Home</Link>
+    <Link href="/#about" onClick={()=>setOpen(false)}>About</Link>
+    <Link href="/#contact" onClick={()=>setOpen(false)}>Contact</Link>
+    <Link href="/#our-story" onClick={()=>setOpen(false)}>Our Story</Link>
+   </nav>}
    <nav className={hasAccordion?"workspace-drawer-nav has-accordion":"workspace-drawer-nav"}>
     {groups.map(group=>{
      const expanded=expandedGroups.includes(group.group);
