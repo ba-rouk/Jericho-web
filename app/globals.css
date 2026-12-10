@@ -2778,3 +2778,8 @@ body.has-member-layout-shell .password-visibility-toggle:hover{color:#F4F7F5;bac
 .member-song-card[tabindex="0"]{cursor:pointer}
 .member-song-card:focus-visible{outline:2px solid #D4AF37;outline-offset:3px}
 @media(max-width:720px){.member-workspace-drawer .workspace-nav-group-toggle{font-size:8px;padding:9px 11px 5px}.member-workspace-drawer .workspace-nav-entry a{font-size:10px;min-height:30px}.member-workspace-drawer .workspace-user strong{font-size:10px}.member-workspace-drawer .workspace-user small{font-size:8px}.member-song-cover{margin-top:8px}.member-song-actions{gap:8px}}
+
+
+.member-songs-add-link,.member-songs-open-page-link{display:inline-flex;align-items:center;gap:6px;width:max-content;margin-top:16px;padding:9px 13px;border:1px solid rgba(212,175,55,.3);border-radius:999px;color:#E5CC7B;background:rgba(212,175,55,.07);font-size:10px;font-weight:800}
+.member-songs-add-link:hover,.member-songs-open-page-link:hover{background:rgba(212,175,55,.15)}
+@media(max-width:720px){.member-songs-add-link{font-size:9px;padding:8px 11px}.member-songs-open-page-link{font-size:9px}}
