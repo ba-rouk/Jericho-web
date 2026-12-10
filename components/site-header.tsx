@@ -18,15 +18,6 @@ const publicDestinations=[
  {href:"/#our-story",label:"Our Story"},
 ];
 
-// Keep these destinations aligned with the approved-member mobile navigation.
-const memberQuickDestinations=[
- {href:"/member/overview",label:"Home"},
- {href:"/member/gallery",label:"Gallery"},
- {href:"/member/songs",label:"Song"},
- {href:"/messages",label:"Chat"},
- {href:"/member/profile",label:"Profile"},
-];
-
 export default function SiteHeader(){
  const [memberStatus,setMemberStatus]=useState("");
  const [hasMemberShell,setHasMemberShell]=useState(false);
@@ -55,7 +46,11 @@ export default function SiteHeader(){
  },[pathname]);
 
  useEffect(()=>{setMenuOpen(false);},[pathname]);
- useEffect(()=>{const update=(event:Event)=>setWorkspaceMenuOpen(Boolean((event as CustomEvent<{open?:boolean}>).detail?.open));window.addEventListener("jericho:workspace-menu-state",update);return()=>window.removeEventListener("jericho:workspace-menu-state",update);},[]);
+ useEffect(()=>{
+  const update=(event:Event)=>setWorkspaceMenuOpen(Boolean((event as CustomEvent<{open?:boolean}>).detail?.open));
+  window.addEventListener("jericho:workspace-menu-state",update);
+  return()=>window.removeEventListener("jericho:workspace-menu-state",update);
+ },[]);
  useEffect(()=>{
   if(!menuOpen)return;
   const onKey=(event:KeyboardEvent)=>{if(event.key==="Escape")setMenuOpen(false);};
@@ -63,52 +58,43 @@ export default function SiteHeader(){
   return()=>document.removeEventListener("keydown",onKey);
  },[menuOpen]);
 
- const workspaceDrawerAvailable=hasWorkspacePath&&hasMemberShell&&memberStatus==="active";
- const workspaceRoute=hasWorkspacePath&&hasMemberShell&&memberStatus!=="pending";
+ const workspaceDrawerAvailable=(hasWorkspacePath&&hasMemberShell&&memberStatus==="active")||pathname==="/messages"||pathname==="/songs";
+ const workspaceRoute=workspaceDrawerAvailable||(hasWorkspacePath&&hasMemberShell&&memberStatus!=="pending");
  const toggleMenu=()=>{
   if(workspaceDrawerAvailable){
    setMenuOpen(false);
-   window.dispatchEvent(new CustomEvent("jericho:workspace-menu-toggle"));
+   window.dispatchEvent(new CustomEvent("jericho:workspace-menu"));
   }else{
    setMenuOpen(open=>!open);
   }
  };
 
- return <><header className={workspaceRoute?"site-header workspace-site-header":"site-header"}>
+ return <header className={workspaceRoute?"site-header workspace-site-header":"site-header"}>
   <div className="header-inner">
-   <Link href="/" className="brand" aria-label="Jericho Breakers home">
+   <Link href="/" className="brand" aria-label="Jericho Breakers home" onClick={()=>setMenuOpen(false)}>
     <BrandMark/>
     <span className="brand-copy"><strong>JERICHO BREAKERS</strong><small>BREAKING BARRIERS · BUILDING FAITH</small></span>
    </Link>
-   <nav className="desktop-member-nav" aria-label={workspaceDrawerAvailable?"Member navigation":"Main navigation"}>
-    {(workspaceDrawerAvailable?memberQuickDestinations:publicDestinations).map(item=>{
-     const active=pathname===item.href||(item.href==="/member/overview"&&(pathname==="/member/dashboard"||pathname==="/member/overview"))||(item.href==="/member/songs"&&pathname==="/songs");
-     return <Link key={item.href} className="desktop-nav-link" href={item.href} aria-current={active?"page":undefined}>{item.label}</Link>;
-    })}
-   </nav>
-   <div className="header-actions"><MemberNotificationBell/><button type="button" className="menu-toggle workspace-header-menu" onClick={toggleMenu}
-    aria-label={(workspaceDrawerAvailable?workspaceMenuOpen:menuOpen)?"Close navigation menu":"Open navigation menu"} aria-expanded={workspaceDrawerAvailable?workspaceMenuOpen:menuOpen}
-    aria-controls={workspaceDrawerAvailable?"member-workspace-navigation":"site-public-navigation"}>
-    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
-   </button></div>
+   {!workspaceRoute&&<nav id="public-main-navigation" className={menuOpen?"main-nav nav-open":"main-nav"} aria-label="Main navigation">
+    {publicDestinations.map(item=><Link key={item.href} href={item.href} onClick={()=>setMenuOpen(false)}>{item.label}</Link>)}
+   </nav>}
+   <div className="header-actions">
+    <button type="button" className={workspaceRoute?"menu-toggle workspace-header-menu":"menu-toggle"}
+     onClick={toggleMenu}
+     aria-label={(workspaceDrawerAvailable?workspaceMenuOpen:menuOpen)?"Close navigation menu":"Open navigation menu"}
+     aria-expanded={workspaceDrawerAvailable?workspaceMenuOpen:menuOpen}
+     aria-controls={workspaceDrawerAvailable?"member-workspace-navigation":workspaceRoute?"site-public-navigation":"public-main-navigation"}>
+     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+    </button>
+    <MemberNotificationBell/>
+   </div>
   </div>
-  {!workspaceDrawerAvailable&&menuOpen&&<>
+  {!workspaceDrawerAvailable&&workspaceRoute&&menuOpen&&<>
    <button type="button" className="site-menu-backdrop" onClick={()=>setMenuOpen(false)} aria-label="Close navigation menu"/>
    <nav className="site-menu-panel" id="site-public-navigation" aria-label="Main navigation">
     <span className="site-menu-eyebrow">EXPLORE JERICHO BREAKERS</span>
-    {publicDestinations.map(item=>{
-     const active=item.href==="/"&&pathname==="/";
-     return <Link key={item.href} href={item.href} className={active?"site-menu-link is-active":"site-menu-link"} onClick={()=>setMenuOpen(false)}>{item.label}</Link>;
-    })}
+    {publicDestinations.map(item=><Link key={item.href} href={item.href} className={item.href==="/"&&pathname==="/"? "site-menu-link is-active":"site-menu-link"} onClick={()=>setMenuOpen(false)}>{item.label}</Link>)}
    </nav>
   </>}
- </header>
-  <nav className={`mobile-bottom-nav ${workspaceDrawerAvailable?"mobile-bottom-nav-member":""}`} aria-label="Quick navigation">
-   {(workspaceDrawerAvailable?memberQuickDestinations:publicDestinations).map(item=>{
-    const active=pathname===item.href||(item.href==="/member/overview"&&(pathname==="/member/dashboard"||pathname==="/member/overview"))||(item.href==="/member/songs"&&pathname==="/songs");
-    return <Link key={item.href} href={item.href} className="mobile-bottom-nav-link" aria-current={active?"page":undefined}>
-     <span className="mobile-bottom-nav-label">{item.label}</span>
-    </Link>;
-   })}
-  </nav></>;
+ </header>;
 }
