@@ -113,6 +113,11 @@ test("overview has no inline inbox and the header bell links to notifications", 
   assert.match(workspace, /section==="notifications"/);
   const bell = fs.readFileSync(path.join(__dirname, "../components/member-notification-bell.tsx"), "utf8");
   assert.match(header, /MemberNotificationBell/);
+  assert.match(header, /member-profile-header-link/);
+  assert.match(header, /href={\["active","visitor","pending"\]\.includes\(memberStatus\)\?"\/member\/profile":"\/sign-in"}/);
+  const globalWorkspace = fs.readFileSync(path.join(__dirname, "../components/global-member-workspace.tsx"), "utf8");
+  assert.match(globalWorkspace, /data-member-status={status}/);
+  assert.match(globalWorkspace, /WorkspaceDrawer/);
   assert.match(bell, /href={destination}/);
   assert.match(bell, /setDestination\("\/sign-in"\)/);
   assert.match(bell, /setDestination\("\/member\/profile"\)/);
@@ -162,7 +167,8 @@ test("public links remain available to visitors and pending applicants while act
   const memberLayout = fs.readFileSync(path.join(__dirname, "../app/member/layout.tsx"), "utf8");
   const appLayout = fs.readFileSync(path.join(__dirname, "../app/layout.tsx"), "utf8");
   const dock = fs.readFileSync(path.join(__dirname, "../components/mobile-dock.tsx"), "utf8");
-  for (const [href,label] of [["/","Home"],["/#about","About"],["/#contact","Contact"],["/#our-story","Our Story"]]) {
+  const styles = fs.readFileSync(path.join(__dirname, "../app/globals.css"), "utf8");
+  for (const [href,label] of [["/","Home"],["/gallery","Gallery"],["/songs","Songs"],["/messages","Chat"],["/#about","About"],["/#contact","Contact"],["/#our-story","Our Story"]]) {
     assert.ok(header.includes('href:"' + href + '"'));
     assert.ok(header.includes('label:"' + label + '"'));
   }
@@ -174,11 +180,14 @@ test("public links remain available to visitors and pending applicants while act
   assert.match(header, /!workspaceDrawerAvailable&&workspaceRoute&&menuOpen/);
   assert.match(drawer, /member-workspace-navigation/);
   assert.doesNotMatch(drawer, /workspace-public-nav/);
-  assert.match(memberLayout, /profile\.member_status==="active"&&<WorkspaceDrawer/);
+  assert.match(memberLayout, /data-member-status={profile\.member_status}/);
+  const globalWorkspace = fs.readFileSync(path.join(__dirname, "../components/global-member-workspace.tsx"), "utf8");
+  assert.match(globalWorkspace, /status==="active"&&<WorkspaceDrawer/);
   assert.match(appLayout, /<\/div><MobileDock \/><\/body>/);
   assert.match(dock, /className="mobile-dock"/);
   assert.match(dock, /label:"Home"/);
-  assert.match(dock, /label:"Gallery"/);
+  assert.match(dock, /href:"\/gallery",label:"Gallery"/);
+  assert.match(styles, /grid-template-columns:repeat\(5,minmax\(0,1fr\)\)/);
   assert.match(dock, /label:"Chat"/);
   assert.match(dock, /label:"Profile"/);
   assert.doesNotMatch(dock, /return null/);
@@ -246,9 +255,9 @@ test("active members can submit YouTube-only songs from the member repertoire wo
   assert.match(manager, /youtube_url:youtubeUrl\.trim\(\)\|\|null/);
   assert.match(manager, /insert\(\{\.\.\.song,[\s\S]*?\}\)\.select\("id"\)\.single\(\)/);
   assert.match(songs, /member-song-cover/);
-  assert.match(songs, /Play here/);
-  assert.match(songs, /onDoubleClick=/);
-  assert.match(songs, /getYouTubeEmbedUrl/);
+  assert.match(songs, /getYouTubeEmbedUrl\(videoId,false\)/);
+  assert.match(songs, /title={song.title\+" — YouTube"}/);
+  assert.doesNotMatch(songs, /Play here|Open on YouTube|onDoubleClick|member-song-embed/);
   assert.match(page, /public_choir_songs/);
   assert.match(policyMigration, /Active members submit YouTube songs/);
   assert.match(policyMigration, /audio_path is null/);
@@ -267,4 +276,27 @@ test("gallery uploads resize and encode every image before parallel storage uplo
   assert.match(gallery, /setUploadProgress/);
   assert.match(gallery, /Optimizing and uploading/);
   assert.match(styles, /member-gallery-upload-progress/);
+});
+
+test("public Gallery navigation opens the light album page for all account states", () => {
+  const page = fs.readFileSync(path.join(__dirname, "../app/gallery/page.tsx"), "utf8");
+  const dock = fs.readFileSync(path.join(__dirname, "../components/mobile-dock.tsx"), "utf8");
+  const header = fs.readFileSync(path.join(__dirname, "../components/site-header.tsx"), "utf8");
+  const styles = fs.readFileSync(path.join(__dirname, "../app/globals.css"), "utf8");
+  assert.match(page, /PublicAlbumGallery/);
+  assert.doesNotMatch(page, /redirect\(|sign-in/);
+  assert.ok(dock.includes('href:"/gallery",label:"Gallery"'));
+  assert.ok(header.includes('{href:"/gallery",label:"Gallery"}'));
+  assert.match(header, /has-public-gallery-page/);
+  assert.match(styles, /body\.has-public-gallery-page/);
+  assert.match(styles, /\.site-footer\{padding-bottom:0!important/);
+});
+
+test("each public song card contains one YouTube iframe and no duplicate playback controls", () => {
+  const songs = fs.readFileSync(path.join(__dirname, "../components/member-songs.tsx"), "utf8");
+  const styles = fs.readFileSync(path.join(__dirname, "../app/globals.css"), "utf8");
+  assert.match(songs, /getYouTubeEmbedUrl\(videoId,false\)/);
+  assert.match(songs, /<iframe/);
+  assert.doesNotMatch(songs, /playingSongId|setPlayingSongId|Play here|Open on YouTube|member-song-embed|member-song-actions/);
+  assert.match(styles, /\.member-song-cover iframe/);
 });
