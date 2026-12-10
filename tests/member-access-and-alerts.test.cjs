@@ -282,8 +282,8 @@ test("public Gallery navigation opens the light album page for all account state
   const styles = fs.readFileSync(path.join(__dirname, "../app/globals.css"), "utf8");
   assert.match(page, /PublicAlbumGallery/);
   assert.doesNotMatch(page, /redirect\(|sign-in/);
-  assert.match(dock, /href:"\\/gallery",label:"Gallery"/);
-  assert.match(header, /href:"\\/gallery",label:"Gallery"/);
+  assert.ok(dock.includes('href:"/gallery",label:"Gallery"'));
+  assert.ok(header.includes('{href:"/gallery",label:"Gallery"}'));
   assert.match(header, /has-public-gallery-page/);
   assert.match(styles, /body\.has-public-gallery-page/);
   assert.match(styles, /\.site-footer\{padding-bottom:0!important/);
