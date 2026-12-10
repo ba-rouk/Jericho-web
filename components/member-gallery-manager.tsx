@@ -16,17 +16,34 @@ const input="form-field";
 const rolesCanManage=["manager","vice_chairperson","publicity_media"];
 
 async function optimizePhoto(file:File):Promise<File>{
- if(file.size<850*1024)return file;
+ let bitmap:ImageBitmap;
  try{
-  const bitmap=await createImageBitmap(file);
-  const scale=Math.min(1,2200/Math.max(bitmap.width,bitmap.height));
+  bitmap=await createImageBitmap(file);
+ }catch{
+  throw new Error(`“${file.name}” could not be decoded for image optimization. Choose a JPEG, PNG or WebP image.`);
+ }
+ try{
+  const maxDimension=1600;
+  const scale=Math.min(1,maxDimension/Math.max(bitmap.width,bitmap.height));
   const canvas=document.createElement("canvas");
-  canvas.width=Math.max(1,Math.round(bitmap.width*scale));canvas.height=Math.max(1,Math.round(bitmap.height*scale));
-  const context=canvas.getContext("2d");if(!context){bitmap.close();return file;}
-  context.drawImage(bitmap,0,0,canvas.width,canvas.height);bitmap.close();
-  const blob=await new Promise<Blob|null>(resolve=>canvas.toBlob(resolve,"image/jpeg",.84));
-  return blob?new File([blob],file.name.replace(/\.[^.]+$/,"")+".jpg",{type:"image/jpeg",lastModified:Date.now()}):file;
- }catch{return file;}
+  canvas.width=Math.max(1,Math.round(bitmap.width*scale));
+  canvas.height=Math.max(1,Math.round(bitmap.height*scale));
+  const context=canvas.getContext("2d");
+  if(!context)throw new Error("Your browser could not prepare this image for upload.");
+  context.imageSmoothingEnabled=true;
+  context.imageSmoothingQuality="high";
+  context.drawImage(bitmap,0,0,canvas.width,canvas.height);
+  let blob=await new Promise<Blob|null>(resolve=>canvas.toBlob(resolve,"image/webp",.82));
+  if(!blob||blob.type!=="image/webp"){
+   blob=await new Promise<Blob|null>(resolve=>canvas.toBlob(resolve,"image/jpeg",.82));
+  }
+  if(!blob)throw new Error(`“${file.name}” could not be compressed. Please try another image.`);
+  const extension=blob.type==="image/webp"?"webp":"jpg";
+  const baseName=file.name.replace(/\.[^.]+$/,"")||"gallery-photo";
+  return new File([blob],`${baseName}.${extension}`,{type:blob.type,lastModified:Date.now()});
+ }finally{
+  bitmap.close();
+ }
 }
 
 export default function MemberGalleryManager({userId,roles}:{userId:string;roles:string[]}){
@@ -48,6 +65,7 @@ export default function MemberGalleryManager({userId,roles}:{userId:string;roles
  const [movePhotoId,setMovePhotoId]=useState("");
  const [moveAlbumId,setMoveAlbumId]=useState("");
  const [busy,setBusy]=useState(false);
+ const [uploadProgress,setUploadProgress]=useState<{completed:number;total:number}|null>(null);
  const [loading,setLoading]=useState(true);
  const [error,setError]=useState("");
  const [notice,setNotice]=useState("");
@@ -144,8 +162,13 @@ export default function MemberGalleryManager({userId,roles}:{userId:string;roles
    const firstOrder=photos.filter(photo=>photo.album_id===albumId).reduce((max,photo)=>Math.max(max,photo.sort_order),-1)+1;
    const uploaded:string[]=[];
    const errors:string[]=[];
-   for(let start=0;start<files.length;start+=3){
-    const batch=await Promise.allSettled(files.slice(start,start+3).map(file=>uploadImage(albumId,visibility,file)));
+   let completed=0;
+   setUploadProgress({completed:0,total:files.length});
+   for(let start=0;start<files.length;start+=4){
+    const batch=await Promise.allSettled(files.slice(start,start+4).map(async file=>{
+     try{return await uploadImage(albumId,visibility,file);}
+     finally{completed+=1;setUploadProgress({completed,total:files.length});}
+    }));
     for(const result of batch){if(result.status==="fulfilled")uploaded.push(result.value);else errors.push(result.reason instanceof Error?result.reason.message:"An image failed to upload.");}
    }
    if(uploaded.length){
@@ -158,7 +181,7 @@ export default function MemberGalleryManager({userId,roles}:{userId:string;roles
    setFiles([]);setNotice(`${uploaded.length} independent photo${uploaded.length===1?"":"s"} added to the album.`);
    setCreatingAlbum(false);await refresh(albumId);
   }catch(e){setError(e instanceof Error?e.message:"Photos could not be uploaded.");}
-  finally{setBusy(false);}
+  finally{setBusy(false);setUploadProgress(null);}
  };
 
  const saveAlbumEdit=async()=>{
@@ -284,7 +307,8 @@ export default function MemberGalleryManager({userId,roles}:{userId:string;roles
    <label className="field-label">Choose photos<input className={input} type="file" accept="image/*" multiple onChange={event=>setFiles(Array.from(event.target.files||[]))}/></label>
    {previews.length>0&&<div className="member-gallery-upload-previews">{previews.map((item,index)=><div key={item.url}><img src={item.url} alt={item.file.name}/><span>{index+1}. {item.file.name}</span><button type="button" onClick={()=>setFiles(current=>current.filter((_,i)=>i!==index))}>Remove</button></div>)}</div>}
    {creatingAlbum&&<button type="button" className="button button-secondary" disabled={busy} onClick={async()=>{setBusy(true);setError("");try{await createAlbum();setNotice("Album created. You can add photos whenever they are ready.");}catch(e){setError(e instanceof Error?e.message:"Album could not be created.");}finally{setBusy(false);}}}>Create album without photos</button>}
-   <button type="button" className="button button-primary" disabled={busy} onClick={()=>void uploadSelectedPhotos()}>{busy?"Uploading…":"Upload photos to album"}</button>
+   {uploadProgress&&<div className="member-gallery-upload-progress" role="status" aria-live="polite"><span>Optimizing and uploading {uploadProgress.completed} of {uploadProgress.total} photos</span><progress value={uploadProgress.completed} max={uploadProgress.total}/></div>}
+   <button type="button" className="button button-primary" disabled={busy} onClick={()=>void uploadSelectedPhotos()}>{busy?(uploadProgress?`Uploading ${uploadProgress.completed}/${uploadProgress.total}…`:"Saving…"):"Upload photos to album"}</button>
   </div>}
 
   <div className="member-gallery-album-toolbar">

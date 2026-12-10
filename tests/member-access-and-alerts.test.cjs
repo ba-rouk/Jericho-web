@@ -64,13 +64,17 @@ test("gallery swipe requires a meaningful horizontal gesture", () => {
   assert.equal(getGallerySwipeDelta(100, 80), 0);
 });
 
-test("every member role uses only the four requested accordion categories", () => {
+test("member navigation separates overview and membership from finance operations", () => {
   assert.deepEqual(WORKSPACE_NAV_GROUPS, [
     "MUSIC & ATTENDANCE",
     "COMMUNICATION & CONTENT",
+    "OVERVIEW & MEMBERSHIP",
     "FINANCE & OPERATIONS",
     "ACCOUNT",
   ]);
+  const managerItems=getWorkspaceNavigation(["manager"],"/member","active");
+  assert.ok(managerItems.filter(item=>["overview","applications","members"].includes(item.section)).every(item=>item.group==="OVERVIEW & MEMBERSHIP"));
+  assert.ok(managerItems.filter(item=>["finance","events","rules"].includes(item.section)).every(item=>item.group==="FINANCE & OPERATIONS"));
   for (const roles of [["manager"], ["singer"], ["alto_leader"], ["visitor"]]) {
     const items = getWorkspaceNavigation(roles, "/member", roles[0] === "visitor" ? "visitor" : "active");
     assert.ok(items.length>0);
@@ -119,6 +123,7 @@ test("overview has no inline inbox and the header bell links to notifications", 
   assert.match(drawer, /WORKSPACE_NAV_GROUPS\.map/);
   assert.match(navConfig, /"MUSIC & ATTENDANCE"/);
   assert.match(navConfig, /"COMMUNICATION & CONTENT"/);
+  assert.match(navConfig, /"OVERVIEW & MEMBERSHIP"/);
   assert.match(navConfig, /"FINANCE & OPERATIONS"/);
   assert.match(navConfig, /"ACCOUNT"/);
   assert.doesNotMatch(layout, /<ManagerApplicationAlerts/);
@@ -163,6 +168,8 @@ test("public links are visible to visitors and pending applicants, while active 
   }
   assert.match(header, /workspace-header-menu/);
   assert.match(header, /MemberNotificationBell/);
+  assert.match(header, /desktop-member-nav/);
+  assert.match(header, /memberQuickDestinations/);
   assert.match(header, /memberStatus==="active"/);
   assert.match(header, /!workspaceDrawerAvailable&&menuOpen/);
   assert.match(drawer, /member-workspace-navigation/);
@@ -238,4 +245,17 @@ test("active members can submit YouTube-only songs and view playback cards", () 
   assert.match(migration, /Active members submit YouTube songs/);
   assert.match(migration, /audio_path is null/);
   assert.match(migration, /sheet_path is null/);
+});
+
+test("gallery uploads resize and encode every image before parallel storage upload with progress feedback", () => {
+  const gallery = fs.readFileSync(path.join(__dirname, "../components/member-gallery-manager.tsx"), "utf8");
+  const styles = fs.readFileSync(path.join(__dirname, "../app/globals.css"), "utf8");
+  assert.match(gallery, /maxDimension=1600/);
+  assert.match(gallery, /image\/webp/);
+  assert.match(gallery, /,\.82\)/);
+  assert.match(gallery, /Promise\.allSettled/);
+  assert.match(gallery, /start\+=4/);
+  assert.match(gallery, /setUploadProgress/);
+  assert.match(gallery, /Optimizing and uploading/);
+  assert.match(styles, /member-gallery-upload-progress/);
 });

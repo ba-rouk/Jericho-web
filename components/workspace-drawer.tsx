@@ -38,7 +38,7 @@ export default function WorkspaceDrawer({items,role,userLabel,heading="WORKSPACE
  const router=useRouter();
  const pathname=usePathname();
  const groups=variant==="member"
-  ?WORKSPACE_NAV_GROUPS.map(group=>({group,items:items.filter(item=>item.group===group)}))
+  ?WORKSPACE_NAV_GROUPS.map(group=>({group,items:items.filter(item=>item.group===group)})).filter(group=>group.items.length>0)
   :items.reduce<Array<{group:string;items:WorkspaceNavItem[]}>>((all,item)=>{const last=all[all.length-1];if(last&&last.group===item.group)last.items.push(item);else all.push({group:item.group,items:[item]});return all;},[]);
  const hasAccordion=variant==="member";
  useEffect(()=>{
