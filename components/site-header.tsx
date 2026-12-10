@@ -13,7 +13,9 @@ export function BrandMark({small=false}:{small?:boolean}) {
 
 const publicDestinations=[
  {href:"/",label:"Home"},
+ {href:"/gallery",label:"Gallery"},
  {href:"/songs",label:"Songs"},
+ {href:"/messages",label:"Chat"},
  {href:"/#about",label:"About"},
  {href:"/#contact",label:"Contact"},
  {href:"/#our-story",label:"Our Story"},
@@ -21,10 +23,9 @@ const publicDestinations=[
 
 const memberDestinations=[
  {href:"/member/overview",label:"Home"},
- {href:"/member/gallery",label:"Gallery"},
+ {href:"/gallery",label:"Gallery"},
  {href:"/songs",label:"Songs"},
  {href:"/messages",label:"Chat"},
- {href:"/member/profile",label:"Profile"},
 ];
 
 export default function SiteHeader(){
@@ -38,7 +39,8 @@ export default function SiteHeader(){
  useEffect(()=>{
   const updateShell=()=>{
    const shell=document.querySelector(".member-layout-shell");
-   const status=shell?.getAttribute("data-member-status")||"";
+   const globalShell=document.querySelector(".global-member-workspace");
+   const status=globalShell?.getAttribute("data-member-status")||shell?.getAttribute("data-member-status")||"";
    document.body.classList.toggle("has-member-layout-shell",Boolean(shell));
    document.body.classList.toggle("member-status-visitor",status==="visitor");
    document.body.classList.toggle("member-status-pending",status==="pending");
@@ -46,7 +48,8 @@ export default function SiteHeader(){
    document.body.classList.toggle("has-member-notifications-inbox",Boolean(document.querySelector(".member-notifications-inbox")));
    document.body.classList.toggle("has-member-songs-page",Boolean(document.querySelector(".member-layout-shell .member-songs-page")));
    document.body.classList.toggle("has-public-songs-page",Boolean(document.querySelector(".public-songs-page")));
-   setHasMemberShell(Boolean(shell));
+   document.body.classList.toggle("has-public-gallery-page",Boolean(document.querySelector(".album-gallery-page")));
+   setHasMemberShell(Boolean(shell||globalShell));
    setMemberStatus(status);
   };
   updateShell();
@@ -68,8 +71,8 @@ export default function SiteHeader(){
   return()=>document.removeEventListener("keydown",onKey);
  },[menuOpen]);
 
- const workspaceDrawerAvailable=(hasWorkspacePath&&hasMemberShell&&memberStatus==="active")||pathname==="/messages";
- const workspaceRoute=workspaceDrawerAvailable||(hasWorkspacePath&&hasMemberShell&&memberStatus!=="pending");
+ const workspaceDrawerAvailable=hasMemberShell&&memberStatus==="active";
+ const workspaceRoute=workspaceDrawerAvailable;
  const toggleMenu=()=>{
   if(workspaceDrawerAvailable){
    setMenuOpen(false);
@@ -107,13 +110,16 @@ export default function SiteHeader(){
      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
     </button>
     <MemberNotificationBell/>
+    <Link className="member-profile-header-link" href={["active","visitor","pending"].includes(memberStatus)?"/member/profile":"/sign-in"} aria-label="Profile" title="Profile">
+     <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M5 21v-1a7 7 0 0 1 14 0v1"/></svg>
+    </Link>
    </div>
   </div>
   {!workspaceDrawerAvailable&&workspaceRoute&&menuOpen&&<>
    <button type="button" className="site-menu-backdrop" onClick={()=>setMenuOpen(false)} aria-label="Close navigation menu"/>
    <nav className="site-menu-panel" id="site-public-navigation" aria-label="Main navigation">
     <span className="site-menu-eyebrow">EXPLORE JERICHO BREAKERS</span>
-    {publicDestinations.map(item=><Link key={item.href} href={item.href} className={item.href==="/"&&pathname==="/"? "site-menu-link is-active":"site-menu-link"} onClick={()=>setMenuOpen(false)}>{item.label}</Link>)}
+    {publicDestinations.map(item=><Link key={item.href} href={item.href} className={(pathname===item.href||(item.href==="/"&&pathname==="/"))? "site-menu-link is-active":"site-menu-link"} onClick={()=>setMenuOpen(false)}>{item.label}</Link>)}
    </nav>
   </>}
  </header>;
