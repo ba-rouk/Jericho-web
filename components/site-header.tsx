@@ -11,24 +11,24 @@ export function BrandMark({small=false}:{small?:boolean}) {
  </span>;
 }
 
-const destinations=[
+const publicDestinations=[
  {href:"/",label:"Home"},
- {href:"/gallery",label:"Gallery"},
- {href:"/messages",label:"Chat"},
- {href:"/songs",label:"Songs"},
- {href:"/profile",label:"Profile"},
+ {href:"/#about",label:"About"},
+ {href:"/#contact",label:"Contact"},
+ {href:"/#our-story",label:"Our Story"},
 ];
 
 export default function SiteHeader(){
- const [profileOnlyMode,setProfileOnlyMode]=useState(false);
+ const [memberStatus,setMemberStatus]=useState("");
  const [hasMemberShell,setHasMemberShell]=useState(false);
+ const [menuOpen,setMenuOpen]=useState(false);
  const pathname=usePathname();
  const hasWorkspacePath=pathname==="/manager"||pathname.startsWith("/manager/")||pathname.startsWith("/member/");
 
  useEffect(()=>{
   const updateShell=()=>{
    const shell=document.querySelector(".member-layout-shell");
-   const status=shell?.getAttribute("data-member-status");
+   const status=shell?.getAttribute("data-member-status")||"";
    document.body.classList.toggle("has-member-layout-shell",Boolean(shell));
    document.body.classList.toggle("member-status-visitor",status==="visitor");
    document.body.classList.toggle("member-status-pending",status==="pending");
@@ -36,7 +36,7 @@ export default function SiteHeader(){
    document.body.classList.toggle("has-member-notifications-inbox",Boolean(document.querySelector(".member-notifications-inbox")));
    document.body.classList.toggle("has-member-songs-page",Boolean(document.querySelector(".member-songs-page")));
    setHasMemberShell(Boolean(shell));
-   setProfileOnlyMode(status==="pending");
+   setMemberStatus(status);
   };
   updateShell();
   const observer=new MutationObserver(updateShell);
@@ -44,24 +44,47 @@ export default function SiteHeader(){
   return()=>observer.disconnect();
  },[pathname]);
 
- const workspaceRoute=hasWorkspacePath&&hasMemberShell&&!profileOnlyMode;
+ useEffect(()=>{setMenuOpen(false);},[pathname]);
+ useEffect(()=>{
+  if(!menuOpen)return;
+  const onKey=(event:KeyboardEvent)=>{if(event.key==="Escape")setMenuOpen(false);};
+  document.addEventListener("keydown",onKey);
+  return()=>document.removeEventListener("keydown",onKey);
+ },[menuOpen]);
+
+ const workspaceDrawerAvailable=hasWorkspacePath&&hasMemberShell&&memberStatus!=="pending";
+ const workspaceRoute=hasWorkspacePath&&hasMemberShell&&memberStatus!=="pending";
+ const toggleMenu=()=>{
+  if(workspaceDrawerAvailable){
+   setMenuOpen(false);
+   window.dispatchEvent(new CustomEvent("jericho:workspace-menu"));
+  }else{
+   setMenuOpen(open=>!open);
+  }
+ };
+
  return <header className={workspaceRoute?"site-header workspace-site-header":"site-header"}>
   <div className="header-inner">
    <Link href="/" className="brand" aria-label="Jericho Breakers home">
     <BrandMark/>
     <span className="brand-copy"><strong>JERICHO BREAKERS</strong><small>BREAKING BARRIERS · BUILDING FAITH</small></span>
    </Link>
-   <nav className="desktop-member-nav" aria-label="Main navigation">
-    {destinations.map(item=>{
-     const active=item.href==="/"
-      ? pathname==="/"||pathname==="/member"||pathname==="/member/dashboard"||pathname==="/member/overview"
-      : item.href==="/profile"
-       ? pathname==="/profile"||pathname==="/member/profile"
-       : pathname===item.href||(item.href==="/gallery"&&pathname.startsWith("/member/gallery"));
-     return <Link key={item.href} href={item.href} className={active?"desktop-nav-link is-active":"desktop-nav-link"} aria-current={active?"page":undefined}>{item.label}</Link>;
+   <button type="button" className="menu-toggle workspace-header-menu" onClick={toggleMenu}
+    aria-label="Open navigation menu" aria-expanded={workspaceDrawerAvailable?false:menuOpen}
+    aria-controls={workspaceDrawerAvailable?"member-workspace-navigation":"site-public-navigation"}>
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+   </button>
+   <div className="header-actions"><MemberNotificationBell/></div>
+  </div>
+  {!workspaceDrawerAvailable&&menuOpen&&<>
+   <button type="button" className="site-menu-backdrop" onClick={()=>setMenuOpen(false)} aria-label="Close navigation menu"/>
+   <nav className="site-menu-panel" id="site-public-navigation" aria-label="Main navigation">
+    <span className="site-menu-eyebrow">EXPLORE JERICHO BREAKERS</span>
+    {publicDestinations.map(item=>{
+     const active=item.href==="/"?pathname==="/":pathname==="/";
+     return <Link key={item.href} href={item.href} className={active?"site-menu-link is-active":"site-menu-link"} onClick={()=>setMenuOpen(false)}>{item.label}<span aria-hidden="true">↗</span></Link>;
     })}
    </nav>
-   <div className="header-actions">{workspaceRoute?<MemberNotificationBell/>:null}</div>
-  </div>
+  </>}
  </header>;
 }
