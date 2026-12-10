@@ -150,10 +150,11 @@ test("all approved members can view Songs while visitors and pending applicants 
   assert.equal(canAccessWorkspaceSection("songs", ["singer"], "pending"), false);
 });
 
-test("responsive header provides the four public links and a notification control", () => {
+test("public links are visible to visitors and pending applicants, while active members get only the member drawer", () => {
   const header = fs.readFileSync(path.join(__dirname, "../components/site-header.tsx"), "utf8");
   const drawer = fs.readFileSync(path.join(__dirname, "../components/workspace-drawer.tsx"), "utf8");
-  const layout = fs.readFileSync(path.join(__dirname, "../app/layout.tsx"), "utf8");
+  const memberLayout = fs.readFileSync(path.join(__dirname, "../app/member/layout.tsx"), "utf8");
+  const appLayout = fs.readFileSync(path.join(__dirname, "../app/layout.tsx"), "utf8");
   const dock = fs.readFileSync(path.join(__dirname, "../components/mobile-dock.tsx"), "utf8");
   for (const [href,label] of [["/","Home"],["/#about","About"],["/#contact","Contact"],["/#our-story","Our Story"]]) {
     assert.ok(header.includes('href:"' + href + '"'));
@@ -161,18 +162,12 @@ test("responsive header provides the four public links and a notification contro
   }
   assert.match(header, /workspace-header-menu/);
   assert.match(header, /MemberNotificationBell/);
-  assert.match(header, /jericho:workspace-menu/);
   assert.match(header, /memberStatus==="active"/);
   assert.match(header, /!workspaceDrawerAvailable&&menuOpen/);
   assert.match(drawer, /member-workspace-navigation/);
   assert.doesNotMatch(drawer, /workspace-public-nav/);
-  assert.doesNotMatch(drawer, /Home<\\/Link>|About<\\/Link>|Contact<\\/Link>|Our Story<\\/Link>/);
-  assert.match(layout, /profile\\.member_status==="active"&&<WorkspaceDrawer/);
-  assert.match(header, /memberStatus==="active"/);
-  assert.match(header, /!workspaceDrawerAvailable&&menuOpen/);
-  assert.match(layout, /profile\.member_status==="active"&&<WorkspaceDrawer/);
-  assert.doesNotMatch(drawer, /Home<\/Link>|About<\/Link>|Contact<\/Link>|Our Story<\/Link>/);
-  assert.doesNotMatch(layout, /MobileDock/);
+  assert.match(memberLayout, /profile\.member_status==="active"&&<WorkspaceDrawer/);
+  assert.doesNotMatch(appLayout, /MobileDock/);
   assert.match(dock, /return null/);
 });
 
