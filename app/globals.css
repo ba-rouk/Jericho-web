@@ -3325,3 +3325,111 @@ body.has-member-layout-shell .member-profile-header-link{
  .mobile-dock .dock-icon-wrap {width:30px;height:30px}
  .mobile-dock .dock-icon-wrap>svg {width:20px;height:20px}
 }
+
+
+/* Member header navigation: retain its underline as the only selected-state treatment. */
+@media (min-width:721px) {
+ .site-header:not(.workspace-site-header) .desktop-member-nav .desktop-nav-link,
+ .site-header:not(.workspace-site-header) .desktop-member-nav .desktop-nav-link:hover,
+ .site-header:not(.workspace-site-header) .desktop-member-nav .desktop-nav-link[aria-current="page"] {
+  color:#53645A!important;
+  background:transparent!important;
+  border:0!important;
+  border-radius:0!important;
+  box-shadow:none!important;
+ }
+ .workspace-site-header .desktop-member-nav .desktop-nav-link,
+ .workspace-site-header .desktop-member-nav .desktop-nav-link:hover,
+ .workspace-site-header .desktop-member-nav .desktop-nav-link[aria-current="page"] {
+  color:#D4DED7!important;
+  background:transparent!important;
+  border:0!important;
+  border-radius:0!important;
+  box-shadow:none!important;
+ }
+ body.has-member-messages-page .workspace-site-header .desktop-member-nav .desktop-nav-link,
+ body.has-member-messages-page .workspace-site-header .desktop-member-nav .desktop-nav-link:hover,
+ body.has-member-messages-page .workspace-site-header .desktop-member-nav .desktop-nav-link[aria-current="page"],
+ body.has-member-songs-page .workspace-site-header .desktop-member-nav .desktop-nav-link,
+ body.has-member-songs-page .workspace-site-header .desktop-member-nav .desktop-nav-link:hover,
+ body.has-member-songs-page .workspace-site-header .desktop-member-nav .desktop-nav-link[aria-current="page"] {
+  color:#B8C8BE!important;
+ }
+ .desktop-member-nav .desktop-nav-link.is-active::after {
+  height:2px!important;
+  bottom:3px!important;
+  background:var(--green)!important;
+ }
+ body.has-member-messages-page .desktop-member-nav .desktop-nav-link.is-active::after,
+ body.has-member-songs-page .desktop-member-nav .desktop-nav-link.is-active::after {
+  background:#D4AF37!important;
+ }
+}
+
+/* Copy and unsend controls for a member's own chat messages. */
+.member-chat-message-row{position:relative}
+.member-chat-message-actions{
+ display:flex;align-items:center;justify-content:flex-end;gap:5px;
+ align-self:flex-end;margin-top:-1px;padding:1px 2px;
+ opacity:0;visibility:hidden;pointer-events:none;
+ transform:translateY(-3px);
+ transition:opacity .16s ease,transform .16s ease,visibility .16s ease;
+}
+.member-chat-message-row.own-message:hover .member-chat-message-actions,
+.member-chat-message-row.own-message:focus-within .member-chat-message-actions{
+ opacity:1;visibility:visible;pointer-events:auto;transform:translateY(0);
+}
+.member-chat-message-actions button{
+ width:25px;height:25px;min-width:25px;padding:0;
+ display:grid;place-items:center;
+ border:1px solid rgba(212,175,55,.2);border-radius:7px;
+ color:#C6D4CB;background:rgba(255,255,255,.055);
+ cursor:pointer;
+}
+.member-chat-message-actions button:hover{
+ color:#F7E7B5;background:rgba(212,175,55,.13);border-color:rgba(212,175,55,.4);
+}
+.member-chat-message-actions button:disabled{opacity:.45;cursor:wait}
+.member-chat-message-actions svg,.member-chat-message-menu svg{
+ width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.8;
+ stroke-linecap:round;stroke-linejoin:round;
+}
+.member-chat-message-menu{
+ position:absolute;z-index:25;right:0;bottom:calc(100% + 18px);
+ display:flex;align-items:center;gap:4px;
+ min-width:154px;padding:5px;
+ border:1px solid rgba(212,175,55,.32);border-radius:12px;
+ color:#F4F7F5;background:rgba(10,33,25,.98);
+ box-shadow:0 12px 32px rgba(0,0,0,.32);
+ backdrop-filter:blur(14px);
+}
+.member-chat-message-row:not(.own-message) .member-chat-message-menu{right:auto;left:0}
+.member-chat-message-menu button{
+ min-height:34px;padding:0 9px;
+ display:inline-flex;align-items:center;justify-content:center;gap:6px;
+ border:0;border-radius:8px;color:#E6EEE9;background:transparent;
+ font-size:11px;font-weight:700;white-space:nowrap;cursor:pointer;
+}
+.member-chat-message-menu button:hover{background:rgba(255,255,255,.08)}
+.member-chat-message-menu button.is-destructive{color:#FFB7AC}
+.member-chat-message-menu button.is-destructive:hover{background:rgba(210,75,61,.13)}
+.member-chat-message-menu button:disabled{opacity:.5;cursor:wait}
+.member-chat-action-feedback{
+ margin:0 16px 6px;padding:5px 10px;
+ color:#E5CC7B;font-size:10px;text-align:center;
+}
+@media (max-width:720px){
+ .member-chat-message-row{touch-action:pan-y;user-select:none;-webkit-user-select:none}
+ .member-chat-message-actions{display:none!important}
+ .member-chat-message-menu{
+  right:0;bottom:calc(100% + 22px);left:auto;
+  min-width:164px;justify-content:space-around;padding:6px;
+  border-radius:13px;
+ }
+ .member-chat-message-row:not(.own-message) .member-chat-message-menu{right:auto;left:0}
+ .member-chat-message-menu button{min-height:38px;padding:0 11px;font-size:12px}
+ .member-chat-action-feedback{margin-bottom:4px}
+}
+@media (prefers-reduced-motion:reduce){
+ .member-chat-message-actions{transition:none!important;transform:none!important}
+}

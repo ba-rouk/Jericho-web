@@ -300,3 +300,25 @@ test("each public song card contains one YouTube iframe and no duplicate playbac
   assert.doesNotMatch(songs, /playingSongId|setPlayingSongId|Play here|Open on YouTube|member-song-embed|member-song-actions/);
   assert.match(styles, /\.member-song-cover iframe/);
 });
+
+
+test("direct chat supports long-press copy and sender-only message unsend", () => {
+  const chat = fs.readFileSync(path.join(__dirname, "../components/member-chat.tsx"), "utf8");
+  const styles = fs.readFileSync(path.join(__dirname, "../app/globals.css"), "utf8");
+  assert.match(chat, /onTouchStart=\{\(\)=>startMessagePress\(message\.id\)\}/);
+  assert.match(chat, /member-chat-message-menu/);
+  assert.match(chat, /navigator\.clipboard\?\.writeText/);
+  assert.match(chat, /sender_id!==currentUserId/);
+  assert.match(chat, /update\(\{body:null,media_url:null,deleted_at:new Date\(\)\.toISOString\(\)\}\)/);
+  assert.match(chat, /eq\("sender_id",currentUserId\)\.is\("deleted_at",null\)/);
+  assert.match(chat, /member-chat-message-actions/);
+  assert.match(styles, /member-chat-message-row\.own-message:hover \.member-chat-message-actions/);
+  assert.match(styles, /\.member-chat-message-menu/);
+});
+
+test("desktop member header keeps the selected navigation link underline-only", () => {
+  const styles = fs.readFileSync(path.join(__dirname, "../app/globals.css"), "utf8");
+  assert.match(styles, /desktop-member-nav \.desktop-nav-link\[aria-current="page"\][\s\S]*?background:transparent!important/);
+  assert.match(styles, /border-radius:0!important/);
+  assert.match(styles, /desktop-member-nav \.desktop-nav-link\.is-active::after/);
+});
