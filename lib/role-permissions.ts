@@ -69,6 +69,7 @@ export function canAccessWorkspaceSection(section: string, roleNames: string[], 
   if (status==="pending") return section==="profile" || section==="settings";
   if (status==="visitor") return ["profile","settings","gallery","events","rules","notifications"].includes(section);
   if (status!=="active") return false;
+  if (section==="songs") return true;
   return access[section as WorkspaceSection].some(x=>roles.has(x));
 }
 export function canWriteWorkspaceSection(section: string, roles: string[]) {
