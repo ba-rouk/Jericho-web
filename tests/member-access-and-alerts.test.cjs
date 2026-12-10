@@ -167,6 +167,7 @@ test("public links remain available to visitors and pending applicants while act
   const memberLayout = fs.readFileSync(path.join(__dirname, "../app/member/layout.tsx"), "utf8");
   const appLayout = fs.readFileSync(path.join(__dirname, "../app/layout.tsx"), "utf8");
   const dock = fs.readFileSync(path.join(__dirname, "../components/mobile-dock.tsx"), "utf8");
+  const styles = fs.readFileSync(path.join(__dirname, "../app/globals.css"), "utf8");
   for (const [href,label] of [["/","Home"],["/gallery","Gallery"],["/songs","Songs"],["/messages","Chat"],["/#about","About"],["/#contact","Contact"],["/#our-story","Our Story"]]) {
     assert.ok(header.includes('href:"' + href + '"'));
     assert.ok(header.includes('label:"' + label + '"'));
@@ -186,7 +187,7 @@ test("public links remain available to visitors and pending applicants while act
   assert.match(dock, /className="mobile-dock"/);
   assert.match(dock, /label:"Home"/);
   assert.match(dock, /href:"\/gallery",label:"Gallery"/);
-  assert.match(dock, /grid-template-columns:repeat\(5,minmax\(0,1fr\)\)/);
+  assert.match(styles, /grid-template-columns:repeat\(5,minmax\(0,1fr\)\)/);
   assert.match(dock, /label:"Chat"/);
   assert.match(dock, /label:"Profile"/);
   assert.doesNotMatch(dock, /return null/);
