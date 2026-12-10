@@ -14,11 +14,13 @@ const items=[
 
 export default function MobileDock(){
  const pathname=usePathname();
- const db=useMemo(()=>createClient() as any,[]);
+
  const [unread,setUnread]=useState(0);
  useEffect(()=>{
   let cancelled=false;
   let channel:any=null;
+  let db:any;
+  try{db=createClient() as any;}catch(error){console.error("Chat unread client is unavailable:",error);return;}
   const refresh=async()=>{
    try{
     const {data:{user}}=await db.auth.getUser();
