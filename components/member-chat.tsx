@@ -61,7 +61,12 @@ export default function MemberChat({currentUserId,initialMembers}:{currentUserId
      .eq("conversation_id",conversationId).is("deleted_at",null)
      .order("created_at",{ascending:true}).limit(250);
     if(queryError)throw queryError;
-    if(alive)setMessages((data??[]) as ChatMessage[]);
+    if(alive){
+     setMessages((data??[]) as ChatMessage[]);
+     const {error:readError}=await db.rpc("mark_conversation_read",{p_conversation_id:conversationId});
+     if(readError)console.error("Could not mark conversation as read:",readError);
+     else window.dispatchEvent(new Event("jericho:chat-unread-refresh"));
+    }
    }catch(e){
     if(alive)setError(e instanceof Error?e.message:"Messages could not be loaded.");
    }finally{
@@ -74,6 +79,11 @@ export default function MemberChat({currentUserId,initialMembers}:{currentUserId
   void load();
   return()=>{alive=false;void db.removeChannel(channel);};
  },[conversationId,db]);
+
+ useEffect(()=>{
+  document.body.classList.toggle("member-chat-fullscreen",Boolean(selectedMember));
+  return()=>document.body.classList.remove("member-chat-fullscreen");
+ },[selectedMember]);
 
  useEffect(()=>{bottomRef.current?.scrollIntoView({behavior:"smooth",block:"end"});},[messages]);
 
@@ -139,7 +149,7 @@ export default function MemberChat({currentUserId,initialMembers}:{currentUserId
     {error&&<p className="member-chat-error" role="alert">{error}</p>}
     <form className="member-chat-composer" onSubmit={sendMessage}>
      <input value={draft} onChange={event=>setDraft(event.target.value)} placeholder={"Message "+selectedMember.full_name.split(" ")[0]} aria-label="Write a message" maxLength={4000}/>
-     <button type="submit" disabled={!draft.trim()||sending} aria-label="Send message">{sending?"…":<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m22 2-7 20-4-9-9-4 20-7ZM22 2 11 13"/></svg>}</button>
+     <button type="submit" disabled={!draft.trim()||sending} aria-label="Send message">{sending?"…":<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>}</button>
     </form>
    </>:<div className="member-chat-welcome">
     <span className="member-chat-welcome-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 11.5a8.4 8.4 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.4 8.4 0 0 1-3.8-.9L3 21l1.9-5.7a8.4 8.4 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.4 8.4 0 0 1 3.8-.9h.5a8.5 8.5 0 0 1 8 8z"/></svg></span>
