@@ -179,7 +179,9 @@ test("public links remain available to visitors and pending applicants while act
   assert.match(header, /!workspaceDrawerAvailable&&workspaceRoute&&menuOpen/);
   assert.match(drawer, /member-workspace-navigation/);
   assert.doesNotMatch(drawer, /workspace-public-nav/);
-  assert.match(memberLayout, /profile\.member_status==="active"&&<WorkspaceDrawer/);
+  assert.match(memberLayout, /data-member-status={profile\.member_status}/);
+  const globalWorkspace = fs.readFileSync(path.join(__dirname, "../components/global-member-workspace.tsx"), "utf8");
+  assert.match(globalWorkspace, /status==="active"&&<WorkspaceDrawer/);
   assert.match(appLayout, /<\/div><MobileDock \/><\/body>/);
   assert.match(dock, /className="mobile-dock"/);
   assert.match(dock, /label:"Home"/);
