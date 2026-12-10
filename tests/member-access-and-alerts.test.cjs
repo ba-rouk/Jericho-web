@@ -167,9 +167,9 @@ test("password inputs have an accessible show and hide control", () => {
   const field = fs.readFileSync(path.join(__dirname, "../components/password-field.tsx"), "utf8");
   const auth = fs.readFileSync(path.join(__dirname, "../components/auth-form.tsx"), "utf8");
   const profile = fs.readFileSync(path.join(__dirname, "../components/profile-settings.tsx"), "utf8");
-  assert.match(field, /type={visible\\?"text":"password"}/);
+  assert.ok(field.includes('type={visible?"text":"password"}'));
   assert.match(field, /aria-pressed={visible}/);
-  assert.match(field, /Show \\+label\\.toLowerCase\\(\\)/);
+  assert.ok(field.includes('"Show "+label.toLowerCase()'));
   assert.match(auth, /<PasswordField label="Password"/);
   assert.match(profile, /<PasswordField label="New password"/);
   assert.match(profile, /<PasswordField label="Confirm new password"/);
