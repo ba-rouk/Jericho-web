@@ -1,19 +1,20 @@
 "use client";
 
 import Link from "next/link";
-import {useEffect,useMemo,useState} from "react";
+import {useEffect,useState} from "react";
 import {createClient} from "@/lib/supabase/client";
 import {ensureManagerBrowserAlerts} from "@/lib/push-client";
 import {isManagerAccount} from "@/lib/role-permissions";
 
 export default function MemberNotificationBell(){
- const db=useMemo(()=>createClient() as any,[]);
  const [unread,setUnread]=useState(0);
  const [destination,setDestination]=useState("/sign-in");
 
  useEffect(()=>{
   let cancelled=false;
   let channel:any=null;
+  let db:any;
+  try{db=createClient() as any;}catch(error){console.error("Notification client is unavailable:",error);return;}
   const start=async()=>{
    const {data:{user}}=await db.auth.getUser();
    if(!user||cancelled){if(!cancelled)setDestination("/sign-in");return;}
@@ -43,7 +44,7 @@ export default function MemberNotificationBell(){
   };
   void start().catch(error=>console.error("Notification badge failed to load:",error));
   return()=>{cancelled=true;if(channel)void db.removeChannel(channel);};
- },[db]);
+ },[]);
 
  return <Link className="member-notification-bell" href={destination} aria-label={unread?"Notifications, "+unread+" unread":"Notifications"} title="Notifications">
   <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 9a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9M10 21h4"/></svg>
