@@ -66,7 +66,7 @@ export default function MemberChat({currentUserId,initialMembers}:{currentUserId
    pressTimerRef.current=null;
   },480);
  };
- useEffect(()=>()=>clearPressTimer(),[]);
+ useEffect(()=>()=>{if(pressTimerRef.current!==null)clearTimeout(pressTimerRef.current);},[]);
  const copyMessage=async(message:ChatMessage)=>{
   if(!message.body)return;
   try{
