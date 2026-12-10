@@ -156,7 +156,7 @@ test("all approved members can view Songs while visitors and pending applicants 
   assert.equal(canAccessWorkspaceSection("songs", ["singer"], "pending"), false);
 });
 
-test("public links are visible to visitors and pending applicants, while active members get only the member drawer", () => {
+test("public links remain available to visitors and pending applicants while active members use the workspace drawer", () => {
   const header = fs.readFileSync(path.join(__dirname, "../components/site-header.tsx"), "utf8");
   const drawer = fs.readFileSync(path.join(__dirname, "../components/workspace-drawer.tsx"), "utf8");
   const memberLayout = fs.readFileSync(path.join(__dirname, "../app/member/layout.tsx"), "utf8");
@@ -168,17 +168,21 @@ test("public links are visible to visitors and pending applicants, while active 
   }
   assert.match(header, /workspace-header-menu/);
   assert.match(header, /MemberNotificationBell/);
-  assert.match(header, /desktop-member-nav/);
-  assert.match(header, /memberQuickDestinations/);
+  assert.match(header, /main-nav/);
   assert.match(header, /memberStatus==="active"/);
-  assert.match(header, /!workspaceDrawerAvailable&&menuOpen/);
+  assert.match(header, /jericho:workspace-menu/);
+  assert.match(header, /!workspaceDrawerAvailable&&workspaceRoute&&menuOpen/);
   assert.match(drawer, /member-workspace-navigation/);
   assert.doesNotMatch(drawer, /workspace-public-nav/);
   assert.match(memberLayout, /profile\.member_status==="active"&&<WorkspaceDrawer/);
-  assert.doesNotMatch(appLayout, /MobileDock/);
-  assert.match(dock, /return null/);
+  assert.match(appLayout, /<\/div><MobileDock \/><\/body>/);
+  assert.match(dock, /className="mobile-dock"/);
+  assert.match(dock, /label:"Home"/);
+  assert.match(dock, /label:"Gallery"/);
+  assert.match(dock, /label:"Chat"/);
+  assert.match(dock, /label:"Profile"/);
+  assert.doesNotMatch(dock, /return null/);
 });
-
 test("password inputs have an accessible show and hide control", () => {
   const field = fs.readFileSync(path.join(__dirname, "../components/password-field.tsx"), "utf8");
   const auth = fs.readFileSync(path.join(__dirname, "../components/auth-form.tsx"), "utf8");

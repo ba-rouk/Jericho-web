@@ -3013,25 +3013,96 @@ main p{font-size:clamp(.82rem,.92vw,.93rem);line-height:1.62}
 }
 
 
-/* Persistent mobile navigation; workspace menu sits beside notifications on desktop. */
-.menu-toggle.workspace-header-menu{display:inline-flex;align-items:center;justify-content:center;width:38px;height:38px;flex:0 0 38px;border:1px solid rgba(255,255,255,.14);border-radius:11px;color:inherit;background:transparent;cursor:pointer}
-.menu-toggle.workspace-header-menu svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
-.workspace-site-header .header-actions{display:flex;align-items:center;justify-content:flex-end;gap:10px;margin-left:auto}
-.workspace-site-header .workspace-header-menu{color:#E8EFEA;border-color:rgba(255,255,255,.16)}
-.mobile-bottom-nav{display:none}
-@media(min-width:721px){
- .workspace-site-header .workspace-header-menu{display:inline-flex!important}
- .workspace-site-header .desktop-member-nav{margin-left:auto!important;margin-right:12px!important;flex:0 1 auto!important;justify-content:flex-end!important}
- .workspace-site-header .header-actions{margin-left:0!important}
- .site-header:not(.workspace-site-header) .header-actions{margin-left:auto}
+/* Restore the PR #32 floating four-item dock and its original responsive header flow. */
+.mobile-dock { display:none; }
+@media (max-width:720px) {
+  body { padding-bottom:92px !important; }
+  .mobile-dock {
+    position:fixed;
+    top:auto;
+    left:12px;
+    right:12px;
+    bottom:12px;
+    z-index:40;
+    display:grid;
+    grid-template-columns:repeat(4,minmax(0,1fr));
+    gap:3px;
+    max-width:430px;
+    margin:0 auto;
+    padding:8px;
+    border:1px solid rgba(220,234,226,.94);
+    border-radius:19px;
+    background:rgba(255,255,255,.96);
+    box-shadow:0 12px 38px rgba(4,55,36,.17);
+    backdrop-filter:blur(18px);
+  }
+  .dock-item {
+    display:flex;
+    min-width:0;
+    min-height:48px;
+    height:auto;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    gap:4px;
+    padding:5px 3px;
+    border-radius:12px;
+    color:#7b8c82;
+    font-size:9px;
+    line-height:1.2;
+    font-weight:700;
+  }
+  .dock-item span { display:block; }
+  .dock-item svg { width:19px; height:19px; flex:0 0 19px; fill:none; stroke:currentColor; stroke-width:1.7; stroke-linecap:round; stroke-linejoin:round; }
+  .dock-item.dock-active { color:var(--green); background:#edf8f1; }
+  .dock-active svg { stroke-width:2; }
+  .site-header .header-inner { gap:9px; }
+  .site-header .header-actions,.workspace-site-header .header-actions {
+    display:flex!important;
+    align-items:center;
+    justify-content:flex-end;
+    gap:7px;
+    min-width:0;
+    margin-left:auto;
+  }
+  .site-header .menu-toggle,.site-header .menu-toggle.workspace-header-menu {
+    display:grid!important;
+    place-items:center;
+    width:44px;
+    height:44px;
+    flex:0 0 44px;
+    margin-left:0;
+  }
+  .site-header .member-notification-bell {
+    display:inline-flex!important;
+    width:44px;
+    height:44px;
+    min-width:44px;
+  }
 }
-@media(max-width:720px){
- .mobile-bottom-nav{position:fixed;z-index:45;right:0;bottom:0;left:0;display:grid;grid-auto-columns:minmax(0,1fr);grid-auto-flow:column;align-items:stretch;min-height:64px;padding:7px 8px calc(7px + env(safe-area-inset-bottom));border-top:1px solid #E2EAE4;background:rgba(255,255,255,.97);backdrop-filter:blur(18px);box-shadow:0 -8px 24px rgba(12,35,24,.08)}
- .mobile-bottom-nav-link{display:flex;align-items:center;justify-content:center;min-width:0;min-height:48px;padding:5px 3px;border-radius:12px;color:#617168;font-size:11px;font-weight:750;text-align:center}
- .mobile-bottom-nav-link[aria-current="page"]{color:#087F5B;background:#EAF7F1}
- .mobile-bottom-nav-label{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
- body{padding-bottom:calc(68px + env(safe-area-inset-bottom))}
- .workspace-site-header .header-inner{gap:8px}
- .workspace-site-header .header-actions{gap:7px}
- .workspace-site-header .workspace-header-menu{display:inline-flex!important}
+@supports (padding:env(safe-area-inset-bottom)) {
+  @media (max-width:720px) {
+    .mobile-dock { bottom:calc(12px + env(safe-area-inset-bottom)); }
+    body { padding-bottom:calc(92px + env(safe-area-inset-bottom)) !important; }
+  }
+}
+@media (min-width:721px) {
+  .site-header:not(.workspace-site-header) .menu-toggle { display:none!important; }
+  .workspace-site-header .menu-toggle.workspace-header-menu {
+    display:flex!important;
+    align-items:center;
+    justify-content:center;
+    width:44px;
+    height:44px;
+    flex:0 0 44px;
+  }
+  .workspace-site-header .header-actions { display:flex!important; gap:10px; }
+}
+@media (prefers-reduced-motion:reduce) {
+  .mobile-dock,.dock-item,.site-header,.site-menu-panel {
+    animation:none!important;
+    transition:none!important;
+    opacity:1!important;
+    transform:none!important;
+  }
 }
