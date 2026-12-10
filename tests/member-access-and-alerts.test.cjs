@@ -109,7 +109,10 @@ test("overview has no inline inbox and the header bell links to notifications", 
   assert.match(workspace, /section==="notifications"/);
   const bell = fs.readFileSync(path.join(__dirname, "../components/member-notification-bell.tsx"), "utf8");
   assert.match(header, /MemberNotificationBell/);
-  assert.ok(bell.includes('href="/member/notifications"'));
+  assert.match(bell, /href={destination}/);
+  assert.match(bell, /setDestination\("\/sign-in"\)/);
+  assert.match(bell, /setDestination\("\/member\/profile"\)/);
+  assert.match(bell, /setDestination\("\/member\/notifications"\)/);
   assert.match(bell, /eq\("recipient_id",user\.id\)/);
   const drawer = fs.readFileSync(path.join(__dirname, "../components/workspace-drawer.tsx"), "utf8");
   assert.match(drawer, /WORKSPACE_NAV_GROUPS\.map/);
