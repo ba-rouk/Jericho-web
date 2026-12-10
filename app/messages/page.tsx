@@ -9,7 +9,7 @@ export default async function MessagesPage(){
  const {data:{user}}=await supabase.auth.getUser();
  if(!user)redirect("/sign-in?next=%2Fmessages");
 
- const {data:profile}=await supabase.from("profiles").select("full_name,member_status,alerts_enabled,roles").eq("id",user.id).maybeSingle();
+ const {data:profile}=await supabase.from("profiles").select("full_name,member_status").eq("id",user.id).maybeSingle();
  if(profile?.member_status!=="active"){
   return <main className="member-messages-page">
    <section className="member-chat-restricted">
