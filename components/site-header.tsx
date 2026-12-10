@@ -34,7 +34,6 @@ export default function SiteHeader(){
  const [menuOpen,setMenuOpen]=useState(false);
  const [workspaceMenuOpen,setWorkspaceMenuOpen]=useState(false);
  const pathname=usePathname();
- const hasWorkspacePath=pathname==="/manager"||pathname.startsWith("/manager/")||pathname.startsWith("/member/")||pathname==="/messages";
 
  useEffect(()=>{
   const updateShell=()=>{
