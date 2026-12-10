@@ -41,7 +41,7 @@ export default function MemberSongs({songs}:{songs:ChoirSong[]}){
     <h2>{song.title}</h2>
     <div className="member-song-meta">{song.musical_key&&<span>{song.musical_key}</span>}{song.tempo&&<span>{song.tempo} BPM</span>}</div>
     {song.youtube_url&&videoId?<div className="member-song-actions">
-     <button type="button" className="member-song-play-button" onClick={()=>setPlayingSongId(current=>current===song.id?null:song.id)}>{isPlaying?"Stop playback":"▶ Play here"}</button>
+     <button type="button" className="member-song-play-button" onClick={event=>{event.stopPropagation();setPlayingSongId(current=>current===song.id?null:song.id);}}>{isPlaying?"Stop playback":"▶ Play here"}</button>
      <a href={song.youtube_url} target="_blank" rel="noreferrer" onClick={event=>event.stopPropagation()}>Open on YouTube ↗</a>
     </div>:null}
     {isPlaying&&videoId?<div className="member-song-embed"><iframe src={getYouTubeEmbedUrl(videoId)} title={`Play ${song.title}`} allow="autoplay; encrypted-media; picture-in-picture; web-share" allowFullScreen loading="lazy"/></div>:null}
