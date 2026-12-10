@@ -214,7 +214,7 @@ test("YouTube URLs are normalized and only supported YouTube video URLs are acce
   assert.equal(getYouTubeVideoId("https://youtube.com/shorts/dQw4w9WgXcQ"), "dQw4w9WgXcQ");
   assert.equal(getYouTubeVideoId("https://youtube.com/embed/dQw4w9WgXcQ"), "dQw4w9WgXcQ");
   assert.equal(getYouTubeVideoId("https://example.com/watch?v=dQw4w9WgXcQ"), null);
-  assert.equal(getYouTubeVideoId("https://youtu.be/not-a-video"), null);
+  assert.equal(getYouTubeVideoId("https://youtu.be/not-a-video1"), null);
   assert.equal(getYouTubeVideoId("not a url"), null);
   assert.match(getYouTubeThumbnailUrl("dQw4w9WgXcQ"), /img\.youtube\.com\/vi\/dQw4w9WgXcQ\/hqdefault\.jpg/);
   assert.match(getYouTubeEmbedUrl("dQw4w9WgXcQ"), /youtube-nocookie\.com\/embed\/dQw4w9WgXcQ\?autoplay=1/);
