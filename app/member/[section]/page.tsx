@@ -16,7 +16,7 @@ export default async function MemberSectionPage({params}:{params:Promise<{sectio
  const supabase=await createClient();
  const {data:{user}}=await supabase.auth.getUser();
  if(!user)redirect(`/sign-in?next=/member/${slug}`);
- const {data:profile}=await supabase.from("profiles").select("full_name,email,phone,phone_number,whatsapp_number,voice_part,avatar_url,bio,scripture_verse,alerts_enabled,member_status,roles").eq("id",user.id).maybeSingle();
+ const {data:profile}=await supabase.from("profiles").select("full_name,email,phone,phone_number,whatsapp_number,voice_part,avatar_url,avatar_thumb_url,bio,scripture_verse,alerts_enabled,member_status,roles").eq("id",user.id).maybeSingle();
  if(profile?.member_status==="suspended")redirect("/member?status=suspended");
  if(!profile||!["active","visitor","pending"].includes(profile.member_status??""))redirect("/member");
  const {data:roles}=await supabase.from("user_roles").select("role_name,choir_roles(display_name)").eq("user_id",user.id);
@@ -29,10 +29,10 @@ export default async function MemberSectionPage({params}:{params:Promise<{sectio
  if(profile.member_status==="active"&&roleNames.length===0&&!["profile","settings","songs"].includes(section))redirect("/member/settings");
  if(!canAccessWorkspaceSection(section,roleNames,profile.member_status))notFound();
  if(section==="profile")return <MemberProfileView email={user.email??profile.email??""} roles={roleLabels} profile={{
-  full_name:profile.full_name??"",avatar_url:profile.avatar_url??null,phone:profile.phone??null,phone_number:profile.phone_number??profile.phone??null,
+  full_name:profile.full_name??"",avatar_url:profile.avatar_url??null,avatar_thumb_url:profile.avatar_thumb_url??null,phone:profile.phone??null,phone_number:profile.phone_number??profile.phone??null,
   whatsapp_number:profile.whatsapp_number??null,voice_part:profile.voice_part??null,bio:profile.bio??null,scripture_verse:profile.scripture_verse??null,
   member_status:profile.member_status??"visitor",alerts_enabled:profile.alerts_enabled??false
  }}/>;
- if(section==="settings")return <main className="workspace-page member-workspace-page"><div className="workspace-content"><section className="dashboard-welcome"><span className="eyebrow">YOUR ACCOUNT</span><h1>Account settings</h1><p>Manage your personal details, contact channels, password and notification alerts.</p></section><div className="member-profile-settings" style={{marginTop:20}}><ProfileSettings email={user.email??profile.email??""} initialName={profile.full_name??""} initialPhone={profile.phone??""} initialPhoneNumber={profile.phone_number??profile.phone??""} initialWhatsappNumber={profile.whatsapp_number??""} initialVoicePart={profile.voice_part??""} initialAvatarUrl={profile.avatar_url??""} initialBio={profile.bio??""} initialScriptureVerse={profile.scripture_verse??""} initialAlertsEnabled={profile.alerts_enabled??false} canManageAlerts={roleNames.includes("manager")}/></div></div></main>;
+ if(section==="settings")return <main className="workspace-page member-workspace-page"><div className="workspace-content"><section className="dashboard-welcome"><span className="eyebrow">YOUR ACCOUNT</span><h1>Account settings</h1><p>Manage your personal details, contact channels, password and notification alerts.</p></section><div className="member-profile-settings" style={{marginTop:20}}><ProfileSettings email={user.email??profile.email??""} initialName={profile.full_name??""} initialPhone={profile.phone??""} initialPhoneNumber={profile.phone_number??profile.phone??""} initialWhatsappNumber={profile.whatsapp_number??""} initialVoicePart={profile.voice_part??""} initialAvatarUrl={profile.avatar_url??""} initialAvatarThumbUrl={profile.avatar_thumb_url??profile.avatar_url??""} initialBio={profile.bio??""} initialScriptureVerse={profile.scripture_verse??""} initialAlertsEnabled={profile.alerts_enabled??false} canManageAlerts={roleNames.includes("manager")}/></div></div></main>;
  return <MemberWorkspaceTools section={section} userId={user.id} roles={roleNames} initialName={profile.full_name||user.email||"Choir member"}/>;
 }
