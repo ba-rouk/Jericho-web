@@ -6,7 +6,7 @@ import {createClient} from "@/lib/supabase/client";
 import ProfileSettings from "@/components/profile-settings";
 
 type Profile={
- full_name:string;avatar_url:string|null;phone:string|null;phone_number?:string|null;whatsapp_number?:string|null;
+ full_name:string;avatar_url:string|null;avatar_thumb_url?:string|null;phone:string|null;phone_number?:string|null;whatsapp_number?:string|null;
  voice_part:string|null;bio?:string|null;scripture_verse?:string|null;member_status:string;alerts_enabled?:boolean;
 };
 export default function MemberProfileView({profile,email,roles}:{profile:Profile;email:string;roles:string[]}){
@@ -35,7 +35,7 @@ export default function MemberProfileView({profile,email,roles}:{profile:Profile
   {profile.member_status==="pending"&&<section className="member-profile-pending-banner" role="status"><span className="eyebrow">APPLICATION RECEIVED</span><strong>Your application is awaiting approval</strong><p>Your profile is ready. You can update your details while the choir manager reviews your membership application.</p></section>}
   <section className="member-profile-hero">
    <div className="member-profile-identity">
-    <div className="member-profile-avatar-wrap">{profile.avatar_url?<img src={profile.avatar_url} alt={profile.full_name+" profile photo"}/>:<span>{(profile.full_name||"J").trim().slice(0,1).toUpperCase()}</span>}<button type="button" aria-label="Change profile photo" onClick={()=>setEditing(true)}>+</button></div>
+    <div className="member-profile-avatar-wrap">{profile.avatar_url?<img src={profile.avatar_thumb_url||profile.avatar_url} alt={profile.full_name+" profile photo"} width={112} height={112} loading="lazy" decoding="async"/>:<span>{(profile.full_name||"J").trim().slice(0,1).toUpperCase()}</span>}<button type="button" aria-label="Change profile photo" onClick={()=>setEditing(true)}>+</button></div>
     <div className="member-profile-summary">
      <h1>{profile.full_name||"Choir member"} {profile.member_status==="active"&&<span className="member-approved-badge" title="Approved member" aria-label="Approved member">✓</span>}</h1>
      <div className="member-profile-role-badges">{(roles.length?roles:[roleLabel]).map((role,index)=><span className="member-profile-role-badge" key={role+index}>{role}</span>)}</div>
@@ -52,6 +52,6 @@ export default function MemberProfileView({profile,email,roles}:{profile:Profile
   </section>
   <section className="member-profile-lower"><span className="eyebrow">YOUR CHOIR ACCOUNT</span><h2>Connected to the Jericho Breakers family</h2><p>Keep your contact information current so choir leadership can reach you with important updates, rehearsals and membership information.</p></section>
  </div>
- {editing&&<div className="member-profile-modal-backdrop" role="presentation" onMouseDown={event=>{if(event.target===event.currentTarget)setEditing(false);}}><div className="member-profile-edit-modal" role="dialog" aria-modal="true" aria-label="Edit member profile"><ProfileSettings email={email} initialName={profile.full_name} initialPhone={profile.phone??""} initialPhoneNumber={profile.phone_number??profile.phone??""} initialWhatsappNumber={profile.whatsapp_number??""} initialVoicePart={profile.voice_part??""} initialAvatarUrl={profile.avatar_url??""} initialBio={profile.bio??""} initialScriptureVerse={profile.scripture_verse??""} initialAlertsEnabled={profile.alerts_enabled??false} compact onClose={()=>{setEditing(false);router.refresh();}}/></div></div>}
+ {editing&&<div className="member-profile-modal-backdrop" role="presentation" onMouseDown={event=>{if(event.target===event.currentTarget)setEditing(false);}}><div className="member-profile-edit-modal" role="dialog" aria-modal="true" aria-label="Edit member profile"><ProfileSettings email={email} initialName={profile.full_name} initialPhone={profile.phone??""} initialPhoneNumber={profile.phone_number??profile.phone??""} initialWhatsappNumber={profile.whatsapp_number??""} initialVoicePart={profile.voice_part??""} initialAvatarUrl={profile.avatar_url??""} initialAvatarThumbUrl={profile.avatar_thumb_url??profile.avatar_url??""} initialBio={profile.bio??""} initialScriptureVerse={profile.scripture_verse??""} initialAlertsEnabled={profile.alerts_enabled??false} compact onClose={()=>{setEditing(false);router.refresh();}}/></div></div>}
  </main>;
 }

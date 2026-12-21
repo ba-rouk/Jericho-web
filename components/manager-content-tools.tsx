@@ -5,9 +5,10 @@ import {createClient} from "@/lib/supabase/client";
 import CustomSelect from "@/components/custom-select";
 import CustomDatePicker from "@/components/custom-date-picker";
 import CustomTimePicker from "@/components/custom-time-picker";
+import {uploadOptimizedImage,thumbnailPathFor} from "@/lib/image-upload-client";
 
 type Album={id:string;title:string;description:string;visibility:"public"|"members";is_published:boolean;created_at:string};
-type GalleryItem={id:string;album_id:string|null;title:string|null;caption:string;media_url:string;visibility:"public"|"members";created_at:string;imageUrl?:string};
+type GalleryItem={id:string;album_id:string|null;title:string|null;caption:string;media_url:string;visibility:"public"|"members";created_at:string;imageUrl?:string;thumbnailUrl?:string};
 type EventRow={id:string;title:string;description:string;location:string|null;starts_at:string;ends_at:string|null;visibility:"public"|"members";status:string;cover_image_url:string|null};
 
 const inputStyle={width:"100%",padding:"12px 14px",borderRadius:12,border:"1px solid var(--line, rgba(255,255,255,.14))",background:"var(--surface, rgba(255,255,255,.04))",color:"inherit",font:"inherit"};
@@ -36,7 +37,6 @@ export default function ManagerContentTools({userId,section}:{userId:string;sect
  const [eventStart,setEventStart]=useState("");
  const [eventEnd,setEventEnd]=useState("");
  const [eventFile,setEventFile]=useState<File|null>(null);
- const [notified,setNotified]=useState<string[]>([]);
 
  async function refresh(){
   setLoading(true);
@@ -53,7 +53,11 @@ export default function ManagerContentTools({userId,section}:{userId:string;sect
     const imageUrl=item.visibility==="public"
       ? supabase.storage.from(bucket).getPublicUrl(item.media_url).data.publicUrl
       : (await supabase.storage.from(bucket).createSignedUrl(item.media_url,3600)).data?.signedUrl;
-    return {...item,imageUrl};
+    const thumbPath=thumbnailPathFor(item.media_url);
+    const thumbnailUrl=item.visibility==="public"
+      ?supabase.storage.from(bucket).getPublicUrl(thumbPath).data.publicUrl
+      :(await supabase.storage.from(bucket).createSignedUrl(thumbPath,3600)).data?.signedUrl||imageUrl;
+    return {...item,imageUrl,thumbnailUrl:thumbnailUrl||imageUrl};
    }));
    setAlbums(albumRows);setItems(resolved);
    if(!selectedAlbum&&albumRows[0])setSelectedAlbum(albumRows[0].id);
@@ -67,13 +71,9 @@ export default function ManagerContentTools({userId,section}:{userId:string;sect
  useEffect(()=>{void refresh();},[section]);
 
  const uploadImage=async(file:File,bucket:"jericho-public-gallery"|"jericho-member-gallery",folder:string)=>{
-  if(!file.type.startsWith("image/"))throw new Error("Choose an image file.");
-  if(file.size>10*1024*1024)throw new Error("Image must be 10 MB or smaller.");
-  const safeName=file.name.toLowerCase().replace(/[^a-z0-9.-]+/g,"-");
-  const path=`${folder}/${Date.now()}-${safeName}`;
-  const {error:uploadError}=await supabase.storage.from(bucket).upload(path,file,{contentType:file.type,upsert:false});
-  if(uploadError)throw uploadError;
-  return path;
+  if(file.size>50*1024*1024)throw new Error("Images must be 50 MB or smaller.");
+  const optimized=await uploadOptimizedImage(file,bucket,folder);
+  return optimized.path;
  };
 
  const createAlbum=async(e:FormEvent)=>{
@@ -97,11 +97,12 @@ export default function ManagerContentTools({userId,section}:{userId:string;sect
   try{
    const bucket=album.visibility==="public"?"jericho-public-gallery":"jericho-member-gallery";
    const path=await uploadImage(galleryFile,bucket,"gallery");
-   const {error:insertError}=await supabase.from("gallery_items").insert({
+   const {data:insertedItem,error:insertError}=await supabase.from("gallery_items").insert({
     album_id:album.id,title:galleryTitle.trim()||null,caption:galleryCaption.trim(),media_url:path,
     media_type:"image",visibility:album.visibility,is_published:true,uploaded_by:userId
-   });
+   }).select("id").single();
    if(insertError)throw insertError;
+   if(insertedItem?.id)void fetch("/api/member/push/dispatch",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({kind:"media",relatedTable:"gallery_items",relatedId:insertedItem.id})}).catch(()=>{});
    setGalleryFile(null);setGalleryTitle("");setGalleryCaption("");
    setMessage("Photo uploaded and added to the selected album.");await refresh();
   }catch(err){setError(err instanceof Error?err.message:"Photo upload failed.");}
@@ -114,8 +115,9 @@ export default function ManagerContentTools({userId,section}:{userId:string;sect
   try{
    let coverUrl:string|null=null;
    if(eventFile){
-    const path=await uploadImage(eventFile,"jericho-public-gallery","events");
-    coverUrl=supabase.storage.from("jericho-public-gallery").getPublicUrl(path).data.publicUrl;
+    if(eventFile.size>50*1024*1024)throw new Error("Images must be 50 MB or smaller.");
+    const uploaded=await uploadOptimizedImage(eventFile,"jericho-event-covers","events");
+    coverUrl=supabase.storage.from("jericho-event-covers").getPublicUrl(uploaded.path).data.publicUrl;
    }
    const {data,error:insertError}=await supabase.from("events").insert({
     title:eventTitle.trim(),description:eventDescription.trim(),location:eventLocation.trim()||null,
@@ -123,21 +125,15 @@ export default function ManagerContentTools({userId,section}:{userId:string;sect
     visibility:"public",status:"published",cover_image_url:coverUrl,created_by:userId,updated_by:userId
    }).select("id").single();
    if(insertError)throw insertError;
+   if(data?.id)void fetch("/api/member/push/dispatch",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({kind:"event",relatedId:data.id})}).catch(()=>{});
    setEventTitle("");setEventDescription("");setEventLocation("");setEventStart("");setEventEnd("");setEventFile(null);
-   setMessage("Event published on the public Events page and landing page. Use Notify members to send in-app notifications.");
+   setMessage("Event published. Members have been notified automatically.");
    await refresh();
   }catch(err){setError(err instanceof Error?err.message:"Event could not be published.");}
   setBusy(false);
  };
 
- const notifyMembers=async(eventId:string)=>{
-  if(busy)return;
-  setBusy(true);setError("");setMessage("");
-  const {data,error:notifyError}=await supabase.rpc("notify_members_about_event",{p_event_id:eventId});
-  if(notifyError)setError(notifyError.message);
-  else{setNotified(current=>[...current,eventId]);setMessage(`Notification delivered to ${data} active member accounts.`);}
-  setBusy(false);
- };
+
 
  return <div className="manager-content-tools">
   {section==="gallery"?<>
@@ -154,7 +150,7 @@ export default function ManagerContentTools({userId,section}:{userId:string;sect
     <span className="eyebrow">UPLOAD PHOTOS</span><h2>Add a photo and description</h2>
     <form onSubmit={uploadGalleryItem} className="manager-tool-form">
      <label style={labelStyle}>Album<CustomSelect value={selectedAlbum} onChange={setSelectedAlbum} placeholder="Choose an album" searchable options={[{value:"",label:"Choose an album"},...albums.map(album=>({value:album.id,label:album.title+" · "+album.visibility}))]}/></label>
-     <label style={labelStyle}>Photo<input required type="file" accept="image/jpeg,image/png,image/webp,image/avif" onChange={e=>setGalleryFile(e.target.files?.[0]??null)} style={inputStyle}/></label>
+     <label style={labelStyle}>Photo<input required type="file" onChange={e=>setGalleryFile(e.target.files?.[0]??null)} style={inputStyle}/></label>
      <label style={labelStyle}>Photo title<input value={galleryTitle} onChange={e=>setGalleryTitle(e.target.value)} maxLength={100} style={inputStyle} placeholder="Optional title"/></label>
      <label style={labelStyle}>Photo description<textarea value={galleryCaption} onChange={e=>setGalleryCaption(e.target.value)} rows={3} maxLength={500} style={inputStyle} placeholder="Add context or a caption"/></label>
      <button type="submit" disabled={busy||!galleryFile||!selectedAlbum} style={buttonStyle}>{busy?"Uploading…":"Upload photo"}</button>
@@ -162,7 +158,7 @@ export default function ManagerContentTools({userId,section}:{userId:string;sect
    </section>
    <section className="dashboard-card manager-tool-card"><h2>Published albums and photos</h2>
     {loading?<p>Loading gallery…</p>:albums.length?albums.map(album=><div className="manager-album-row" key={album.id}><div><strong>{album.title}</strong><p>{album.description||"No description"} · {album.visibility==="public"?"Public":"Members only"}</p><small>{items.filter(item=>item.album_id===album.id).length} photos</small></div></div>):<p>No albums yet. Create your first album above.</p>}
-    <div className="manager-gallery-grid">{items.map(item=><article key={item.id} className="manager-gallery-item">{item.imageUrl&&<img src={item.imageUrl} alt={item.title||item.caption||"Choir gallery photo"}/>}<strong>{item.title||"Choir memory"}</strong><p>{item.caption}</p></article>)}</div>
+    <div className="manager-gallery-grid">{items.map(item=><article key={item.id} className="manager-gallery-item">{item.imageUrl&&<img src={item.thumbnailUrl||item.imageUrl} alt={item.title||item.caption||"Choir gallery photo"} width={320} height={320} loading="lazy" decoding="async"/>}<strong>{item.title||"Choir memory"}</strong><p>{item.caption}</p></article>)}</div>
    </section>
   </>:<>
    <section className="dashboard-card manager-tool-card"><span className="eyebrow">EVENT MANAGEMENT</span><h2>Publish a new event</h2>
@@ -172,12 +168,12 @@ export default function ManagerContentTools({userId,section}:{userId:string;sect
      <label style={labelStyle}>Location<input value={eventLocation} onChange={e=>setEventLocation(e.target.value)} maxLength={200} style={inputStyle} placeholder="Venue or meeting point"/></label>
      <label style={labelStyle}>Event date<CustomDatePicker theme="member" required value={eventStart.slice(0,10)} onChange={date=>setEventStart(date?date+"T"+(eventStart.slice(11,16)||"18:00"):"")} placeholder="Choose event date"/></label><label style={labelStyle}>Event time<CustomTimePicker theme="member" value={eventStart.slice(11,16)} onChange={time=>setEventStart(time&&eventStart.slice(0,10)?eventStart.slice(0,10)+"T"+time:"")} placeholder="Choose event time"/></label>
      <label style={labelStyle}>End date (optional)<CustomDatePicker theme="member" value={eventEnd.slice(0,10)} min={eventStart.slice(0,10)||undefined} onChange={date=>setEventEnd(date?date+"T"+(eventEnd.slice(11,16)||"18:00"):"")} placeholder="Choose end date"/></label><label style={labelStyle}>End time (optional)<CustomTimePicker theme="member" value={eventEnd.slice(11,16)} onChange={time=>setEventEnd(time&&eventEnd.slice(0,10)?eventEnd.slice(0,10)+"T"+time:"")} placeholder="Choose end time"/></label>
-     <label style={labelStyle}>Event picture<input type="file" accept="image/jpeg,image/png,image/webp,image/avif" onChange={e=>setEventFile(e.target.files?.[0]??null)} style={inputStyle}/></label>
+     <label style={labelStyle}>Event picture<input type="file" onChange={e=>setEventFile(e.target.files?.[0]??null)} style={inputStyle}/></label>
      <button type="submit" disabled={busy||!eventTitle.trim()||!eventStart||!eventDescription.trim()} style={buttonStyle}>{busy?"Publishing…":"Publish event"}</button>
     </form>
    </section>
    <section className="dashboard-card manager-tool-card"><h2>Events and member notifications</h2>
-    {loading?<p>Loading events…</p>:events.length?events.map(event=><article className="manager-event-row" key={event.id}>{event.cover_image_url&&<img src={event.cover_image_url} alt={event.title}/>}<div className="manager-event-copy"><strong>{event.title}</strong><p>{event.description}</p><small>{new Date(event.starts_at).toLocaleString()} · {event.location||"Location to be announced"} · {event.status}</small></div><div className="manager-event-actions"><span className={event.status==="published"?"manager-status-published":"manager-status-draft"}>{event.status}</span><button type="button" disabled={busy||event.status!=="published"||notified.includes(event.id)} onClick={()=>void notifyMembers(event.id)} style={buttonStyle}>{notified.includes(event.id)?"Notified":"Notify members"}</button></div></article>):<p>No events have been created yet.</p>}
+    {loading?<p>Loading events…</p>:events.length?events.map(event=><article className="manager-event-row" key={event.id}>{event.cover_image_url&&<img src={event.cover_image_url.replace(/\.webp$/i,".thumb.webp")} alt={event.title} width={640} height={400} loading="lazy" decoding="async"/>}<div className="manager-event-copy"><strong>{event.title}</strong><p>{event.description}</p><small>{new Date(event.starts_at).toLocaleString()} · {event.location||"Location to be announced"} · {event.status}</small></div><div className="manager-event-actions"><span className={event.status==="published"?"manager-status-published":"manager-status-draft"}>{event.status}</span></div></article>):<p>No events have been created yet.</p>}
    </section>
   </>}
   {error&&<p role="alert" className="member-chat-error">{error}</p>}

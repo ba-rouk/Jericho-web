@@ -6,7 +6,7 @@
   --nd-surface: #FFFFFF;
   --nd-surface-soft: #F1F7F3;
   --nd-surface-hover: #F6FAF7;
-  --nd-text-strong: #0A2A1E;
+  --nd-text-strong: var(--brand-green);
   --nd-text-body: #243A30;
   --nd-text-muted: #61736A;
   --nd-outline: #DCE9E1;

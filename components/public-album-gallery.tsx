@@ -3,8 +3,8 @@
 import {useCallback,useEffect,useRef,useState} from "react";
 import GalleryLightbox from "@/components/gallery-lightbox";
 
-type Photo={id:string;url:string;alt?:string};
-export type PublicAlbum={id:string;title:string;event_date:string|null;published_at:string|null;created_at:string;coverUrl:string|null;photos:Photo[]};
+type Photo={id:string;url:string;thumbnailUrl?:string;alt?:string};
+export type PublicAlbum={id:string;title:string;event_date:string|null;published_at:string|null;created_at:string;coverUrl:string|null;coverFullUrl:string|null;photos:Photo[]};
 
 function ordinalDay(day:number){const mod100=day%100;if(mod100>=11&&mod100<=13)return day+"TH";switch(day%10){case 1:return day+"ST";case 2:return day+"ND";case 3:return day+"RD";default:return day+"TH";}}
 function albumDate(album:PublicAlbum){
@@ -61,7 +61,7 @@ export default function PublicAlbumGallery({albums}:{albums:PublicAlbum[]}){
   <section className="album-hero" aria-label="Published albums">
    <div className="album-hero-track" ref={heroTrack} onScroll={onHeroScroll}>
     {albums.map((album,index)=><article className="album-hero-slide" key={album.id}>
-     {album.coverUrl?<img className="album-hero-cover" src={album.coverUrl} alt={album.title+" album cover"}/>:<div className="album-hero-placeholder" aria-hidden="true"><span>JERICHO BREAKERS</span><i>✦</i><small>MINISTRIES</small></div>}
+     {album.coverUrl?<img className="album-hero-cover" src={album.coverUrl} alt={album.title+" album cover"} width={1600} height={1000} loading={index===activeIndex?"eager":"lazy"} decoding="async"/>:<div className="album-hero-placeholder" aria-hidden="true"><span>JERICHO BREAKERS</span><i>✦</i><small>MINISTRIES</small></div>}
      <div className="album-hero-shade"/>
      <div className="album-hero-copy">
       <span className="album-hero-kicker">JERICHO BREAKERS · PHOTO COLLECTION</span>
@@ -84,7 +84,7 @@ export default function PublicAlbumGallery({albums}:{albums:PublicAlbum[]}){
     <button type="button" className={favorites.includes(activeAlbum.id)?"is-favorite":""} aria-label="Favorite album" title="Favorite album" onClick={()=>setFavorites(list=>list.includes(activeAlbum.id)?list.filter(id=>id!==activeAlbum.id):[...list,activeAlbum.id])}>{favorites.includes(activeAlbum.id)?"♥":"♡"}</button>
     <details className="album-more-menu"><summary aria-label="More album actions" title="More">⋮</summary><div>
      <button type="button" onClick={shareAlbum}>Share album</button>
-     <button type="button" onClick={()=>{if(activeAlbum.coverUrl)void downloadPhoto(activeAlbum.coverUrl,0);else if(photos[0])void downloadPhoto(photos[0].url,0);}}>Download album cover</button>
+     <button type="button" onClick={()=>{if(activeAlbum.coverFullUrl)void downloadPhoto(activeAlbum.coverFullUrl,0);else if(photos[0])void downloadPhoto(photos[0].url,0);}}>Download album cover</button>
     </div></details>
    </div>
    {shareNotice&&<span className="album-share-notice" role="status">{shareNotice}</span>}
@@ -94,7 +94,7 @@ export default function PublicAlbumGallery({albums}:{albums:PublicAlbum[]}){
    <div className="album-grid-heading"><span>THE COLLECTION</span><small>{photos.length} {photos.length===1?"PHOTO":"PHOTOS"}</small></div>
    {photos.length?<div className="album-masonry-grid">
     {photos.map((photo,index)=><button className="album-masonry-item" key={photo.id} type="button" onClick={()=>setLightboxIndex(index)} aria-label={"Open photo "+(index+1)}>
-     <img src={photo.url} alt={photo.alt||activeAlbum.title+" photo "+(index+1)} loading={index>5?"lazy":"eager"}/>
+     <img src={photo.thumbnailUrl||photo.url} alt={photo.alt||activeAlbum.title+" photo "+(index+1)} width={400} height={400} loading="lazy" decoding="async"/>
     </button>)}
    </div>:<div className="album-no-photos"><span>✦</span><h2>This collection is being prepared.</h2><p>Photographs for this album have not been added yet.</p></div>}
   </section>

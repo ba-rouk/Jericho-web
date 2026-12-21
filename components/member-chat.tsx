@@ -3,15 +3,15 @@
 import {useEffect,useMemo,useRef,useState,type FormEvent} from "react";
 import {createClient} from "@/lib/supabase/client";
 
-type MemberContact={id:string;full_name:string;avatar_url:string|null;voice_part:string|null};
+type MemberContact={id:string;full_name:string;avatar_url:string|null;avatar_thumb_url?:string|null;voice_part:string|null;conversation_id:string|null;latest_message_text:string|null;latest_message_at:string|null;unread_count:number};
 type ChatMessage={id:string;conversation_id:string;sender_id:string;body:string|null;message_type:string;created_at:string};
 
 function initials(name:string){
  return name.trim().split(/\s+/).slice(0,2).map(part=>part[0]||"").join("").toUpperCase()||"JB";
 }
-function Avatar({member,size="large"}:{member:Pick<MemberContact,"full_name"|"avatar_url">;size?:"small"|"large"}){
+function Avatar({member,size="large"}:{member:Pick<MemberContact,"full_name"|"avatar_url"|"avatar_thumb_url">;size?:"small"|"large"}){
  return <span className={"member-chat-avatar "+(size==="small"?"avatar-small":"")}>
-  {member.avatar_url?<img src={member.avatar_url} alt="" loading="lazy"/>:initials(member.full_name)}
+  {(member.avatar_thumb_url||member.avatar_url)?<img src={(member.avatar_thumb_url||member.avatar_url)||""} alt="" width={size==="small"?40:52} height={size==="small"?40:52} loading="lazy" decoding="async"/>:initials(member.full_name)}
  </span>;
 }
 function clock(value:string){
@@ -36,7 +36,7 @@ async function copyMessageText(value:string){
 
 export default function MemberChat({currentUserId,initialMembers}:{currentUserId:string;initialMembers:MemberContact[]}){
  const db=useMemo(()=>createClient() as any,[]);
- const [members]=useState(initialMembers);
+ const [members,setMembers]=useState(initialMembers);
  const [search,setSearch]=useState("");
  const [selectedMember,setSelectedMember]=useState<MemberContact|null>(null);
  const [conversationId,setConversationId]=useState("");
@@ -52,6 +52,52 @@ export default function MemberChat({currentUserId,initialMembers}:{currentUserId
  const pressTimerRef=useRef<ReturnType<typeof setTimeout>|null>(null);
 
  const visibleMembers=useMemo(()=>members.filter(member=>member.full_name.toLowerCase().includes(search.trim().toLowerCase())),[members,search]);
+
+ const refreshContacts=async()=>{
+  const {data,error:loadError}=await db.rpc("get_member_direct_chat_list");
+  if(!loadError&&Array.isArray(data)){
+   setMembers(data.map((member:any)=>({
+    id:member.other_user_id,
+    full_name:member.full_name||"Choir member",
+    avatar_url:member.avatar_url??null,
+    avatar_thumb_url:member.avatar_thumb_url??member.avatar_url??null,
+    voice_part:member.voice_part??null,
+    conversation_id:member.conversation_id??null,
+    latest_message_text:member.latest_message_text??null,
+    latest_message_at:member.latest_message_at??null,
+    unread_count:Number(member.unread_count)||0,
+   })));
+  }
+ };
+
+ useEffect(()=>{
+  const channel=db.channel("direct-chat-list-"+currentUserId)
+   .on("postgres_changes",{event:"*",schema:"public",table:"messages"},()=>void refreshContacts())
+   .subscribe();
+  return()=>{void db.removeChannel(channel);};
+ },[db,currentUserId]);
+
+ useEffect(()=>{
+  const latest=messages[messages.length-1];
+  if(!selectedMember||!latest)return;
+  const preview=latest.body||(
+   latest.message_type==="image"?"Photo":
+   latest.message_type==="audio"?"Audio":
+   latest.message_type==="video"?"Video":
+   latest.message_type==="file"?"File":"Message"
+  );
+  setMembers(current=>current.map(member=>member.id===selectedMember.id?{
+   ...member,
+   conversation_id:conversationId||member.conversation_id,
+   latest_message_text:preview,
+   latest_message_at:latest.created_at,
+   unread_count:0,
+  }:member).sort((a,b)=>{
+   const aTime=a.latest_message_at?new Date(a.latest_message_at).getTime():0;
+   const bTime=b.latest_message_at?new Date(b.latest_message_at).getTime():0;
+   return bTime-aTime||a.full_name.localeCompare(b.full_name);
+  }));
+ },[messages,selectedMember,conversationId]);
 
  const clearPressTimer=()=>{
   if(pressTimerRef.current!==null){
@@ -109,10 +155,16 @@ export default function MemberChat({currentUserId,initialMembers}:{currentUserId
   setMessages([]);
   setLoadingMessages(true);
   try{
-   const {data,error:rpcError}=await db.rpc("get_or_create_direct_conversation",{p_other_user:member.id});
-   if(rpcError)throw rpcError;
-   if(!data)throw new Error("The conversation could not be opened.");
-   setConversationId(String(data));
+   if(member.conversation_id){
+    setConversationId(member.conversation_id);
+    setMembers(current=>current.map(item=>item.id===member.id?{...item,unread_count:0}:item));
+   }else{
+    const {data,error:rpcError}=await db.rpc("get_or_create_direct_conversation",{p_other_user:member.id});
+    if(rpcError)throw rpcError;
+    if(!data)throw new Error("The conversation could not be opened.");
+    setConversationId(String(data));
+    setMembers(current=>current.map(item=>item.id===member.id?{...item,conversation_id:String(data)}:item));
+   }
   }catch(e){
    setLoadingMessages(false);
    setError(e instanceof Error?e.message:"Unable to open this conversation.");
@@ -133,7 +185,10 @@ export default function MemberChat({currentUserId,initialMembers}:{currentUserId
      setMessages((data??[]) as ChatMessage[]);
      const {error:readError}=await db.rpc("mark_conversation_read",{p_conversation_id:conversationId});
      if(readError)console.error("Could not mark conversation as read:",readError);
-     else window.dispatchEvent(new Event("jericho:chat-unread-refresh"));
+     else {
+      setMembers(current=>current.map(member=>member.id===selectedMember?.id?{...member,unread_count:0}:member));
+      window.dispatchEvent(new Event("jericho:chat-unread-refresh"));
+     }
     }
    }catch(e){
     if(alive)setError(e instanceof Error?e.message:"Messages could not be loaded.");
@@ -149,6 +204,27 @@ export default function MemberChat({currentUserId,initialMembers}:{currentUserId
  },[conversationId,db]);
 
  useEffect(()=>{bottomRef.current?.scrollIntoView({behavior:"smooth",block:"end"});},[messages]);
+
+ useEffect(()=>{
+  const updateViewport=()=>{
+   const viewport=window.visualViewport;
+   const height=viewport?.height??window.innerHeight;
+   const offset=viewport?Math.max(0,window.innerHeight-viewport.height-viewport.offsetTop):0;
+   document.documentElement.style.setProperty("--jb-chat-vh",height+"px");
+   document.documentElement.style.setProperty("--jb-keyboard-offset",offset+"px");
+  };
+  updateViewport();
+  window.visualViewport?.addEventListener("resize",updateViewport);
+  window.visualViewport?.addEventListener("scroll",updateViewport);
+  window.addEventListener("resize",updateViewport);
+  return()=>{
+   window.visualViewport?.removeEventListener("resize",updateViewport);
+   window.visualViewport?.removeEventListener("scroll",updateViewport);
+   window.removeEventListener("resize",updateViewport);
+   document.documentElement.style.removeProperty("--jb-chat-vh");
+   document.documentElement.style.removeProperty("--jb-keyboard-offset");
+  };
+ },[]);
 
  const sendMessage=async(event:FormEvent)=>{
   event.preventDefault();
@@ -182,11 +258,17 @@ export default function MemberChat({currentUserId,initialMembers}:{currentUserId
    </label>
    <div className="member-chat-contacts">
     {visibleMembers.map(member=><button type="button" key={member.id}
-     className={"member-chat-contact"+(selectedMember?.id===member.id?" is-selected":"")}
+     className={"member-chat-contact"+(selectedMember?.id===member.id?" is-selected":"")+(member.unread_count>0?" is-unread":"")}
      onClick={()=>void openConversation(member)}>
       <Avatar member={member}/>
-      <span className="member-chat-contact-copy"><strong>{member.full_name}</strong><small>{member.voice_part?member.voice_part.charAt(0).toUpperCase()+member.voice_part.slice(1)+" section":"Approved member"}</small></span>
-      <span className="member-chat-contact-arrow" aria-hidden="true">›</span>
+      <span className="member-chat-contact-copy">
+       <strong>{member.full_name}</strong>
+       <small className={member.unread_count>0?"member-chat-preview is-unread":"member-chat-preview"}>{member.latest_message_text||"Start a conversation"}</small>
+      </span>
+      <span className="member-chat-contact-side">
+       {member.latest_message_at&&<time className="member-chat-contact-time" dateTime={member.latest_message_at}>{new Date(member.latest_message_at).toLocaleTimeString([], {hour:"2-digit",minute:"2-digit"})}</time>}
+       {member.unread_count>0&&<span className="member-chat-unread-count" aria-label={member.unread_count+" unread messages"}>{member.unread_count>99?"99+":member.unread_count}</span>}
+      </span>
      </button>)}
     {!visibleMembers.length&&<p className="member-chat-list-empty">{members.length?"No members match that search.":"No other approved members are available yet."}</p>}
    </div>
@@ -196,9 +278,11 @@ export default function MemberChat({currentUserId,initialMembers}:{currentUserId
   <section className="member-chat-panel" aria-label="Conversation">
    {selectedMember?<>
     <header className="member-chat-thread-head">
-     <button type="button" className="member-chat-back" onClick={closeMobileConversation} aria-label="Back to member list">‹</button>
      <Avatar member={selectedMember} size="small"/>
-     <div><strong>{selectedMember.full_name}</strong><small>Jericho Breakers member</small></div>
+     <div className="member-chat-thread-heading"><strong>{selectedMember.full_name}</strong><small>Jericho Breakers member</small></div>
+     <button type="button" className="member-chat-back" onClick={closeMobileConversation} aria-label="Back to chat list">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 18l-6-6 6-6M9 12h12"/></svg>
+     </button>
     </header>
     <div className="member-chat-messages" aria-live="polite"
      onClick={event=>{

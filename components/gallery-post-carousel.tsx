@@ -1,7 +1,7 @@
 "use client";
 import {useEffect,useRef,useState} from "react";
 
-type GalleryImage={url:string;alt?:string;media_type?:string};
+type GalleryImage={url:string;thumbnailUrl?:string;alt?:string;media_type?:string};
 export default function GalleryPostCarousel({images,title,description}:{images:GalleryImage[];title:string;description?:string}){
  const track=useRef<HTMLDivElement>(null);
  const [active,setActive]=useState(0);
@@ -11,7 +11,7 @@ export default function GalleryPostCarousel({images,title,description}:{images:G
  return <article className="jericho-gallery-post">
   <div className="jericho-gallery-carousel-wrap">
    <div className="jericho-gallery-carousel" ref={track} onScroll={onScroll}>
-    {images.map((image,i)=><div className="jericho-gallery-slide" key={image.url+i}>{image.media_type==="video"?<video src={image.url} controls playsInline/>:<img src={image.url} alt={image.alt||title||"Choir gallery photo"}/>}</div>)}
+    {images.map((image,i)=><div className="jericho-gallery-slide" key={image.url+i}>{image.media_type==="video"?<video src={image.url} controls playsInline preload="metadata"/>:<img src={image.thumbnailUrl||image.url} alt={image.alt||title||"Choir gallery photo"} width={640} height={480} loading="lazy" decoding="async"/>}</div>)}
    </div>
    {images.length>1&&<><span className="jericho-gallery-counter">{active+1}/{images.length}</span><button type="button" className="jericho-gallery-arrow prev" aria-label="Previous photo" onClick={()=>scrollTo(Math.max(0,active-1))} disabled={active===0}>‹</button><button type="button" className="jericho-gallery-arrow next" aria-label="Next photo" onClick={()=>scrollTo(Math.min(images.length-1,active+1))} disabled={active===images.length-1}>›</button></>}
   </div>

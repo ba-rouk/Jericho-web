@@ -33,25 +33,47 @@ export default async function GalleryPage(){
   if(photoError)console.error("Gallery photo query failed:",photoError.message);
   const photos=await Promise.all((photoRows??[]).map(async(photo)=> {
    const bucket=photo.visibility==="public"?"jericho-public-gallery":"jericho-member-gallery";
-   const url=photo.visibility==="public"
-    ?supabase.storage.from(bucket).getPublicUrl(photo.media_url).data.publicUrl
-    :(await supabase.storage.from(bucket).createSignedUrl(photo.media_url,3600)).data?.signedUrl??null;
-   return url?{id:photo.id,url,alt:album.title+" photograph"}:null;
+   const thumbPath=photo.media_url.replace(/\.webp$/i,".thumb.webp");
+   let url:string|null=null,thumbnailUrl:string|null=null;
+   if(photo.visibility==="public"){
+    url=supabase.storage.from(bucket).getPublicUrl(photo.media_url).data.publicUrl;
+    thumbnailUrl=supabase.storage.from(bucket).getPublicUrl(thumbPath).data.publicUrl;
+   }else{
+    const [full,thumb]=await Promise.all([
+     supabase.storage.from(bucket).createSignedUrl(photo.media_url,3600),
+     supabase.storage.from(bucket).createSignedUrl(thumbPath,3600)
+    ]);
+    url=full.data?.signedUrl??null;
+    thumbnailUrl=thumb.data?.signedUrl??url;
+   }
+   return url?{id:photo.id,url,thumbnailUrl:thumbnailUrl||url,alt:album.title+" photograph"}:null;
   }));
   const validPhotos=photos.filter((photo):photo is NonNullable<typeof photo>=>Boolean(photo));
   const coverBucket=album.visibility==="public"?"jericho-public-gallery":"jericho-member-gallery";
-  const ownCover=album.cover_url
-   ?album.visibility==="public"
-    ?supabase.storage.from(coverBucket).getPublicUrl(album.cover_url).data.publicUrl
-    :(await supabase.storage.from(coverBucket).createSignedUrl(album.cover_url,3600)).data?.signedUrl??null
-   :null;
+  let ownCover:string|null=null;
+  let ownCoverFull:string|null=null;
+  if(album.cover_url){
+   const thumbPath=album.cover_url.replace(/\.webp$/i,".thumb.webp");
+   if(album.visibility==="public"){
+    ownCover=supabase.storage.from(coverBucket).getPublicUrl(thumbPath).data.publicUrl;
+    ownCoverFull=supabase.storage.from(coverBucket).getPublicUrl(album.cover_url).data.publicUrl;
+   }else{
+    const [thumb,full]=await Promise.all([
+     supabase.storage.from(coverBucket).createSignedUrl(thumbPath,3600),
+     supabase.storage.from(coverBucket).createSignedUrl(album.cover_url,3600)
+    ]);
+    ownCover=thumb.data?.signedUrl??null;
+    ownCoverFull=full.data?.signedUrl??null;
+   }
+  }
   return {
    id:album.id,
    title:album.title,
    event_date:album.event_date,
    published_at:album.published_at,
    created_at:album.created_at,
-   coverUrl:ownCover||validPhotos[0]?.url||null,
+   coverUrl:ownCover||validPhotos[0]?.thumbnailUrl||validPhotos[0]?.url||null,
+   coverFullUrl:ownCoverFull||validPhotos[0]?.url||null,
    photos:validPhotos
   };
  }));
