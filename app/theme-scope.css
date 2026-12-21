@@ -16,7 +16,7 @@ body {
 .site-app-shell > main { flex: 1 0 auto; }
 .site-app-shell > footer { margin-top: auto; }
 .site-footer {
-  background: #081C15 !important;
+  background: var(--brand-green) !important;
   color: #F4F7F5;
 }
 
@@ -43,18 +43,18 @@ body {
 /* Deep-green canvas and cool-white borders are isolated to /member layouts. */
 body.has-member-layout-shell,
 body.has-member-layout-shell .site-app-shell {
-  background: #081C15 !important;
+  background: var(--brand-green) !important;
   color: #F4F7F5;
 }
 body.has-member-layout-shell .member-layout-shell,
 body.has-member-layout-shell .member-workspace-page {
-  background: #081C15 !important;
+  background: var(--brand-green) !important;
   color: #F4F7F5;
 }
 body.has-member-layout-shell .workspace-drawer.member-workspace-drawer {
   width: min(360px, 88vw);
   max-width: 360px;
-  background: #081C15 !important;
+  background: var(--brand-green) !important;
   color: #F4F7F5;
   border-right: 1px solid rgba(255,255,255,.14);
 }
@@ -98,7 +98,7 @@ body.has-member-layout-shell .workspace-drawer.member-workspace-drawer .workspac
 /* Member workspace content surfaces use the approved forest-and-gold palette. */
 body.has-member-layout-shell .member-workspace-page .dashboard-card,
 body.has-member-layout-shell .member-workspace-page .profile-card {
-  background: #0E2A20 !important;
+  background: var(--brand-green) !important;
   color: #F4F7F5;
   border: 1px solid rgba(212,175,55,.22);
   border-radius: 18px;
@@ -115,13 +115,13 @@ body.has-member-layout-shell .member-workspace-page .field-label {
   color: #D4AF37;
 }
 body.has-member-layout-shell .member-workspace-page .form-field {
-  background: #081C15 !important;
+  background: var(--brand-green) !important;
   color: #F4F7F5 !important;
   border: 1px solid rgba(212,175,55,.28) !important;
 }
 body.has-member-layout-shell .member-workspace-page .button-primary {
   background: #D4AF37 !important;
-  color: #081C15 !important;
+  color: var(--brand-green) !important;
   border-color: #D4AF37 !important;
 }
 body.has-member-layout-shell .member-workspace-page .button-secondary {
@@ -275,6 +275,6 @@ body.has-member-notifications-inbox,
 body.has-member-notifications-inbox .site-app-shell,
 body.has-member-notifications-inbox .member-layout-shell,
 body.has-member-notifications-inbox .member-workspace-page {
-  background:#081C15!important;
+  background:var(--brand-green)!important;
   color:#F4F1E8!important;
 }
