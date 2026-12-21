@@ -120,10 +120,24 @@ export default function MemberWorkspaceTools({section,userId,roles,initialName}:
    if(youtubeUrl.trim()&&!videoId)throw new Error("Enter a valid YouTube video link.");
    if(!canWrite&&!videoId)throw new Error("Add a YouTube link before submitting the song.");
    let mediaUrl:string|null=null;
-   if(canWrite&&file){const storagePath=Date.now()+"-"+file.name.replace(/[^a-zA-Z0-9._-]/g,"-");const {error}=await db.storage.from("jericho-music").upload(storagePath,file,{upsert:false});if(error)throw error;mediaUrl=storagePath;}
+   if(canWrite&&file){
+    const name=file.name.toLowerCase();
+    const audioFile=file.type.startsWith("audio/")||/\.(mp3|m4a|aac|wav|ogg|oga|opus|flac|aiff|aif|wma)$/i.test(name);
+    const pdfFile=file.type==="application/pdf"||name.endsWith(".pdf");
+    if(!audioFile&&!pdfFile&&(file.type.startsWith("image/")||!file.type||file.type==="application/octet-stream")){
+     const optimized=await uploadOptimizedImage(file,"jericho-music","repertoire");
+     mediaUrl=optimized.path;
+     song.sheet_path=mediaUrl;
+    }else{
+     const storagePath=Date.now()+"-"+file.name.replace(/[^a-zA-Z0-9._-]/g,"-");
+     const {error}=await db.storage.from("jericho-music").upload(storagePath,file,{upsert:false,contentType:file.type||"application/octet-stream",cacheControl:"31536000"});
+     if(error)throw error;
+     mediaUrl=storagePath;
+    }
+   }
    const song:Row={title:title.trim(),youtube_url:youtubeUrl.trim()||null};
    if(canWrite){song.musical_key=category;song.tempo=amount?Number(amount):null;song.voice_notes=notes;song.lyrics=body;}
-   if(canWrite&&file){if(file.type.startsWith("audio/"))song.audio_path=mediaUrl;else song.sheet_path=mediaUrl;}
+   if(canWrite&&file){if(file.type.startsWith("audio/")||/\.(mp3|m4a|aac|wav|ogg|oga|opus|flac|aiff|aif|wma)$/i.test(file.name))song.audio_path=mediaUrl;else if(!song.sheet_path)song.sheet_path=mediaUrl;}
    if(editId&&canWrite){
     if(file){const {data:old}=await db.from("choir_songs").select("audio_path,sheet_path").eq("id",editId).maybeSingle();const oldPath=file.type.startsWith("audio/")?old?.audio_path:old?.sheet_path;result=await db.from("choir_songs").update(song).eq("id",editId);if(!result.error&&oldPath)await db.storage.from("jericho-music").remove([oldPath]);}
     else result=await db.from("choir_songs").update(song).eq("id",editId);
