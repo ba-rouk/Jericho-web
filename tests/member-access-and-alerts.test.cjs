@@ -204,11 +204,15 @@ test("password inputs have an accessible show and hide control", () => {
   assert.match(profile, /<PasswordField label="Confirm new password"/);
 });
 
-test("member chat lists other active profiles and opens secure direct conversations", () => {
+test("member chat lists current direct-chat summaries with unread previews", () => {
   const page = fs.readFileSync(path.join(__dirname, "../app/messages/page.tsx"), "utf8");
   const chat = fs.readFileSync(path.join(__dirname, "../components/member-chat.tsx"), "utf8");
+  const migration = fs.readFileSync(path.join(__dirname, "../supabase/migrations/20261221130000_member_chat_uploads_and_notifications.sql"), "utf8");
   const styles = fs.readFileSync(path.join(__dirname, "../app/globals.css"), "utf8");
-  assert.match(page, /eq\("member_status","active"\)\.neq\("id",user\.id\)/);
+  assert.match(page, /rpc\("get_member_direct_chat_list"\)/);
+  assert.match(migration, /create or replace function public\.get_member_direct_chat_list\(\)/);
+  assert.match(chat, /latest_message_text/);
+  assert.match(chat, /member-chat-unread-count/);
   assert.match(chat, /rpc\("get_or_create_direct_conversation"/);
   assert.match(chat, /table:"messages",filter:"conversation_id=eq\."/);
   assert.match(chat, /sender_id:currentUserId/);
@@ -265,12 +269,18 @@ test("active members can submit YouTube-only songs from the member repertoire wo
   assert.match(grantsMigration, /grant select, insert, update, delete/);
 });
 
-test("gallery uploads resize and encode every image before parallel storage upload with progress feedback", () => {
+test("gallery uploads use the server-side WebP pipeline with stable thumbnails and progress", () => {
   const gallery = fs.readFileSync(path.join(__dirname, "../components/member-gallery-manager.tsx"), "utf8");
+  const imageClient = fs.readFileSync(path.join(__dirname, "../lib/image-upload-client.ts"), "utf8");
+  const imageRoute = fs.readFileSync(path.join(__dirname, "../app/api/member/images/route.ts"), "utf8");
   const styles = fs.readFileSync(path.join(__dirname, "../app/globals.css"), "utf8");
-  assert.match(gallery, /maxDimension=1600/);
-  assert.match(gallery, /image\/webp/);
-  assert.match(gallery, /,\.82\)/);
+  assert.match(gallery, /uploadOptimizedImage/);
+  assert.match(imageClient, /api\/member\/images/);
+  assert.match(imageRoute, /resize\(\{width: 1600, height: 1600/);
+  assert.match(imageRoute, /resize\(\{width: 400, height: 400/);
+  assert.match(imageRoute, /webp\(\{quality: 82/);
+  assert.match(imageRoute, /rotate\(\)/);
+  assert.match(imageRoute, /cacheControl: "31536000"/);
   assert.match(gallery, /Promise\.allSettled/);
   assert.match(gallery, /start\+=4/);
   assert.match(gallery, /setUploadProgress/);
