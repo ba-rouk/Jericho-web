@@ -960,3 +960,96 @@ body:has(.member-messages-page) .member-messages-page {
 .member-profile-edit-modal .profile-alert-settings h2 {
   color: var(--brand-forest) !important;
 }
+
+
+/* Finish the light surface contract for older dashboard components. */
+.member-layout-shell,
+.member-workspace-page,
+.member-profile-page {
+  color-scheme: light !important;
+  --surface: #FFFFFF;
+  --surface-raised: #FFFFFF;
+  --surface-soft: #F1F7F3;
+  --line: var(--brand-border);
+  --text: var(--brand-ink);
+  --muted: var(--brand-muted);
+  --accent: var(--brand-green);
+}
+.member-workspace-page [class*="card"],
+.member-workspace-page [class*="panel"],
+.member-workspace-page [class*="container"],
+.member-workspace-page [class*="form"],
+.member-profile-page [class*="card"],
+.member-profile-page [class*="panel"] {
+  color: var(--brand-ink) !important;
+  border-color: var(--brand-border) !important;
+  background-color: #FFFFFF !important;
+}
+.member-workspace-page .dashboard-welcome,
+.member-workspace-page .dashboard-welcome *,
+.member-workspace-page .member-event-preview-card,
+.member-workspace-page .member-event-preview-card *,
+.member-workspace-page .member-gallery-cover-empty,
+.member-profile-page .member-profile-hero,
+.member-profile-page .member-profile-hero * {
+  background-clip: padding-box;
+}
+.member-workspace-page .dashboard-welcome {
+  background: linear-gradient(130deg, var(--brand-green), #1F7A5C) !important;
+}
+.member-workspace-page .dashboard-welcome h1,
+.member-workspace-page .dashboard-welcome h2,
+.member-workspace-page .dashboard-welcome p {
+  background: transparent !important;
+}
+.member-workspace-page .member-event-preview-card,
+.member-workspace-page .member-event-preview-shade {
+  background-color: transparent !important;
+}
+.member-workspace-page .member-event-preview-card {
+  background-color: #102D22 !important;
+}
+.member-workspace-page .member-event-preview-copy,
+.member-workspace-page .member-event-preview-copy * {
+  color: #FFFFFF !important;
+  background: transparent !important;
+}
+.member-workspace-page .member-event-preview-copy span {
+  color: #F5D97E !important;
+}
+.member-workspace-page .member-management-table-wrap,
+.member-workspace-page .member-gallery-upload-panel,
+.member-workspace-page .member-gallery-selected-album,
+.member-workspace-page .member-gallery-edit-panel,
+.member-workspace-page .member-notifications-inbox,
+.member-workspace-page .profile-settings-stack > section {
+  background: #FFFFFF !important;
+  color: var(--brand-ink) !important;
+  border-color: var(--brand-border) !important;
+}
+.member-workspace-page table,
+.member-workspace-page table tr,
+.member-workspace-page table td {
+  color: var(--brand-ink) !important;
+}
+.member-workspace-page :is(input,textarea,select,.form-field):focus {
+  border-color: var(--brand-green) !important;
+  box-shadow: 0 0 0 3px rgba(15,92,66,.12) !important;
+  outline: 0 !important;
+}
+.member-profile-page .profile-card,
+.member-profile-page .profile-settings-card,
+.member-profile-page .profile-alert-settings {
+  color: var(--brand-ink) !important;
+  border-color: var(--brand-border) !important;
+  background: #FFFFFF !important;
+  box-shadow: 0 8px 24px rgba(10,42,30,.055) !important;
+}
+.member-profile-page .profile-settings-heading h2,
+.member-profile-page .profile-card h2 {
+  color: var(--brand-forest) !important;
+}
+.member-profile-page .profile-settings-heading p,
+.member-profile-page .profile-card p {
+  color: var(--brand-muted) !important;
+}
