@@ -127,9 +127,25 @@ async function backupOriginal(client:SupabaseClient,bucket:string,path:string,in
 
 async function optimizeObject(client:SupabaseClient,ref:StorageReference):Promise<Result|null>{
  if(ref.path.endsWith(".thumb.webp"))return null;
+
+ // New uploads already use this pair. A migration-created pair uses the
+ // ".optimized.webp" suffix. Return the existing paths so a previous run
+ // interrupted before its database update can still finish that update.
+ if(ref.path.endsWith(".optimized.webp")){
+  return {
+   standardPath:ref.path,
+   thumbnailPath:ref.path.replace(/\\.optimized\\.webp$/i,".optimized.thumb.webp"),
+   width:0,height:0,animated:false
+  };
+ }
+ const currentThumb=ref.path.replace(/\\.webp$/i,".thumb.webp");
+ if(ref.path.endsWith(".webp")&&await storageObjectExists(client,ref.bucket,currentThumb)){
+  return {standardPath:ref.path,thumbnailPath:currentThumb,width:0,height:0,animated:false};
+ }
+
  const {standardPath,thumbnailPath}=optimizedPaths(ref.path);
  if(await storageObjectExists(client,ref.bucket,thumbnailPath)){
-  return null; // Already migrated; safe to run again.
+  return {standardPath,thumbnailPath,width:0,height:0,animated:false};
  }
 
  const {data:file,error:downloadError}=await client.storage.from(ref.bucket).download(ref.path);
@@ -222,6 +238,25 @@ async function migrateAlbumCovers(){
  }
 }
 
+async function migrateSongSheetImages(){
+ const {data:rows,error}=await supabase.from("choir_songs").select("id,sheet_path").not("sheet_path","is",null);
+ if(error)throw error;
+ const imageExtensions=/\\.(jpg|jpeg|png|gif|webp|avif|heic|heif|bmp|tif|tiff|svg|ico|dng|cr2|cr3|nef|arw|orf|rw2|raf|pef|srw|x3f)$/i;
+ for(const row of rows??[]){
+  const value=String(row.sheet_path||"");
+  if(!imageExtensions.test(value))continue;
+  const ref=parseStorageReference(value,"jericho-music");
+  if(!ref)continue;
+  try{
+   const result=await optimizeObject(supabase,ref);
+   if(!result)continue;
+   const {error:updateError}=await supabase.from("choir_songs").update({sheet_path:result.standardPath}).eq("id",row.id);
+   if(updateError)throw updateError;
+   console.log("repertoire image",row.id,"->",result.standardPath);
+  }catch(error){console.error("repertoire image failed",row.id,error);}
+ }
+}
+
 async function migrateEventCovers(){
  const {data:rows,error}=await supabase.from("events").select("id,cover_image_url").not("cover_image_url","is",null);
  if(error)throw error;
@@ -246,6 +281,7 @@ async function main(){
  await migrateLegacyGalleryItems();
  await migrateAlbumCovers();
  await migrateEventCovers();
+ await migrateSongSheetImages();
  console.log("Image migration complete. Review the failed-item messages above before removing any originals.");
 }
 
