@@ -36,7 +36,9 @@ body.has-member-notifications-inbox .site-app-shell,
 body.has-member-notifications-inbox .member-layout-shell,
 body.has-member-notifications-inbox .member-workspace-page,
 body.has-member-messages-page,
-body.has-member-messages-page .site-app-shell {
+body.has-member-messages-page .site-app-shell,
+body:has(.member-messages-page),
+body:has(.member-messages-page) .site-app-shell {
   color: var(--brand-ink) !important;
   background: var(--brand-paper) !important;
 }
@@ -475,15 +477,20 @@ body.has-member-messages-page .site-app-shell {
 }
 
 /* Full-viewport chat: no global site header, footer or floating card. */
-body.has-member-messages-page {
+body.has-member-messages-page,
+body:has(.member-messages-page) {
   overflow: hidden !important;
   background: var(--brand-paper) !important;
 }
 body.has-member-messages-page .site-header,
-body.has-member-messages-page .site-footer {
+body.has-member-messages-page .site-footer,
+body:has(.member-messages-page) .site-header,
+body:has(.member-messages-page) .site-footer,
+body:has(.member-messages-page) .global-member-workspace {
   display: none !important;
 }
-body.has-member-messages-page .site-app-shell {
+body.has-member-messages-page .site-app-shell,
+body:has(.member-messages-page) .site-app-shell {
   height: var(--jb-chat-vh, 100dvh);
   min-height: 0 !important;
   overflow: hidden !important;
@@ -791,7 +798,7 @@ body.has-member-messages-page .mobile-dock {
     position: fixed;
     left: 10px;
     right: 10px;
-    bottom: calc(78px + env(safe-area-inset-bottom));
+    bottom: calc(78px + var(--jb-keyboard-offset, 0px) + env(safe-area-inset-bottom));
     padding: 9px 10px;
     border: 1px solid var(--brand-border) !important;
     border-radius: 17px;
@@ -807,5 +814,121 @@ body.has-member-messages-page .mobile-dock {
   html,
   body {
     color-scheme: light !important;
+  }
+}
+
+
+/* Chat list preview, unread state and full-viewport keyboard behaviour. */
+.member-chat-contact-copy .member-chat-preview {
+  display: block;
+  overflow: hidden;
+  max-width: 100%;
+  color: var(--brand-muted) !important;
+  font-size: .78rem;
+  font-weight: 450;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.member-chat-contact-copy .member-chat-preview.is-unread {
+  color: var(--brand-forest) !important;
+  font-weight: 800;
+}
+.member-chat-contact-side {
+  display: flex;
+  flex: 0 0 auto;
+  flex-direction: column;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 6px;
+}
+.member-chat-contact-time {
+  color: var(--brand-muted) !important;
+  font-size: .68rem;
+  white-space: nowrap;
+}
+.member-chat-unread-count {
+  min-width: 20px;
+  height: 20px;
+  display: grid;
+  place-items: center;
+  padding: 0 5px;
+  border-radius: 999px;
+  color: var(--brand-forest) !important;
+  background: var(--brand-gold) !important;
+  font-size: .68rem;
+  font-weight: 850;
+}
+.member-chat-shell,
+.member-chat-panel,
+.member-chat-sidebar,
+.member-chat-messages {
+  min-height: 0;
+}
+.member-chat-thread-heading {
+  min-width: 0;
+  flex: 1;
+}
+.member-chat-thread-heading strong,
+.member-chat-thread-heading small {
+  display: block;
+}
+.member-chat-thread-heading strong {
+  color: var(--brand-forest) !important;
+}
+.member-chat-thread-heading small {
+  color: var(--brand-muted) !important;
+}
+.member-chat-back {
+  order: 3;
+  margin-left: auto;
+}
+.member-chat-composer input {
+  min-width: 0;
+}
+.member-notifications-heading-actions {
+  display: flex;
+  align-items: flex-end;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.member-notification-actor {
+  margin: 6px 0 0 !important;
+  color: var(--brand-muted) !important;
+  font-size: .82rem;
+}
+.member-notification-actions a {
+  color: var(--brand-green) !important;
+  font-weight: 750;
+}
+.member-profile-hero > * {
+  background: transparent;
+}
+.member-profile-page .member-profile-avatar-wrap img {
+  display: block;
+  object-fit: cover;
+}
+.mobile-dock,
+.mobile-dock * {
+  color-scheme: light !important;
+}
+body:has(.member-messages-page) {
+  overflow: hidden !important;
+}
+body:has(.member-messages-page) .member-messages-page {
+  height: var(--jb-chat-vh, 100dvh) !important;
+}
+@media (max-width: 720px) {
+  .member-chat-contact-copy {
+    min-width: 0;
+    flex: 1 1 auto;
+  }
+  .member-chat-contact-copy strong,
+  .member-chat-contact-copy .member-chat-preview {
+    max-width: 100%;
+  }
+  .member-notifications-heading-actions {
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 12px;
   }
 }
