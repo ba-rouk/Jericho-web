@@ -1,9 +1,9 @@
 /* Jericho Breakers — Nodemia's exact light-green / yellow palette.
    Source tokens: ba-rouk/Nodemia app/social-experience.css. */
 :root {
-  --nd-green: #0F5C42;
+  --nd-green: var(--brand-green);
   --nd-mid: #1F7A5C;
-  --nd-forest: #0A2A1E;
+  --nd-forest: var(--brand-green);
   --nd-orange: #F28C28;
   --nd-gold: #F5B50A;
   --nd-mint: #E8F0EC;
