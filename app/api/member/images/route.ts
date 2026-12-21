@@ -55,20 +55,28 @@ async function decodeWithFallback(input: Buffer): Promise<Buffer> {
     // LibRaw handles common camera-RAW containers (for example CR2, NEF, ARW and DNG).
     try {
       const module = await import("libraw-wasm");
-      const Decoder = module.default;
+      const Decoder = module.default as unknown as new () => {
+        open(data: Uint8Array, settings?: Record<string, unknown>): Promise<void>;
+        imageData(): Promise<{width: number; height: number; data: Uint8Array}>;
+        dispose(): void;
+      };
       const decoder = new Decoder();
-      await decoder.open(new Uint8Array(input));
-      const rendered = await decoder.imageData();
-      const width = Number(rendered?.width);
-      const height = Number(rendered?.height);
-      const pixels = rendered?.data;
-      if (!width || !height || !pixels || pixels.length < width * height * 3) {
-        throw new Error("The RAW decoder did not return a complete RGB image.");
+      try {
+        await decoder.open(new Uint8Array(input));
+        const rendered = await decoder.imageData();
+        const width = Number(rendered?.width);
+        const height = Number(rendered?.height);
+        const pixels = rendered?.data;
+        if (!width || !height || !pixels || pixels.length < width * height * 3) {
+          throw new Error("The RAW decoder did not return a complete RGB image.");
+        }
+        return await sharp(Buffer.from(pixels), {
+          raw: {width, height, channels: 3},
+          limitInputPixels: 100_000_000,
+        }).jpeg({quality: 94}).toBuffer();
+      } finally {
+        decoder.dispose();
       }
-      return await sharp(Buffer.from(pixels), {
-        raw: {width, height, channels: 3},
-        limitInputPixels: 100_000_000,
-      }).jpeg({quality: 94}).toBuffer();
     } catch {
       throw new Error(
         sharpError instanceof Error
