@@ -258,7 +258,7 @@ export default function MemberChat({currentUserId,initialMembers}:{currentUserId
    </label>
    <div className="member-chat-contacts">
     {visibleMembers.map(member=><button type="button" key={member.id}
-     className={"member-chat-contact"+(selectedMember?.id===member.id?" is-selected":"")}
+     className={"member-chat-contact"+(selectedMember?.id===member.id?" is-selected":"")+(member.unread_count>0?" is-unread":"")}
      onClick={()=>void openConversation(member)}>
       <Avatar member={member}/>
       <span className="member-chat-contact-copy">
