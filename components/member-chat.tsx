@@ -11,7 +11,7 @@ function initials(name:string){
 }
 function Avatar({member,size="large"}:{member:Pick<MemberContact,"full_name"|"avatar_url"|"avatar_thumb_url">;size?:"small"|"large"}){
  return <span className={"member-chat-avatar "+(size==="small"?"avatar-small":"")}>
-  {(size==="large"?(member.avatar_thumb_url||member.avatar_url):member.avatar_url)?<img src={(size==="large"?(member.avatar_thumb_url||member.avatar_url):member.avatar_url)||""} alt="" width={size==="small"?40:52} height={size==="small"?40:52} loading="lazy" decoding="async"/>:initials(member.full_name)}
+  {(member.avatar_thumb_url||member.avatar_url)?<img src={(member.avatar_thumb_url||member.avatar_url)||""} alt="" width={size==="small"?40:52} height={size==="small"?40:52} loading="lazy" decoding="async"/>:initials(member.full_name)}
  </span>;
 }
 function clock(value:string){
