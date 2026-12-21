@@ -115,8 +115,9 @@ export default function ManagerContentTools({userId,section}:{userId:string;sect
   try{
    let coverUrl:string|null=null;
    if(eventFile){
-    const path=await uploadImage(eventFile,"jericho-public-gallery","events");
-    coverUrl=supabase.storage.from("jericho-public-gallery").getPublicUrl(path).data.publicUrl;
+    if(eventFile.size>50*1024*1024)throw new Error("Images must be 50 MB or smaller.");
+    const uploaded=await uploadOptimizedImage(eventFile,"jericho-event-covers","events");
+    coverUrl=supabase.storage.from("jericho-event-covers").getPublicUrl(uploaded.path).data.publicUrl;
    }
    const {data,error:insertError}=await supabase.from("events").insert({
     title:eventTitle.trim(),description:eventDescription.trim(),location:eventLocation.trim()||null,
