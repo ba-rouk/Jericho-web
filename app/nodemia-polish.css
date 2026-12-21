@@ -1,0 +1,536 @@
+/* Jericho Breakers — final Nodemia light-mode polish.
+   Loaded after legacy stylesheets to standardise dense tables, containers and text. */
+
+:root {
+  color-scheme: light;
+  --nd-surface: #FFFFFF;
+  --nd-surface-soft: #F1F7F3;
+  --nd-surface-hover: #F6FAF7;
+  --nd-text-strong: #0A2A1E;
+  --nd-text-body: #243A30;
+  --nd-text-muted: #61736A;
+  --nd-outline: #DCE9E1;
+  --nd-shadow-soft: 0 8px 24px rgba(10, 42, 30, .055);
+  --nd-shadow-raised: 0 16px 38px rgba(10, 42, 30, .09);
+}
+
+html {
+  color-scheme: light !important;
+  background: var(--nd-paper) !important;
+}
+
+body,
+.site-app-shell {
+  color: var(--nd-text-body);
+  background: var(--nd-paper) !important;
+}
+
+body.has-member-layout-shell,
+body.has-member-layout-shell .site-app-shell,
+body.has-member-layout-shell .member-layout-shell,
+body.has-member-layout-shell .member-workspace-page,
+body.has-member-notifications-inbox,
+body.has-member-notifications-inbox .site-app-shell,
+body.has-member-notifications-inbox .member-layout-shell,
+body.has-member-notifications-inbox .member-workspace-page,
+body.has-member-messages-page,
+body.has-member-messages-page .site-app-shell,
+body.has-member-messages-page .member-messages-page {
+  color: var(--nd-text-body) !important;
+  background: var(--nd-paper) !important;
+}
+
+/* Legibility: consistent body text, heading rhythm and restrained metadata. */
+body,
+.site-app-shell,
+.member-workspace-page,
+.member-profile-page,
+.member-messages-page,
+.member-notifications-inbox {
+  font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif !important;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+.member-workspace-page,
+.member-profile-page,
+.member-messages-page,
+.member-notifications-inbox {
+  font-size: 15px !important;
+  line-height: 1.6;
+}
+
+.member-workspace-page h1,
+.member-workspace-page h2,
+.member-workspace-page h3,
+.member-workspace-page h4,
+.member-workspace-page h5,
+.member-profile-page h1,
+.member-profile-page h2,
+.member-profile-page h3,
+.member-messages-page h1,
+.member-messages-page h2,
+.member-messages-page h3,
+.member-notifications-inbox h1,
+.member-notifications-inbox h2,
+.member-notifications-inbox h3 {
+  color: var(--nd-text-strong) !important;
+  font-family: Inter, ui-sans-serif, system-ui, sans-serif !important;
+  font-weight: 700 !important;
+  letter-spacing: -.035em;
+  line-height: 1.2;
+}
+
+.member-workspace-page h1 { font-size: clamp(1.8rem, 3.5vw, 2.45rem); }
+.member-workspace-page h2,
+.member-profile-page h2,
+.member-messages-page h2 { font-size: clamp(1.2rem, 2.4vw, 1.55rem); }
+.member-workspace-page h3,
+.member-profile-page h3,
+.member-messages-page h3 { font-size: 1.05rem; }
+
+.member-workspace-page p,
+.member-profile-page p,
+.member-messages-page p,
+.member-notifications-inbox p {
+  color: var(--nd-text-muted) !important;
+  font-size: .94rem;
+  line-height: 1.7;
+}
+
+.member-workspace-page small,
+.member-profile-page small,
+.member-messages-page small,
+.member-notifications-inbox small {
+  color: var(--nd-text-muted) !important;
+  font-size: .8rem;
+  line-height: 1.5;
+}
+
+.member-workspace-page strong,
+.member-profile-page strong,
+.member-messages-page strong,
+.member-notifications-inbox strong {
+  color: var(--nd-text-strong);
+}
+
+.member-workspace-page .eyebrow,
+.member-workspace-page .field-label,
+.member-workspace-page .member-directory-heading .eyebrow {
+  color: var(--nd-green) !important;
+  font-family: Inter, ui-sans-serif, system-ui, sans-serif !important;
+  font-size: .72rem;
+  font-weight: 750;
+  letter-spacing: .09em;
+  line-height: 1.4;
+  text-transform: uppercase;
+}
+
+/* Dashboard cards, manager tools and content containers share one surface system. */
+.member-workspace-page .dashboard-card,
+.member-workspace-page .profile-card,
+.member-workspace-page .member-applications-card,
+.member-workspace-page .member-management-form,
+.member-workspace-page .manager-tool-form,
+.member-workspace-page .manager-gallery-item,
+.member-workspace-page .jericho-gallery-card,
+.member-workspace-page .jericho-event-card,
+.member-workspace-page .notification-item,
+.member-workspace-page .member-notification-item,
+.member-workspace-page .announcement-item,
+.member-workspace-page .member-directory-person,
+.member-notifications-inbox .dashboard-card,
+.member-notifications-inbox .notification-item,
+.member-profile-page .member-profile-lower,
+.member-profile-page .profile-settings-card,
+.member-messages-page .member-chat-shell {
+  border: 1px solid var(--nd-outline) !important;
+  border-radius: 17px !important;
+  color: var(--nd-text-body) !important;
+  background: var(--nd-surface) !important;
+  box-shadow: var(--nd-shadow-soft) !important;
+}
+
+.member-workspace-page .dashboard-card,
+.member-workspace-page .profile-card,
+.member-workspace-page .member-applications-card,
+.member-workspace-page .member-management-form,
+.member-workspace-page .manager-tool-form {
+  padding: clamp(18px, 2.2vw, 26px);
+}
+
+.member-workspace-page .announcement-item,
+.member-workspace-page .member-directory-person {
+  padding: 15px 17px;
+}
+
+.member-workspace-page .announcement-item + .announcement-item {
+  margin-top: 10px;
+}
+
+.member-workspace-page .dashboard-card h2,
+.member-workspace-page .dashboard-card h3,
+.member-workspace-page .announcement-item h3,
+.member-workspace-page .member-directory-heading h2,
+.member-workspace-page .manager-gallery-item strong,
+.member-workspace-page .jericho-gallery-card strong,
+.member-workspace-page .jericho-event-card strong {
+  color: var(--nd-text-strong) !important;
+}
+
+.member-workspace-page .dashboard-card p,
+.member-workspace-page .announcement-item p,
+.member-workspace-page .manager-gallery-item p,
+.member-workspace-page .jericho-gallery-card p,
+.member-workspace-page .jericho-event-card p {
+  color: var(--nd-text-muted) !important;
+}
+
+.member-workspace-page .dashboard-card a,
+.member-workspace-page .announcement-item a,
+.member-workspace-page .member-directory-person a {
+  color: var(--nd-green) !important;
+  font-weight: 650;
+  text-underline-offset: 3px;
+}
+
+.member-workspace-page .dashboard-card a:hover,
+.member-workspace-page .announcement-item a:hover,
+.member-workspace-page .member-directory-person a:hover {
+  color: var(--nd-forest) !important;
+}
+
+.member-workspace-page .dashboard-welcome {
+  border: 1px solid rgba(245, 181, 10, .28) !important;
+  border-radius: 23px !important;
+  background:
+    radial-gradient(circle at 90% 4%, rgba(245,181,10,.18), transparent 32%),
+    linear-gradient(130deg, var(--nd-green), var(--nd-mid)) !important;
+  box-shadow: 0 16px 36px rgba(15, 92, 66, .14) !important;
+}
+
+.member-workspace-page .dashboard-welcome h1,
+.member-workspace-page .dashboard-welcome h2 {
+  color: #FFFFFF !important;
+}
+
+.member-workspace-page .dashboard-welcome p {
+  color: rgba(255,255,255,.88) !important;
+}
+
+.member-workspace-page .dashboard-welcome .eyebrow {
+  color: #FFE08A !important;
+}
+
+/* Tables: clear headers, comfortable spacing, subtle zebra rows and mobile scrolling. */
+.member-workspace-page .member-management-table-wrap,
+.member-workspace-page .table-wrap,
+.member-workspace-page .table-container,
+.member-workspace-page .table-responsive,
+.member-workspace-page .data-table-wrap,
+.member-notifications-inbox .table-wrap,
+.member-notifications-inbox .table-container,
+main .table-responsive,
+main .table-wrap {
+  width: 100%;
+  max-width: 100%;
+  overflow-x: auto !important;
+  overscroll-behavior-inline: contain;
+  border: 1px solid var(--nd-outline) !important;
+  border-radius: 16px !important;
+  background: var(--nd-surface) !important;
+  box-shadow: var(--nd-shadow-soft) !important;
+  scrollbar-color: #B8CFC1 #F1F7F3;
+  scrollbar-width: thin;
+}
+
+.member-workspace-page table,
+.member-workspace-page .member-management-table,
+.member-notifications-inbox table,
+main table {
+  width: 100%;
+  min-width: 600px;
+  border: 0 !important;
+  border-collapse: separate !important;
+  border-spacing: 0 !important;
+  color: var(--nd-text-body) !important;
+  background: #FFFFFF !important;
+  font-family: Inter, ui-sans-serif, system-ui, sans-serif !important;
+  font-size: .88rem !important;
+  line-height: 1.5;
+}
+
+.member-workspace-page table thead th,
+.member-workspace-page .member-management-table th,
+.member-notifications-inbox table thead th,
+main table thead th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  padding: 13px 15px !important;
+  border: 0 !important;
+  border-bottom: 1px solid var(--nd-outline) !important;
+  color: var(--nd-green) !important;
+  background: #EAF3ED !important;
+  font-size: .73rem !important;
+  font-weight: 750 !important;
+  letter-spacing: .055em;
+  line-height: 1.4;
+  text-align: left;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.member-workspace-page table tbody td,
+.member-workspace-page .member-management-table td,
+.member-notifications-inbox table tbody td,
+main table tbody td {
+  padding: 13px 15px !important;
+  border: 0 !important;
+  border-bottom: 1px solid #EAF0EC !important;
+  color: #34483E !important;
+  background: #FFFFFF !important;
+  font-size: .87rem !important;
+  font-weight: 450;
+  vertical-align: middle;
+}
+
+.member-workspace-page table tbody tr:nth-child(even) td,
+.member-workspace-page .member-management-table tbody tr:nth-child(even) td,
+.member-notifications-inbox table tbody tr:nth-child(even) td,
+main table tbody tr:nth-child(even) td {
+  background: #FAFCFA !important;
+}
+
+.member-workspace-page table tbody tr:hover td,
+.member-workspace-page .member-management-table tbody tr:hover td,
+.member-notifications-inbox table tbody tr:hover td,
+main table tbody tr:hover td {
+  background: #F0F7F2 !important;
+}
+
+.member-workspace-page table tbody tr:last-child td,
+.member-workspace-page .member-management-table tbody tr:last-child td,
+.member-notifications-inbox table tbody tr:last-child td,
+main table tbody tr:last-child td {
+  border-bottom: 0 !important;
+}
+
+.member-workspace-page table td strong,
+.member-workspace-page .member-management-table td strong,
+.member-notifications-inbox table td strong {
+  color: var(--nd-text-strong) !important;
+  font-weight: 700;
+}
+
+.member-workspace-page table td a,
+.member-workspace-page .member-management-table td a,
+.member-notifications-inbox table td a {
+  color: var(--nd-green) !important;
+  font-weight: 650;
+  text-underline-offset: 3px;
+}
+
+/* Form controls are consistent across public, member and manager screens. */
+input,
+select,
+textarea,
+.form-field,
+.member-workspace-page input,
+.member-workspace-page select,
+.member-workspace-page textarea {
+  color: var(--nd-text-body) !important;
+  border-color: #D6E5DC !important;
+  border-radius: 11px;
+  background: #FFFFFF !important;
+  font-family: Inter, ui-sans-serif, system-ui, sans-serif !important;
+}
+
+.member-workspace-page input,
+.member-workspace-page select,
+.member-workspace-page textarea,
+.member-workspace-page .form-field {
+  min-height: 43px;
+  font-size: .92rem !important;
+}
+
+input::placeholder,
+textarea::placeholder,
+.member-workspace-page input::placeholder,
+.member-workspace-page textarea::placeholder {
+  color: #819188 !important;
+  opacity: 1;
+}
+
+input:focus,
+select:focus,
+textarea:focus,
+.member-workspace-page input:focus,
+.member-workspace-page select:focus,
+.member-workspace-page textarea:focus {
+  border-color: var(--nd-green) !important;
+  outline: 3px solid rgba(15, 92, 66, .09);
+  outline-offset: 1px;
+  box-shadow: 0 0 0 1px rgba(15, 92, 66, .05) !important;
+}
+
+.member-workspace-page label,
+.member-profile-page label,
+.member-messages-page label {
+  color: var(--nd-text-strong);
+  font-size: .88rem;
+  font-weight: 650;
+  line-height: 1.45;
+}
+
+.member-workspace-page button,
+.member-workspace-page .button {
+  font-family: Inter, ui-sans-serif, system-ui, sans-serif !important;
+  font-weight: 650;
+  letter-spacing: .005em;
+}
+
+.member-workspace-page .button-primary {
+  color: #FFFFFF !important;
+  border-color: transparent !important;
+  background: linear-gradient(135deg, var(--nd-green), var(--nd-mid)) !important;
+  box-shadow: 0 6px 16px rgba(15, 92, 66, .14);
+}
+
+.member-workspace-page .button-secondary {
+  color: var(--nd-green) !important;
+  border-color: #CFE0D5 !important;
+  background: var(--nd-mint) !important;
+}
+
+.member-workspace-page .button-primary:hover,
+.member-workspace-page .button-secondary:hover {
+  filter: brightness(.97);
+}
+
+/* Small tags and status indicators use quiet, readable tints rather than dark blocks. */
+.member-workspace-page .member-role-badge,
+.member-workspace-page .role-chip,
+.member-workspace-page .role-tags span,
+.member-workspace-page .member-profile-role-badge,
+.member-workspace-page .member-status-pill,
+.member-workspace-page .status-pill,
+.member-workspace-page .badge,
+.member-notifications-inbox .member-status-pill {
+  border: 1px solid #D8E7DE !important;
+  border-radius: 999px !important;
+  color: var(--nd-green) !important;
+  background: var(--nd-mint) !important;
+  font-size: .76rem;
+  font-weight: 700;
+}
+
+.member-workspace-page .member-status-pill.is-active,
+.member-workspace-page .status-pill.is-active,
+.member-workspace-page .badge.is-active {
+  color: #176B45 !important;
+  border-color: #CDE8D6 !important;
+  background: #E6F5EA !important;
+}
+
+/* Notifications, chat and list rows retain white/light surfaces and readable contrast. */
+.member-workspace-page .notification-item,
+.member-workspace-page .member-notification-item,
+.member-notifications-inbox .notification-item {
+  border-color: var(--nd-outline) !important;
+  color: var(--nd-text-body) !important;
+  background: #FFFFFF !important;
+}
+
+.member-workspace-page .notification-item strong,
+.member-notifications-inbox .notification-item strong {
+  color: var(--nd-text-strong) !important;
+}
+
+.member-workspace-page .notification-item p,
+.member-notifications-inbox .notification-item p {
+  color: var(--nd-text-muted) !important;
+}
+
+.member-messages-page .member-chat-sidebar {
+  border-color: var(--nd-outline) !important;
+  background: #F0F6F2 !important;
+}
+
+.member-messages-page .member-chat-panel,
+.member-messages-page .member-chat-messages {
+  background: #F7FAF8 !important;
+}
+
+.member-messages-page .member-chat-thread-head,
+.member-messages-page .member-chat-composer {
+  border-color: var(--nd-outline) !important;
+  background: #FFFFFF !important;
+}
+
+.member-messages-page .member-chat-bubble {
+  color: var(--nd-text-body) !important;
+  border-color: var(--nd-outline) !important;
+  background: #FFFFFF !important;
+}
+
+.member-messages-page .member-chat-message-row.own-message .member-chat-bubble {
+  color: #FFFFFF !important;
+  background: var(--nd-green) !important;
+}
+
+.member-profile-page .member-profile-lower {
+  color: var(--nd-text-body) !important;
+  background: #FFFFFF !important;
+}
+
+.member-profile-page .member-profile-lower h2,
+.member-profile-page .member-profile-lower h3 {
+  color: var(--nd-text-strong) !important;
+}
+
+.member-profile-page .member-profile-lower p {
+  color: var(--nd-text-muted) !important;
+}
+
+/* Keep the mobile layout intact while allowing wide tables to scroll cleanly. */
+@media (max-width: 720px) {
+  .member-workspace-page .dashboard-card,
+  .member-workspace-page .profile-card,
+  .member-workspace-page .member-applications-card,
+  .member-workspace-page .member-management-form,
+  .member-workspace-page .manager-tool-form {
+    padding: 18px !important;
+    border-radius: 15px !important;
+  }
+
+  .member-workspace-page table,
+  .member-workspace-page .member-management-table,
+  .member-notifications-inbox table,
+  main table {
+    min-width: 560px;
+  }
+
+  .member-workspace-page table thead th,
+  .member-workspace-page table tbody td,
+  .member-notifications-inbox table thead th,
+  .member-notifications-inbox table tbody td,
+  main table thead th,
+  main table tbody td {
+    padding: 11px 12px !important;
+  }
+
+  .member-workspace-page p,
+  .member-profile-page p,
+  .member-messages-page p {
+    font-size: .9rem;
+  }
+}
+
+@media (prefers-color-scheme: dark) {
+  :root,
+  html,
+  body {
+    color-scheme: light !important;
+  }
+}
