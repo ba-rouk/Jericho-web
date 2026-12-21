@@ -1535,3 +1535,68 @@ body:has(.member-messages-page) .member-messages-page {
     max-width: 120px;
   }
 }
+
+
+/* Hide the floating quick-nav while a private conversation is open. */
+body.member-chat-conversation-open .mobile-dock {
+  display: none !important;
+}
+
+/* The member profile uses the same clean white top navigation as public pages. */
+body.has-member-profile-page .site-header.workspace-site-header {
+  color: #172F25 !important;
+  background: rgba(255,255,255,.97) !important;
+  border-bottom: 1px solid #E1EBE5 !important;
+  box-shadow: 0 2px 10px rgba(10,42,30,.035) !important;
+}
+body.has-member-profile-page .workspace-site-header .brand-copy strong {
+  color: #173B2D !important;
+}
+body.has-member-profile-page .workspace-site-header .brand-copy small {
+  color: #718076 !important;
+}
+body.has-member-profile-page .workspace-site-header .desktop-member-nav .desktop-nav-link {
+  color: #52665A !important;
+  background: transparent !important;
+}
+body.has-member-profile-page .workspace-site-header .desktop-member-nav .desktop-nav-link.is-active {
+  color: #123B2C !important;
+}
+body.has-member-profile-page .workspace-site-header .header-actions .member-notification-bell,
+body.has-member-profile-page .workspace-site-header .header-actions .member-profile-header-link,
+body.has-member-profile-page .workspace-site-header .header-actions .menu-toggle {
+  color: #173B2D !important;
+  border-color: #DCE8DF !important;
+  background: #FFFFFF !important;
+}
+
+/* Member drawer labels and accordion headings: dark, compact and readable. */
+.workspace-drawer.member-workspace-drawer .workspace-drawer-head,
+.workspace-drawer.member-workspace-drawer .workspace-nav-group-label,
+.workspace-drawer.member-workspace-drawer .workspace-nav-group-toggle,
+.workspace-drawer.member-workspace-drawer .workspace-nav-icon,
+.workspace-drawer.member-workspace-drawer .workspace-drawer-nav a,
+.workspace-drawer.member-workspace-drawer .workspace-user strong,
+.workspace-drawer.member-workspace-drawer .workspace-user small,
+.workspace-drawer.member-workspace-drawer .workspace-alert-button,
+.workspace-drawer.member-workspace-drawer .workspace-alert-message,
+.workspace-drawer.member-workspace-drawer .workspace-signout-button {
+  color: #111827 !important;
+}
+.workspace-drawer.member-workspace-drawer .workspace-nav-group-label,
+.workspace-drawer.member-workspace-drawer .workspace-nav-group-toggle {
+  min-height: 30px !important;
+  padding: 7px 10px !important;
+  font-size: .66rem !important;
+  font-weight: 800 !important;
+  letter-spacing: .045em !important;
+  line-height: 1.25 !important;
+  text-transform: uppercase;
+}
+.workspace-drawer.member-workspace-drawer .workspace-nav-group-toggle:hover {
+  background: #F3F7F4 !important;
+}
+.workspace-drawer.member-workspace-drawer .workspace-drawer-nav a[aria-current="page"] {
+  color: #111827 !important;
+  background: #F1F7F3 !important;
+}
