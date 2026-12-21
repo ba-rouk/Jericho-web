@@ -5,10 +5,10 @@ import {createClient} from "@/lib/supabase/client";
 import CustomSelect from "@/components/custom-select";
 import CustomDatePicker from "@/components/custom-date-picker";
 import CustomTimePicker from "@/components/custom-time-picker";
-import {uploadOptimizedImage} from "@/lib/image-upload-client";
+import {uploadOptimizedImage,thumbnailPathFor} from "@/lib/image-upload-client";
 
 type Album={id:string;title:string;description:string;visibility:"public"|"members";is_published:boolean;created_at:string};
-type GalleryItem={id:string;album_id:string|null;title:string|null;caption:string;media_url:string;visibility:"public"|"members";created_at:string;imageUrl?:string};
+type GalleryItem={id:string;album_id:string|null;title:string|null;caption:string;media_url:string;visibility:"public"|"members";created_at:string;imageUrl?:string;thumbnailUrl?:string};
 type EventRow={id:string;title:string;description:string;location:string|null;starts_at:string;ends_at:string|null;visibility:"public"|"members";status:string;cover_image_url:string|null};
 
 const inputStyle={width:"100%",padding:"12px 14px",borderRadius:12,border:"1px solid var(--line, rgba(255,255,255,.14))",background:"var(--surface, rgba(255,255,255,.04))",color:"inherit",font:"inherit"};
@@ -54,7 +54,11 @@ export default function ManagerContentTools({userId,section}:{userId:string;sect
     const imageUrl=item.visibility==="public"
       ? supabase.storage.from(bucket).getPublicUrl(item.media_url).data.publicUrl
       : (await supabase.storage.from(bucket).createSignedUrl(item.media_url,3600)).data?.signedUrl;
-    return {...item,imageUrl};
+    const thumbPath=thumbnailPathFor(item.media_url);
+    const thumbnailUrl=item.visibility==="public"
+      ?supabase.storage.from(bucket).getPublicUrl(thumbPath).data.publicUrl
+      :(await supabase.storage.from(bucket).createSignedUrl(thumbPath,3600)).data?.signedUrl||imageUrl;
+    return {...item,imageUrl,thumbnailUrl:thumbnailUrl||imageUrl};
    }));
    setAlbums(albumRows);setItems(resolved);
    if(!selectedAlbum&&albumRows[0])setSelectedAlbum(albumRows[0].id);
@@ -154,7 +158,7 @@ export default function ManagerContentTools({userId,section}:{userId:string;sect
    </section>
    <section className="dashboard-card manager-tool-card"><h2>Published albums and photos</h2>
     {loading?<p>Loading gallery…</p>:albums.length?albums.map(album=><div className="manager-album-row" key={album.id}><div><strong>{album.title}</strong><p>{album.description||"No description"} · {album.visibility==="public"?"Public":"Members only"}</p><small>{items.filter(item=>item.album_id===album.id).length} photos</small></div></div>):<p>No albums yet. Create your first album above.</p>}
-    <div className="manager-gallery-grid">{items.map(item=><article key={item.id} className="manager-gallery-item">{item.imageUrl&&<img src={item.imageUrl} alt={item.title||item.caption||"Choir gallery photo"}/>}<strong>{item.title||"Choir memory"}</strong><p>{item.caption}</p></article>)}</div>
+    <div className="manager-gallery-grid">{items.map(item=><article key={item.id} className="manager-gallery-item">{item.imageUrl&&<img src={item.thumbnailUrl||item.imageUrl} alt={item.title||item.caption||"Choir gallery photo"} width={320} height={320} loading="lazy" decoding="async"/>}<strong>{item.title||"Choir memory"}</strong><p>{item.caption}</p></article>)}</div>
    </section>
   </>:<>
    <section className="dashboard-card manager-tool-card"><span className="eyebrow">EVENT MANAGEMENT</span><h2>Publish a new event</h2>
@@ -169,7 +173,7 @@ export default function ManagerContentTools({userId,section}:{userId:string;sect
     </form>
    </section>
    <section className="dashboard-card manager-tool-card"><h2>Events and member notifications</h2>
-    {loading?<p>Loading events…</p>:events.length?events.map(event=><article className="manager-event-row" key={event.id}>{event.cover_image_url&&<img src={event.cover_image_url} alt={event.title}/>}<div className="manager-event-copy"><strong>{event.title}</strong><p>{event.description}</p><small>{new Date(event.starts_at).toLocaleString()} · {event.location||"Location to be announced"} · {event.status}</small></div><div className="manager-event-actions"><span className={event.status==="published"?"manager-status-published":"manager-status-draft"}>{event.status}</span></div></article>):<p>No events have been created yet.</p>}
+    {loading?<p>Loading events…</p>:events.length?events.map(event=><article className="manager-event-row" key={event.id}>{event.cover_image_url&&<img src={event.cover_image_url.replace(/\.webp$/i,".thumb.webp")} alt={event.title} width={640} height={400} loading="lazy" decoding="async"/>}<div className="manager-event-copy"><strong>{event.title}</strong><p>{event.description}</p><small>{new Date(event.starts_at).toLocaleString()} · {event.location||"Location to be announced"} · {event.status}</small></div><div className="manager-event-actions"><span className={event.status==="published"?"manager-status-published":"manager-status-draft"}>{event.status}</span></div></article>):<p>No events have been created yet.</p>}
    </section>
   </>}
   {error&&<p role="alert" className="member-chat-error">{error}</p>}
