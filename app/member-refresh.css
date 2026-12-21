@@ -700,3 +700,122 @@
     animation-duration: .01ms !important;
   }
 }
+
+
+/* The legacy theme-scope stylesheet uses body-level selectors with !important.
+   Match their specificity so the active member workspace actually adopts this palette. */
+body.has-member-layout-shell,
+body.has-member-layout-shell .site-app-shell {
+  color: var(--jb-ink) !important;
+  background: var(--jb-canvas) !important;
+}
+body.has-member-layout-shell .member-layout-shell {
+  color: var(--jb-ink) !important;
+  background: var(--jb-canvas) !important;
+}
+body.has-member-layout-shell .member-workspace-page {
+  color: var(--jb-ink) !important;
+  background: var(--jb-app) !important;
+}
+body.has-member-layout-shell .member-workspace-page .dashboard-welcome {
+  color: #fff !important;
+  border-color: rgba(253,230,138,.25) !important;
+  background:
+    radial-gradient(circle at 88% 9%, rgba(16,185,129,.30), transparent 30%),
+    radial-gradient(circle at 8% 100%, rgba(245,158,11,.11), transparent 38%),
+    linear-gradient(145deg,#064e3b 0%,#0a3428 54%,#051c15 100%) !important;
+}
+body.has-member-layout-shell .member-workspace-page .dashboard-welcome .eyebrow {
+  color: #fde68a !important;
+}
+body.has-member-layout-shell .member-workspace-page .dashboard-welcome h1 {
+  color: #fff !important;
+}
+body.has-member-layout-shell .member-workspace-page .dashboard-welcome p {
+  color: rgba(236,253,245,.84) !important;
+}
+body.has-member-layout-shell .member-workspace-page .dashboard-card,
+body.has-member-layout-shell .member-workspace-page .profile-card,
+body.has-member-layout-shell .member-workspace-page .member-applications-card,
+body.has-member-layout-shell .member-workspace-page .member-management-form,
+body.has-member-layout-shell .member-workspace-page .manager-tool-form {
+  color: var(--jb-ink) !important;
+  border-color: var(--jb-line) !important;
+  background: #fff !important;
+  box-shadow: var(--jb-card-shadow) !important;
+}
+body.has-member-layout-shell .member-workspace-page .dashboard-card h2,
+body.has-member-layout-shell .member-workspace-page .dashboard-card h3,
+body.has-member-layout-shell .member-workspace-page .announcement-item h3,
+body.has-member-layout-shell .member-workspace-page .member-directory-heading h2 {
+  color: var(--jb-forest) !important;
+}
+body.has-member-layout-shell .member-workspace-page .dashboard-card p,
+body.has-member-layout-shell .member-workspace-page .announcement-item p,
+body.has-member-layout-shell .member-workspace-page p,
+body.has-member-layout-shell .member-workspace-page small {
+  color: var(--jb-muted) !important;
+}
+body.has-member-layout-shell .member-workspace-page .dashboard-welcome p {
+  color: rgba(236,253,245,.84) !important;
+}
+body.has-member-layout-shell .member-workspace-page .dashboard-card .eyebrow,
+body.has-member-layout-shell .member-workspace-page .field-label {
+  color: var(--jb-emerald) !important;
+}
+body.has-member-layout-shell .member-workspace-page .form-field,
+body.has-member-layout-shell .member-workspace-page input.form-field,
+body.has-member-layout-shell .member-workspace-page textarea.form-field,
+body.has-member-layout-shell .member-workspace-page select.form-field {
+  color: var(--jb-ink) !important;
+  border-color: rgba(6,78,59,.16) !important;
+  background: #fff !important;
+}
+body.has-member-layout-shell .member-workspace-page .button-primary {
+  color: #062119 !important;
+  background: linear-gradient(135deg,#fbbf24,#f59e0b) !important;
+}
+body.has-member-layout-shell .member-workspace-page .button-secondary {
+  color: var(--jb-forest) !important;
+  border-color: rgba(4,120,87,.22) !important;
+  background: #edf7f1 !important;
+}
+body.has-member-layout-shell .workspace-drawer.member-workspace-drawer {
+  color: var(--jb-ink) !important;
+  background: rgba(247,250,248,.98) !important;
+  border-right-color: var(--jb-line) !important;
+}
+body.has-member-layout-shell .workspace-drawer.member-workspace-drawer .workspace-drawer-head {
+  color: var(--jb-forest) !important;
+  border-bottom-color: var(--jb-line) !important;
+}
+body.has-member-layout-shell .workspace-drawer.member-workspace-drawer .workspace-nav-group-label,
+body.has-member-layout-shell .workspace-drawer.member-workspace-drawer .workspace-nav-group-toggle,
+body.has-member-layout-shell .workspace-drawer.member-workspace-drawer .workspace-nav-icon {
+  color: var(--jb-emerald) !important;
+}
+body.has-member-layout-shell .workspace-drawer.member-workspace-drawer .workspace-drawer-nav a {
+  color: var(--jb-muted) !important;
+}
+body.has-member-layout-shell .workspace-drawer.member-workspace-drawer .workspace-drawer-nav a:hover {
+  color: var(--jb-forest) !important;
+  background: var(--jb-subtle) !important;
+}
+body.has-member-layout-shell .workspace-drawer.member-workspace-drawer .workspace-drawer-nav a[aria-current="page"] {
+  color: var(--jb-forest) !important;
+  background: #e2f3e9 !important;
+}
+body.has-member-layout-shell .workspace-drawer.member-workspace-drawer .workspace-user strong {
+  color: var(--jb-ink) !important;
+}
+body.has-member-layout-shell .workspace-drawer.member-workspace-drawer .workspace-user small {
+  color: var(--jb-muted) !important;
+}
+body.has-member-layout-shell .workspace-drawer.member-workspace-drawer .workspace-drawer-footer {
+  border-top-color: var(--jb-line) !important;
+}
+body.has-member-layout-shell .workspace-drawer.member-workspace-drawer .workspace-signout-button {
+  color: var(--jb-forest) !important;
+  border-color: var(--jb-line) !important;
+  background: #fff !important;
+}
