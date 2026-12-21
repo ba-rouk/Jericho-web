@@ -14,6 +14,7 @@ const IMAGE_BUCKETS = new Set([
   "jericho-public-gallery",
   "jericho-member-gallery",
   "jericho-event-covers",
+  "jericho-music",
 ]);
 
 type SharpFactory = typeof sharp;
@@ -151,7 +152,7 @@ async function authorizeUpload(
   ])];
   if (isManagerAccount(user.email) && !roles.includes("manager")) roles.push("manager");
 
-  const section = bucket === "jericho-event-covers" ? "events" : "gallery";
+  const section = bucket === "jericho-event-covers" ? "events" : bucket === "jericho-music" ? "songs" : "gallery";
   if (!canWriteWorkspaceSection(section, roles)) {
     throw new Error("You do not have permission to upload to this area.");
   }
