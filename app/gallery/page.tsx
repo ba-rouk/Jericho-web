@@ -33,13 +33,24 @@ export default async function GalleryPage(){
   if(photoError)console.error("Gallery photo query failed:",photoError.message);
   const photos=await Promise.all((photoRows??[]).map(async(photo)=> {
    const bucket=photo.visibility==="public"?"jericho-public-gallery":"jericho-member-gallery";
-   const url=photo.visibility==="public"
-    ?supabase.storage.from(bucket).getPublicUrl(photo.media_url).data.publicUrl
-    :(await supabase.storage.from(bucket).createSignedUrl(photo.media_url,3600)).data?.signedUrl??null;
-   return url?{id:photo.id,url,alt:album.title+" photograph"}:null;
+   const thumbPath=photo.media_url.replace(/\.webp$/i,".thumb.webp");
+   let url:string|null=null,thumbnailUrl:string|null=null;
+   if(photo.visibility==="public"){
+    url=supabase.storage.from(bucket).getPublicUrl(photo.media_url).data.publicUrl;
+    thumbnailUrl=supabase.storage.from(bucket).getPublicUrl(thumbPath).data.publicUrl;
+   }else{
+    const [full,thumb]=await Promise.all([
+     supabase.storage.from(bucket).createSignedUrl(photo.media_url,3600),
+     supabase.storage.from(bucket).createSignedUrl(thumbPath,3600)
+    ]);
+    url=full.data?.signedUrl??null;
+    thumbnailUrl=thumb.data?.signedUrl??url;
+   }
+   return url?{id:photo.id,url,thumbnailUrl:thumbnailUrl||url,alt:album.title+" photograph"}:null;
   }));
   const validPhotos=photos.filter((photo):photo is NonNullable<typeof photo>=>Boolean(photo));
   const coverBucket=album.visibility==="public"?"jericho-public-gallery":"jericho-member-gallery";
+  const coverThumbnail=album.cover_url?.replace(/\.webp$/i,".thumb.webp")||"";
   const ownCover=album.cover_url
    ?album.visibility==="public"
     ?supabase.storage.from(coverBucket).getPublicUrl(album.cover_url).data.publicUrl
