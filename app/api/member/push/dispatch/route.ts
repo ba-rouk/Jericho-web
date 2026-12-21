@@ -58,8 +58,6 @@ export async function POST(request:Request){
    bodyText=String(item.body||"A new announcement has been published.");
    link="/member/announcements";
   }else{
-   const actor=relatedTable==="gallery_photos"||relatedTable==="gallery_items"?item.uploaded_by:item.created_by;
-   if(actor!==user.id)return NextResponse.json({error:"Only the uploader can dispatch this media alert."},{status:403});
    if((relatedTable==="gallery_photos"||relatedTable==="gallery_items")&&!item.is_published)return NextResponse.json({error:"This gallery item is not published."},{status:409});
    if(relatedTable==="choir_songs"&&!item.audio_path&&!item.sheet_path)return NextResponse.json({error:"This repertoire item has no uploaded file."},{status:409});
    if(relatedTable==="choir_rules"&&!item.pdf_path)return NextResponse.json({error:"This document has no uploaded file."},{status:409});
