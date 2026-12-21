@@ -1056,3 +1056,482 @@ body:has(.member-messages-page) .member-messages-page {
 
 /* Unread conversations emphasize the actual latest-message preview. */
 .member-chat-preview.is-unread { color: var(--brand-green) !important; font-weight: 800 !important; }
+
+
+/* Member dashboard container system — rounded white surfaces, quiet borders and soft elevation. */
+.member-workspace-page :is(
+  .dashboard-card,
+  .profile-card,
+  .member-applications-card,
+  .member-management-form,
+  .manager-tool-form,
+  .manager-tool-card,
+  .member-gallery-upload-panel,
+  .member-gallery-selected-album,
+  .member-gallery-edit-panel,
+  .member-gallery-no-photos,
+  .member-directory-person,
+  .announcement-item,
+  .manager-gallery-item,
+  .jericho-gallery-card,
+  .jericho-event-card,
+  .notification-item,
+  .member-notification-item,
+  .member-management-table-wrap
+) {
+  border: 1px solid #E1EBE5 !important;
+  border-radius: 21px !important;
+  color: #172F25 !important;
+  background: #FFFFFF !important;
+  box-shadow: 0 10px 28px rgba(10, 42, 30, .065) !important;
+}
+
+.member-workspace-page .dashboard-card,
+.member-workspace-page .member-management-form,
+.member-workspace-page .manager-tool-form,
+.member-workspace-page .manager-tool-card,
+.member-workspace-page .member-gallery-upload-panel,
+.member-workspace-page .member-gallery-selected-album,
+.member-workspace-page .member-gallery-edit-panel {
+  padding: clamp(20px, 2.4vw, 30px) !important;
+}
+
+.member-workspace-page .dashboard-welcome.is-gallery-welcome {
+  display: flex;
+  min-height: 240px;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 34px 24px !important;
+  text-align: center;
+  border-radius: 26px !important;
+  border-color: rgba(253, 230, 138, .28) !important;
+  background:
+    radial-gradient(circle at 88% 12%, rgba(52, 164, 112, .42), transparent 34%),
+    radial-gradient(circle at 12% 100%, rgba(245, 181, 10, .12), transparent 42%),
+    linear-gradient(125deg, #07583F 0%, #0E684B 58%, #187A55 100%) !important;
+  box-shadow: 0 16px 38px rgba(15, 92, 66, .16) !important;
+}
+.member-workspace-page .dashboard-welcome.is-gallery-welcome .eyebrow {
+  color: rgba(239, 255, 246, .78) !important;
+  font-size: .78rem !important;
+  letter-spacing: .12em !important;
+}
+.member-workspace-page .dashboard-welcome.is-gallery-welcome h1 {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  margin: 0 !important;
+  color: #FFFFFF !important;
+  font-size: clamp(2.1rem, 5vw, 3.2rem) !important;
+  letter-spacing: -.045em;
+}
+.member-gallery-heading-icon {
+  width: 48px;
+  height: 48px;
+  flex: 0 0 auto;
+  color: rgba(224, 255, 238, .78);
+}
+
+.member-workspace-page .member-gallery-manager {
+  gap: 20px;
+}
+.member-workspace-page .member-gallery-upload-panel {
+  display: grid;
+  gap: 18px;
+  padding: clamp(22px, 3vw, 34px) !important;
+  border-radius: 22px !important;
+  background: #FFFFFF !important;
+  color: #172F25 !important;
+}
+.member-workspace-page .member-gallery-panel-head h2 {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0 !important;
+  color: #122D22 !important;
+  font-size: clamp(1.25rem, 2.5vw, 1.65rem) !important;
+  letter-spacing: -.035em;
+}
+.member-workspace-page .member-gallery-panel-head h2::before {
+  content: "＋";
+  display: inline-grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border: 1px solid rgba(15, 92, 66, .16);
+  border-radius: 11px;
+  color: #0F5C42;
+  font-size: 1.55rem;
+  font-weight: 500;
+  line-height: 1;
+  background: #EFF7F2;
+}
+.member-workspace-page .member-gallery-upload-panel .field-label {
+  display: grid;
+  gap: 9px;
+  margin: 0;
+  color: #0F5C42 !important;
+  font-size: .82rem !important;
+  font-weight: 800 !important;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+}
+.member-workspace-page .member-gallery-album-choice {
+  max-width: none;
+}
+.member-workspace-page .member-gallery-album-choice .custom-select-trigger {
+  min-height: 58px;
+  padding: 13px 18px;
+  border: 2px solid #155D45 !important;
+  border-radius: 13px !important;
+  color: #14251D !important;
+  background: #FFFFFF !important;
+  font-size: 1rem !important;
+  font-weight: 600;
+}
+.member-workspace-page .member-gallery-album-choice .custom-select-chevron {
+  color: #587369 !important;
+}
+.member-workspace-page .member-gallery-file-field {
+  display: grid;
+  gap: 9px;
+}
+.member-workspace-page .member-gallery-file-field > .field-label {
+  margin: 0;
+}
+.member-workspace-page .member-gallery-dropzone {
+  position: relative;
+  display: flex;
+  min-height: 96px;
+  align-items: center;
+  gap: 15px;
+  padding: 16px 18px;
+  overflow: hidden;
+  border: 2px dashed #D6DED9;
+  border-radius: 14px;
+  color: #1B2922;
+  background: #FCFDFC;
+  cursor: pointer;
+  transition: border-color .16s ease, background .16s ease, box-shadow .16s ease;
+}
+.member-workspace-page .member-gallery-dropzone:hover,
+.member-workspace-page .member-gallery-dropzone.is-dragging {
+  border-color: #0F7653;
+  background: #F1F8F3;
+  box-shadow: 0 0 0 3px rgba(15, 92, 66, .07);
+}
+.member-workspace-page .member-gallery-dropzone-input {
+  position: absolute;
+  z-index: 2;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.member-workspace-page .member-gallery-dropzone-icon {
+  display: grid;
+  width: 40px;
+  height: 40px;
+  flex: 0 0 40px;
+  place-items: center;
+  color: #60766C;
+}
+.member-workspace-page .member-gallery-dropzone-icon svg {
+  display: block;
+  width: 31px;
+  height: 31px;
+}
+.member-workspace-page .member-gallery-dropzone-copy {
+  display: grid;
+  min-width: 0;
+  flex: 1;
+  gap: 3px;
+  pointer-events: none;
+}
+.member-workspace-page .member-gallery-dropzone-copy strong {
+  overflow: hidden;
+  color: #17251E !important;
+  font-size: .96rem;
+  font-weight: 650;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.member-workspace-page .member-gallery-dropzone-copy small {
+  color: #748078 !important;
+  font-size: .85rem;
+}
+.member-workspace-page .member-gallery-dropzone-limit {
+  flex: 0 0 auto;
+  padding: 7px 12px;
+  border: 1px solid #E0E5E2;
+  border-radius: 999px;
+  color: #69756F;
+  background: #F7F9F8;
+  font-size: .76rem;
+  font-weight: 600;
+  white-space: nowrap;
+  pointer-events: none;
+}
+.member-workspace-page .member-gallery-upload-previews > div {
+  padding: 9px;
+  border: 1px solid #E1EBE5;
+  border-radius: 13px;
+  background: #F8FBF9;
+}
+.member-workspace-page .member-gallery-upload-previews span {
+  color: #53665C !important;
+}
+.member-workspace-page .member-gallery-upload-previews button {
+  color: #9B463D !important;
+}
+.member-workspace-page .member-gallery-upload-panel > .button-primary {
+  justify-self: center;
+  min-width: min(100%, 300px);
+  min-height: 52px;
+  margin-top: 0 !important;
+  padding: 12px 26px !important;
+  border: 1px solid #D59100 !important;
+  border-radius: 999px !important;
+  color: #382407 !important;
+  background: linear-gradient(135deg, #F9B51B, #E88C00) !important;
+  box-shadow: 0 8px 18px rgba(215, 139, 0, .20) !important;
+  font-size: .98rem !important;
+  font-weight: 800 !important;
+}
+.member-workspace-page .member-gallery-upload-panel > .button-primary:hover:not(:disabled) {
+  filter: saturate(1.08) brightness(1.02);
+  transform: translateY(-1px);
+}
+.member-workspace-page .member-gallery-upload-panel > .button-primary:disabled {
+  opacity: .62;
+}
+
+.member-workspace-page .member-gallery-album-toolbar {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: 15px;
+  padding: 20px 24px !important;
+  border: 1px solid rgba(255, 255, 255, .18) !important;
+  border-radius: 22px !important;
+  color: #FFFFFF !important;
+  background: linear-gradient(130deg, #07583F, #0E684B 68%, #146E4F) !important;
+  box-shadow: 0 12px 30px rgba(10, 70, 49, .15) !important;
+}
+.member-workspace-page .member-gallery-album-toolbar h2 {
+  margin: 0 !important;
+  color: #FFFFFF !important;
+  font-size: clamp(1.2rem, 2.4vw, 1.55rem) !important;
+}
+.member-workspace-page .member-gallery-album-picker {
+  width: min(100%, 460px);
+  min-width: 0;
+  flex: 1;
+}
+.member-workspace-page .member-gallery-album-toolbar .custom-select-trigger {
+  min-height: 58px;
+  padding: 12px 17px;
+  border: 1px solid rgba(255, 255, 255, .25) !important;
+  border-radius: 13px !important;
+  color: #FFFFFF !important;
+  background: rgba(255, 255, 255, .10) !important;
+  text-align: left;
+  white-space: normal;
+}
+.member-workspace-page .member-gallery-album-toolbar .custom-select-value,
+.member-workspace-page .member-gallery-album-toolbar .custom-select-placeholder,
+.member-workspace-page .member-gallery-album-toolbar .custom-select-chevron {
+  color: #FFFFFF !important;
+}
+.member-workspace-page .member-gallery-album-toolbar .member-action-menu > summary {
+  border-color: rgba(255, 255, 255, .24) !important;
+  color: #FFFFFF !important;
+  background: rgba(255, 255, 255, .10) !important;
+}
+.member-workspace-page .member-gallery-album-toolbar .member-action-menu-popover {
+  z-index: 20;
+}
+.member-workspace-page .member-gallery-edit-panel {
+  border: 1px solid #E1EBE5 !important;
+  border-radius: 21px !important;
+  background: #FFFFFF !important;
+}
+.member-workspace-page .member-gallery-edit-panel h3 {
+  color: #0F5C42 !important;
+}
+.member-workspace-page .member-gallery-selected-album {
+  padding: clamp(18px, 2.5vw, 28px) !important;
+  background: #FFFFFF !important;
+}
+.member-workspace-page .member-gallery-selected-heading h3 {
+  margin: 4px 0;
+  color: #132C21 !important;
+  font-size: clamp(1.25rem, 2.4vw, 1.7rem);
+  font-weight: 750;
+  line-height: 1.3;
+}
+.member-workspace-page .member-gallery-selected-heading .eyebrow {
+  display: inline-flex;
+  width: max-content;
+  max-width: 100%;
+  padding: 4px 9px;
+  border-radius: 999px;
+  color: #8A5E04 !important;
+  background: #FFF2CC;
+}
+.member-workspace-page .member-gallery-selected-heading img,
+.member-workspace-page .member-gallery-cover-empty {
+  width: 112px;
+  height: 112px;
+  border-radius: 14px;
+  box-shadow: 0 4px 13px rgba(10, 42, 30, .10);
+}
+.member-workspace-page .member-gallery-photo-open {
+  border-radius: 15px;
+  background: #EFF5F1;
+}
+.member-workspace-page .member-gallery-photo-open img {
+  border-radius: 15px;
+}
+.member-workspace-page .member-gallery-no-photos {
+  padding: 40px 18px;
+  border: 1px dashed #D9E5DE !important;
+  border-radius: 17px !important;
+  text-align: center;
+}
+.member-workspace-page .member-gallery-no-photos h3 {
+  color: #1B392B !important;
+}
+
+/* The role editor uses readable ink on both normal and selected role tiles. */
+.member-workspace-page .member-role-assignment-modal {
+  width: min(570px, 100%);
+  padding: clamp(20px, 3vw, 28px);
+  border: 1px solid #E1EBE5 !important;
+  border-radius: 22px !important;
+  color: #172F25 !important;
+  background: #FFFFFF !important;
+  box-shadow: 0 24px 70px rgba(10, 42, 30, .22) !important;
+}
+.member-workspace-page .member-role-assignment-modal h3,
+.member-workspace-page .member-role-assignment-modal > p {
+  color: #172F25 !important;
+}
+.member-workspace-page .member-role-assignment-modal .role-checkbox-option {
+  min-height: 50px;
+  border: 1px solid #DCE8E0 !important;
+  border-radius: 13px;
+  color: #1C382A !important;
+  background: #F8FBF9 !important;
+}
+.member-workspace-page .member-role-assignment-modal .role-checkbox-option.is-checked {
+  border-color: #E5AD18 !important;
+  color: #183728 !important;
+  background: #FFF3C9 !important;
+  box-shadow: inset 0 0 0 1px rgba(229, 173, 24, .12);
+}
+.member-workspace-page .member-role-assignment-modal .role-checkbox-copy strong {
+  color: #1A3528 !important;
+}
+.member-workspace-page .member-role-assignment-modal .role-checkbox-copy small {
+  color: #61736A !important;
+}
+.member-workspace-page .member-role-assignment-modal .role-checkbox-mark {
+  color: #9A6900 !important;
+}
+.member-workspace-page .member-role-assignment-modal .role-checkbox-option input {
+  accent-color: #0F5C42;
+}
+.member-workspace-page .member-role-details {
+  display: block;
+  min-width: 150px;
+}
+.member-workspace-page .member-role-details > summary {
+  display: inline-flex;
+  max-width: 100%;
+  align-items: center;
+  gap: 6px;
+  list-style: none;
+  cursor: pointer;
+}
+.member-workspace-page .member-role-details > summary::-webkit-details-marker {
+  display: none;
+}
+.member-workspace-page .member-role-primary {
+  max-width: 170px;
+}
+.member-workspace-page .member-role-extra-count {
+  color: #587166;
+  font-size: .72rem;
+  font-weight: 750;
+  white-space: nowrap;
+}
+.member-workspace-page .member-role-chevron {
+  color: #0F5C42;
+  font-size: 1rem;
+  line-height: 1;
+}
+.member-workspace-page .member-role-dropdown-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 9px;
+  padding: 10px;
+  border: 1px solid #E2EBE5;
+  border-radius: 12px;
+  background: #F8FBF9;
+}
+.member-workspace-page .member-role-dropdown-list .member-role-badge {
+  color: #0F5C42 !important;
+  border-color: #D7E6DD !important;
+  background: #EAF4EE !important;
+}
+@media (max-width: 640px) {
+  .member-workspace-page .dashboard-welcome.is-gallery-welcome {
+    min-height: 190px;
+    padding: 25px 16px !important;
+  }
+  .member-workspace-page .dashboard-welcome.is-gallery-welcome h1 {
+    font-size: clamp(1.8rem, 8vw, 2.5rem) !important;
+  }
+  .member-workspace-page .member-gallery-upload-panel,
+  .member-workspace-page .member-gallery-selected-album,
+  .member-workspace-page .member-gallery-edit-panel {
+    padding: 19px !important;
+  }
+  .member-workspace-page .member-gallery-dropzone {
+    min-height: 112px;
+    flex-wrap: wrap;
+    gap: 9px 12px;
+    padding: 14px;
+  }
+  .member-workspace-page .member-gallery-dropzone-copy {
+    flex-basis: calc(100% - 56px);
+  }
+  .member-workspace-page .member-gallery-dropzone-copy strong {
+    white-space: normal;
+  }
+  .member-workspace-page .member-gallery-dropzone-limit {
+    margin-left: 52px;
+  }
+  .member-workspace-page .member-gallery-album-toolbar {
+    align-items: stretch;
+    flex-wrap: wrap;
+    padding: 18px !important;
+  }
+  .member-workspace-page .member-gallery-album-toolbar h2 {
+    width: 100%;
+  }
+  .member-workspace-page .member-gallery-album-picker {
+    width: calc(100% - 54px);
+    flex: 1 1 180px;
+  }
+  .member-workspace-page .member-role-primary {
+    max-width: 120px;
+  }
+}
