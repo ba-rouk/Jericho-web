@@ -9,6 +9,7 @@ import MemberNotifications from "@/components/member-notifications";
 import CustomSelect from "@/components/custom-select";
 import ConfirmDialog,{useConfirmDialog} from "@/components/confirm-dialog";
 import RoleCheckboxPicker from "@/components/role-checkbox-picker";
+import {uploadOptimizedImage} from "@/lib/image-upload-client";
 import CustomDatePicker from "@/components/custom-date-picker";
 import CustomTimePicker from "@/components/custom-time-picker";
 import {getYouTubeVideoId,getYouTubeThumbnailUrl} from "@/lib/youtube";
@@ -22,20 +23,11 @@ const area=(value:string,onChange:(v:string)=>void,placeholder="")=><textarea cl
 const btn="button button-primary";
 const voice=["soprano","alto","tenor","bass"];
 
-async function optimizeGalleryImage(file:File):Promise<File>{
- if(file.size<900*1024)return file;
- try{
-  const bitmap=await createImageBitmap(file);
-  const scale=Math.min(1,2000/Math.max(bitmap.width,bitmap.height));
-  const canvas=document.createElement("canvas");canvas.width=Math.max(1,Math.round(bitmap.width*scale));canvas.height=Math.max(1,Math.round(bitmap.height*scale));
-  const context=canvas.getContext("2d");if(!context){bitmap.close();return file;}
-  context.drawImage(bitmap,0,0,canvas.width,canvas.height);bitmap.close();
-  const blob=await new Promise<Blob|null>(resolve=>canvas.toBlob(resolve,"image/jpeg",0.82));
-  if(!blob)return file;
-  const name=file.name.replace(/\.[^.]+$/,"")+".jpg";
-  return new File([blob],name,{type:"image/jpeg",lastModified:Date.now()});
- }catch{return file;}
+async function uploadGalleryImage(file:File,folder:string):Promise<string>{
+ const uploaded=await uploadOptimizedImage(file,"jericho-public-gallery",folder);
+ return uploaded.path;
 }
+
 
 const roleOptions=["manager","vice_chairperson","secretary","music_director","publicity_media","events_logistics","discipline_welfare","chaplain","treasurer","soprano_leader","alto_leader","tenor_leader","bass_leader","singer","accountant","committee"];
 const roleLabel=(role:string)=>role==="manager"?"Chairperson":role.replaceAll("_"," ").replace(/\b\w/g,value=>value.toUpperCase());
@@ -144,7 +136,6 @@ export default function MemberWorkspaceTools({section,userId,roles,initialName}:
    result=editId?await db.from("announcements").update({title,body,category,updated_by:userId,updated_at:new Date().toISOString()}).eq("id",editId):await db.from("announcements").insert({title,body,category,visibility:"members",status:"published",published_at:new Date().toISOString(),created_by:userId}).select("id").single();
   }else if(section==="gallery"){
    if(!title.trim())throw new Error("Enter a title for this gallery post.");
-   if(galleryFiles.some(f=>!f.type.startsWith("image/")))throw new Error("Gallery carousel posts accept image files only.");
    if(galleryFiles.some(f=>f.size>50*1024*1024))throw new Error("Each image must be 50 MB or smaller.");
    if(editId){
     const isLegacy=editId.startsWith("legacy:");
@@ -156,13 +147,13 @@ export default function MemberWorkspaceTools({section,userId,roles,initialName}:
     if(galleryFiles.length){
      const {data:oldItems,error:oldError}=isLegacy?await db.from("gallery_items").select("id,media_url,visibility,album_id").eq("id",albumId):await db.from("gallery_items").select("id,media_url,visibility,album_id").eq("album_id",albumId);
      if(oldError)throw oldError;
-     const prepared=await Promise.all(galleryFiles.map(optimizeGalleryImage));const uploaded:string[]=[];
+     const prepared=galleryFiles;const uploaded:string[]=[];
      try{
-      for(let i=0;i<prepared.length;i+=3){const batch=await Promise.all(prepared.slice(i,i+3).map(async(file,index)=>{const n=i+index;const path=`posts/${albumId}/replace-${Date.now()}-${n}-${file.name.replace(/[^a-zA-Z0-9._-]/g,"-")}`;const {error:uploadError}=await db.storage.from("jericho-public-gallery").upload(path,file,{upsert:false,contentType:file.type||"image/jpeg"});if(uploadError)throw uploadError;return path;}));uploaded.push(...batch);}
+      for(let i=0;i<prepared.length;i+=3){const batch=await Promise.all(prepared.slice(i,i+3).map(async(file,index)=>{const n=i+index;const path=await uploadGalleryImage(file,`posts/${albumId}/replace-${Date.now()}-${n}`);return path;}));uploaded.push(...batch);}
       let targetAlbumId=albumId;
       if(isLegacy){const {data:newAlbum,error:newAlbumError}=await db.from("gallery_albums").insert({title:title.trim(),description:body,visibility:"public",is_published:true,published_at:new Date().toISOString(),created_by:userId}).select("id").single();if(newAlbumError)throw newAlbumError;targetAlbumId=newAlbum.id;}
       const payload=uploaded.map((path,i)=>({album_id:targetAlbumId,title:title.trim(),caption:body,media_url:path,media_type:"image",visibility:"public",is_published:true,sort_order:i,uploaded_by:userId,event_category:category}));
-      const {error:insertError}=await db.from("gallery_items").insert(payload);if(insertError)throw insertError;
+      const {data:uploadedRows,error:insertError}=await db.from("gallery_items").insert(payload).select("id");if(insertError)throw insertError;for(const item of uploadedRows??[]){void fetch("/api/member/push/dispatch",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({kind:"media",relatedTable:"gallery_items",relatedId:item.id})}).catch(()=>{});}
       const oldIds=(oldItems??[]).map((item:Row)=>item.id);if(oldIds.length){const {error:deleteError}=await db.from("gallery_items").delete().in("id",oldIds);if(deleteError)throw deleteError;const oldPaths=(oldItems??[]).filter((item:Row)=>item.visibility==="public").map((item:Row)=>item.media_url);if(oldPaths.length){const {error:storageError}=await db.storage.from("jericho-public-gallery").remove(oldPaths);if(storageError)throw storageError;}}
       if(!isLegacy){const {error:coverError}=await db.from("gallery_albums").update({cover_url:uploaded[0]}).eq("id",targetAlbumId);if(coverError)throw coverError;}
      }catch(uploadFailure){if(uploaded.length)await db.storage.from("jericho-public-gallery").remove(uploaded);throw uploadFailure;}
@@ -172,25 +163,23 @@ export default function MemberWorkspaceTools({section,userId,roles,initialName}:
     const {data:album,error:albumError}=await db.from("gallery_albums").insert({title:title.trim(),description:body,visibility:"public",is_published:true,published_at:new Date().toISOString(),created_by:userId}).select("id").single();if(albumError)throw albumError;
     const uploaded:string[]=[];
     try{
-     const prepared=await Promise.all(galleryFiles.map(optimizeGalleryImage));
-     for(let i=0;i<prepared.length;i+=3){const batch=await Promise.all(prepared.slice(i,i+3).map(async(file,index)=>{const n=i+index;const path=`posts/${album.id}/${n+1}-${Date.now()}-${file.name.replace(/[^a-zA-Z0-9._-]/g,"-")}`;const {error:uploadError}=await db.storage.from("jericho-public-gallery").upload(path,file,{upsert:false,contentType:file.type||"image/jpeg"});if(uploadError)throw uploadError;return path;}));uploaded.push(...batch);}
+     const prepared=galleryFiles;
+     for(let i=0;i<prepared.length;i+=3){const batch=await Promise.all(prepared.slice(i,i+3).map(async(file,index)=>{const n=i+index;const path=await uploadGalleryImage(file,`posts/${album.id}/${n+1}-${Date.now()}`);return path;}));uploaded.push(...batch);}
      const payload=uploaded.map((path,i)=>({album_id:album.id,title:title.trim(),caption:body,media_url:path,media_type:"image",visibility:"public",is_published:true,sort_order:i,uploaded_by:userId,event_category:category}));
-     const {error:insertError}=await db.from("gallery_items").insert(payload);if(insertError)throw insertError;
+     const {data:uploadedRows,error:insertError}=await db.from("gallery_items").insert(payload).select("id");if(insertError)throw insertError;for(const item of uploadedRows??[]){void fetch("/api/member/push/dispatch",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({kind:"media",relatedTable:"gallery_items",relatedId:item.id})}).catch(()=>{});}
      const {error:coverError}=await db.from("gallery_albums").update({cover_url:uploaded[0]}).eq("id",album.id);if(coverError)throw coverError;
     }catch(uploadFailure){if(uploaded.length)await db.storage.from("jericho-public-gallery").remove(uploaded);await db.from("gallery_albums").delete().eq("id",album.id);throw uploadFailure;}
    }
   }else if(section==="finance"){
    const campaign={title,description:body,amount_due:Number(amount),currency,deadline:deadline||null,visibility:"members",status:"open"};result=editId?await db.from("contribution_campaigns").update(campaign).eq("id",editId):await db.from("contribution_campaigns").insert({...campaign,created_by:userId});
   }else if(section==="events"){
-   if(eventImage&&(!eventImage.type.startsWith("image/")||eventImage.size>12*1024*1024))throw new Error("Choose an image smaller than 12 MB.");
+   if(eventImage&&eventImage.size>50*1024*1024)throw new Error("Images must be 50 MB or smaller.");
    const currentEvent=editId?rows.find(item=>item.id===editId):null;
    previousEventCoverUrl=currentEvent?.cover_image_url||null;
    let cover_image_url=previousEventCoverUrl;
    if(eventImage){
-    const safeName=eventImage.name.replace(/[^a-zA-Z0-9._-]/g,"-");
-    newlyUploadedEventPath=`events/${Date.now()}-${safeName}`;
-    const {error:uploadError}=await db.storage.from("jericho-event-covers").upload(newlyUploadedEventPath,eventImage,{upsert:false,contentType:eventImage.type});
-    if(uploadError)throw uploadError;
+    const uploaded=await uploadOptimizedImage(eventImage,"jericho-event-covers","events");
+    newlyUploadedEventPath=uploaded.path;
     cover_image_url=db.storage.from("jericho-event-covers").getPublicUrl(newlyUploadedEventPath).data.publicUrl;
    }
    const eventPayload={title:title.trim(),description:body,location:venue,starts_at:new Date(date+"T"+time).toISOString(),dress_code:category,equipment_checklist:notes,cover_image_url,updated_by:userId,updated_at:new Date().toISOString()};
@@ -203,11 +192,13 @@ export default function MemberWorkspaceTools({section,userId,roles,initialName}:
    if(file){if(file.type!=="application/pdf")throw new Error("Upload a PDF rulebook.");if(file.size>20*1024*1024)throw new Error("Rulebook PDFs must be 20 MB or smaller.");const path=`rulebooks/${Date.now()}-${file.name.replace(/[^a-zA-Z0-9._-]/g,"-")}`;const {error}=await db.storage.from("jericho-rules").upload(path,file,{upsert:false,contentType:"application/pdf"});if(error)throw error;pdf_path=path;newlyUploadedRulePath=path;}
    const rule:Row={title:title.trim(),body,is_active:ruleActive};
    if(pdf_path)rule.pdf_path=pdf_path;
-   result=editId?await db.from("choir_rules").update(rule).eq("id",editId):await db.from("choir_rules").insert({...rule,pdf_path:pdf_path||null,created_by:userId});
+   result=editId?await db.from("choir_rules").update(rule).eq("id",editId).select("id").single():await db.from("choir_rules").insert({...rule,pdf_path:pdf_path||null,created_by:userId}).select("id").single();
   }
   if(result?.error)throw result.error;
   if(!result.error&&section==="events"&&!editId){const saved=(result.data?.[0]||result.data);if(saved?.id)await fetch("/api/member/push/dispatch",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({kind:"event",relatedId:saved.id})}).catch(()=>{});}
   if(!result.error&&section==="announcements"&&!editId){const saved=(result.data?.[0]||result.data);if(saved?.id)await fetch("/api/member/push/dispatch",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({kind:"announcement",relatedId:saved.id})}).catch(()=>{});}
+  if(!result.error&&section==="songs"&&file){const saved=(result.data?.[0]||result.data);const id=saved?.id||editId;if(id)await fetch("/api/member/push/dispatch",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({kind:"media",relatedTable:"choir_songs",relatedId:id})}).catch(()=>{});}
+  if(!result.error&&section==="rules"&&newlyUploadedRulePath){const saved=(result.data?.[0]||result.data);const id=saved?.id||editId;if(id)await fetch("/api/member/push/dispatch",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({kind:"media",relatedTable:"choir_rules",relatedId:id})}).catch(()=>{});}
   if(newlyUploadedEventPath&&previousEventCoverUrl){const marker="/storage/v1/object/public/jericho-event-covers/";const oldPath=previousEventCoverUrl.split(marker)[1];if(oldPath)await db.storage.from("jericho-event-covers").remove([decodeURIComponent(oldPath)]);}
   if(newlyUploadedRulePath&&previousRulePdfPath)await db.storage.from("jericho-rules").remove([previousRulePdfPath]);
   setTitle("");setYoutubeUrl("");setBody("");setCategory("general");setDate("");setTime("18:00");setVenue("");setWhatsappNumber("");setNotes("");setAmount("");setDeadline("");setFile(null);setEventImage(null);setRuleActive(true);setGalleryFiles([]);setEditId("");setSelected("");setEditingContribution(false);setEditingCampaign(false);setNotice("Saved successfully.");await refresh();
@@ -345,11 +336,11 @@ export default function MemberWorkspaceTools({section,userId,roles,initialName}:
    {!members.length&&!loading&&<p>No members found.</p>}
   </section>}
   {["songs","schedule","announcements","finance","events","rules"].includes(section)&&(canWrite||canSubmitSongLink)&&(section!=="finance"||!editId||editingCampaign)&&!(section==="finance"&&editingContribution)&&<form className={card+" manager-tool-form"} onSubmit={save}><h2>{section==="songs"?(editId?"Edit song":"Add to the repertoire"):`${editId?"Edit":"Add"} ${heading.toLowerCase()}`}</h2>{field("Title",textInput(title,setTitle,"Song title"))}
-   {section==="songs"&&<>{field("YouTube link",textInput(youtubeUrl,setYoutubeUrl,"https://www.youtube.com/watch?v=..."))}{!canWrite?<p className="member-youtube-submit-note">Share a song from YouTube. It will appear with its cover image in the choir song library.</p>:<>{field("Key / tempo",textInput(category,setCategory,"e.g. G major"))}{field("Tempo (BPM)",textInput(amount,setAmount,"e.g. 96"))}{field("Voice-part notes",area(notes,setNotes,"Soprano, alto, tenor and bass notes"))}{field("Lyrics",area(body,setBody,"Song lyrics"))}{field("Audio or sheet music",<input className={input} type="file" accept="audio/*,.pdf,image/*" onChange={e=>setFile(e.target.files?.[0]||null)}/>)}</>}</>}
+   {section==="songs"&&<>{field("YouTube link",textInput(youtubeUrl,setYoutubeUrl,"https://www.youtube.com/watch?v=..."))}{!canWrite?<p className="member-youtube-submit-note">Share a song from YouTube. It will appear with its cover image in the choir song library.</p>:<>{field("Key / tempo",textInput(category,setCategory,"e.g. G major"))}{field("Tempo (BPM)",textInput(amount,setAmount,"e.g. 96"))}{field("Voice-part notes",area(notes,setNotes,"Soprano, alto, tenor and bass notes"))}{field("Lyrics",area(body,setBody,"Song lyrics"))}{field("Audio or sheet music",<input className={input} type="file" onChange={e=>setFile(e.target.files?.[0]||null)}/>)}</>}</>}
    {section==="schedule"&&<>{field("Date",<CustomDatePicker value={date} onChange={setDate} theme="member" required placeholder="Choose date"/>)}{field("Time",<CustomTimePicker value={time} onChange={setTime} theme="member" placeholder="Choose time"/>)}{field("Venue",textInput(venue,setVenue))}{field("Focus songs (comma separated)",textInput(body,setBody))}{field("Notes",area(notes,setNotes))}</>}
    {section==="announcements"&&<>{field("Category",<CustomSelect value={category} onChange={setCategory} options={["general","rehearsal","event","payment","urgent"].map(x=>({value:x,label:roleLabel(x)}))}/>)}{field("Message",area(body,setBody,"Announcement details"))}</>}
    {section==="finance"&&<>{field("Description",area(body,setBody))}{field("Amount due",textInput(amount,setAmount,"Amount"))}{field("Currency",textInput(currency,setCurrency,"RWF"))}{field("Deadline",<CustomDatePicker value={deadline} onChange={setDeadline} theme="member" placeholder="Choose deadline"/>)}</>}
-   {section==="events"&&<>{field("Description",area(body,setBody))}{field("Date",<CustomDatePicker value={date} onChange={setDate} theme="member" required placeholder="Choose date"/>)}{field("Time",<CustomTimePicker value={time} onChange={setTime} theme="member" placeholder="Choose time"/>)}{field("Location",textInput(venue,setVenue))}{field("Dress code / uniform",textInput(category,setCategory))}{field("Equipment checklist",area(notes,setNotes))}{field("Event Poster / Cover Photo",<input className={input} type="file" accept="image/*" onChange={event=>setEventImage(event.target.files?.[0]||null)}/>)}{eventImagePreview&&<div className="member-event-image-preview"><div className="member-event-preview-card" style={{backgroundImage:"url("+JSON.stringify(eventImagePreview)+")"}}><div className="member-event-preview-shade"/><div className="member-event-preview-copy"><span>{date?new Date(date+"T00:00:00").toLocaleDateString(undefined,{weekday:"long",day:"numeric",month:"long",year:"numeric"}):"EVENT DATE"}</span><strong>{title||"Event title"}</strong><p>{body||"Event description"}</p><small>{time} · {venue||"Location"}</small></div></div><button type="button" className="button button-secondary" onClick={()=>setEventImage(null)}>Remove image</button></div>}</>}
+   {section==="events"&&<>{field("Description",area(body,setBody))}{field("Date",<CustomDatePicker value={date} onChange={setDate} theme="member" required placeholder="Choose date"/>)}{field("Time",<CustomTimePicker value={time} onChange={setTime} theme="member" placeholder="Choose time"/>)}{field("Location",textInput(venue,setVenue))}{field("Dress code / uniform",textInput(category,setCategory))}{field("Equipment checklist",area(notes,setNotes))}{field("Event Poster / Cover Photo",<input className={input} type="file" onChange={event=>setEventImage(event.target.files?.[0]||null)}/>)}{eventImagePreview&&<div className="member-event-image-preview"><div className="member-event-preview-card" style={{backgroundImage:"url("+JSON.stringify(eventImagePreview)+")"}}><div className="member-event-preview-shade"/><div className="member-event-preview-copy"><span>{date?new Date(date+"T00:00:00").toLocaleDateString(undefined,{weekday:"long",day:"numeric",month:"long",year:"numeric"}):"EVENT DATE"}</span><strong>{title||"Event title"}</strong><p>{body||"Event description"}</p><small>{time} · {venue||"Location"}</small></div></div><button type="button" className="button button-secondary" onClick={()=>setEventImage(null)}>Remove image</button></div>}</>}
    {section==="rules"&&<>{field("Rule / bylaw text",area(body,setBody))}{field("PDF rulebook (optional)",<input className={input} type="file" accept="application/pdf" onChange={e=>setFile(e.target.files?.[0]||null)}/>)}<label className="member-rule-active-toggle"><input type="checkbox" checked={ruleActive} onChange={event=>setRuleActive(event.target.checked)}/><span>Active rule (shown on the public application checklist)</span></label></>}
    <button className={btn} disabled={busy}>{busy?"Saving…":"Save and publish"}</button></form>}
   {section==="songs"&&<section className={card}><h2>Song library</h2><div className="member-management-table-wrap"><table className="member-management-table"><thead><tr><th>Title</th><th>Voice Notes / Key</th><th>YouTube</th><th>Files</th><th className="member-action-cell">Actions</th></tr></thead><tbody>{rows.map(x=><tr key={x.id}><td><strong>{x.title}</strong><small style={{display:"block",color:"#A3B8AE"}}>{x.tempo?x.tempo+" BPM":""}</small></td><td>{x.voice_notes||x.musical_key||"—"}</td><td>{(()=>{const videoId=getYouTubeVideoId(x.youtube_url);return videoId?<a className="member-song-youtube-thumbnail" href={x.youtube_url} target="_blank" rel="noreferrer"><img src={getYouTubeThumbnailUrl(videoId)} alt="" loading="lazy"/><span>Open video ↗</span></a>:"—";})()}</td><td>{x.audio_path?<audio controls src={x.audioUrl} style={{maxWidth:170}}/>:null}{x.sheet_path?<button className="button button-secondary" onClick={()=>void download("jericho-music",x.sheet_path)}>Download sheet</button>:null}{!x.audio_path&&!x.sheet_path?"—":null}</td><td className="member-action-cell">{canWrite?<MemberActionMenu items={[{label:"Edit song",onSelect:()=>{setEditId(x.id);setTitle(x.title);setCategory(x.musical_key||"");setAmount(String(x.tempo||""));setNotes(x.voice_notes||"");setBody(x.lyrics||"");setYoutubeUrl(x.youtube_url||"");window.scrollTo({top:0,behavior:"smooth"});}},{label:"Replace audio / sheet",onSelect:()=>{setEditId(x.id);setTitle(x.title);setCategory(x.musical_key||"");setAmount(String(x.tempo||""));setNotes(x.voice_notes||"");setBody(x.lyrics||"");setYoutubeUrl(x.youtube_url||"");window.scrollTo({top:0,behavior:"smooth"});}},{label:"Delete song",destructive:true,onSelect:async()=>{if(await confirm("Delete this song and its files?",{title:"Delete song",confirmLabel:"Delete song"}))await remove("choir_songs",x.id);}}]}/>:null}</td></tr>)}</tbody></table></div>{!rows.length&&!loading&&<p>No songs have been added yet.</p>}</section>}
