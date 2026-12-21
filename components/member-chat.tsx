@@ -51,6 +51,11 @@ export default function MemberChat({currentUserId,initialMembers}:{currentUserId
  const bottomRef=useRef<HTMLDivElement|null>(null);
  const pressTimerRef=useRef<ReturnType<typeof setTimeout>|null>(null);
 
+ useEffect(()=>{
+  document.body.classList.toggle("member-chat-conversation-open",Boolean(selectedMember));
+  return()=>document.body.classList.remove("member-chat-conversation-open");
+ },[selectedMember]);
+
  const visibleMembers=useMemo(()=>members.filter(member=>member.full_name.toLowerCase().includes(search.trim().toLowerCase())),[members,search]);
 
  const refreshContacts=async()=>{

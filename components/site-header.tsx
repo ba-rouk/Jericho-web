@@ -41,6 +41,7 @@ export default function SiteHeader(){
    const globalShell=document.querySelector(".global-member-workspace");
    const status=globalShell?.getAttribute("data-member-status")||shell?.getAttribute("data-member-status")||"";
    document.body.classList.toggle("has-member-layout-shell",Boolean(shell));
+   document.body.classList.toggle("has-member-profile-page",Boolean(document.querySelector(".member-profile-page")));
    document.body.classList.toggle("member-status-visitor",status==="visitor");
    document.body.classList.toggle("member-status-pending",status==="pending");
    document.body.classList.toggle("has-member-messages-page",Boolean(document.querySelector(".member-messages-page")));
