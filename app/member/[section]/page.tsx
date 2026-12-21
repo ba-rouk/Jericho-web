@@ -26,8 +26,9 @@ export default async function MemberSectionPage({params}:{params:Promise<{sectio
  if(Array.isArray(profile.roles))for(const role of profile.roles){const label=role==="manager"?"Chairperson":role.replaceAll("_"," ");if(!roleLabels.some(existing=>existing.toLowerCase()===label.toLowerCase()))roleLabels.push(label);}
  if(roleNames.includes("manager")&&!roleLabels.some(label=>label.toLowerCase()==="chairperson"))roleLabels.unshift("Chairperson");
  if(profile.member_status==="pending"&&section!=="profile"&&section!=="settings"&&section!=="notifications")redirect("/member/profile");
- if(profile.member_status==="active"&&roleNames.length===0&&!["profile","settings","songs"].includes(section))redirect("/member/settings");
- if(!(profile.member_status==="pending"&&section==="notifications")&&!canAccessWorkspaceSection(section,roleNames,profile.member_status))notFound();
+ if(profile.member_status==="active"&&roleNames.length===0&&!["profile","settings","songs","notifications"].includes(section))redirect("/member/settings");
+ const canReadNotifications=section==="notifications"&&["active","visitor","pending"].includes(profile.member_status);
+ if(!canReadNotifications&&!canAccessWorkspaceSection(section,roleNames,profile.member_status))notFound();
  if(section==="profile")return <MemberProfileView email={user.email??profile.email??""} roles={roleLabels} profile={{
   full_name:profile.full_name??"",avatar_url:profile.avatar_url??null,avatar_thumb_url:profile.avatar_thumb_url??null,phone:profile.phone??null,phone_number:profile.phone_number??profile.phone??null,
   whatsapp_number:profile.whatsapp_number??null,voice_part:profile.voice_part??null,bio:profile.bio??null,scripture_verse:profile.scripture_verse??null,
