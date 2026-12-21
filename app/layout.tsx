@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import "./theme-scope.css";
 import "./member-refresh.css";
+import "./nodemia-theme.css";
 import SiteHeader from "@/components/site-header";
 import SiteFooter from "@/components/site-footer";
 import PwaRegister from "@/components/pwa-register";
