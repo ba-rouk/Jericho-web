@@ -106,7 +106,7 @@ export default function GalleryLightbox({photos,initialIndex,title,favoriteScope
   </header>
   <div className="gallery-lightbox-stage" onTouchStart={event=>{touchStartX.current=event.changedTouches[0]?.clientX??null;}} onTouchEnd={event=>swipeEnd(event.changedTouches[0]?.clientX??0)}>
    <button className="gallery-lightbox-arrow prev" type="button" onClick={()=>setIndex(value=>getNextGalleryPhotoIndex(value,-1,photos.length))} disabled={index<=0} aria-label="Previous photo">‹</button>
-   <img className="gallery-lightbox-image" src={current.url} alt={current.alt||title||"Gallery photograph"} draggable={false}/>
+   <img className="gallery-lightbox-image" src={current.url} alt={current.alt||title||"Gallery photograph"} width={1600} height={1200} loading="eager" decoding="async" draggable={false}/>
    <button className="gallery-lightbox-arrow next" type="button" onClick={()=>setIndex(value=>getNextGalleryPhotoIndex(value,1,photos.length))} disabled={index>=photos.length-1} aria-label="Next photo">›</button>
   </div>
   <div className="gallery-lightbox-footer"><span>{title}</span><small>{index+1} / {photos.length}</small></div>
