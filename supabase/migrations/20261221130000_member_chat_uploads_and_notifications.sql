@@ -71,6 +71,8 @@ declare
 begin
   v_item_id := nullif(v_row->>'id','')::uuid;
   v_actor := coalesce(
+    auth.uid(),
+    nullif(v_row->>'updated_by','')::uuid,
     nullif(v_row->>'created_by','')::uuid,
     nullif(v_row->>'uploaded_by','')::uuid
   );
@@ -104,6 +106,9 @@ begin
       v_dedupe := 'announcement:' || v_item_id::text;
     end if;
   elsif tg_table_name in ('gallery_photos','gallery_items') then
+    if tg_op = 'UPDATE' and (to_jsonb(old)->>'media_url') is not distinct from (v_row->>'media_url') then
+      return new;
+    end if;
     if coalesce((v_row->>'is_published')::boolean,false) is not true then
       return new;
     end if;
