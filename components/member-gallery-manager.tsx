@@ -88,7 +88,7 @@ export default function MemberGalleryManager({userId,roles}:{userId:string;roles
       ?db.storage.from(bucket).getPublicUrl(thumbPath).data.publicUrl
       :(await db.storage.from(bucket).createSignedUrl(thumbPath,3600)).data?.signedUrl
        ??(await db.storage.from(bucket).createSignedUrl(album.cover_url,3600)).data?.signedUrl??null;
-    }else album.coverUrl=resolvedPhotos.find(photo=>photo.album_id===album.id)?.url??null;
+    }else {const firstPhoto=resolvedPhotos.find(photo=>photo.album_id===album.id);album.coverUrl=firstPhoto?.thumbUrl||firstPhoto?.url||null;}
    }
    setAlbums(resolvedAlbums);setPhotos(resolvedPhotos);
    setSelectedAlbumId(current=>{
