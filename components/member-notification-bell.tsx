@@ -19,12 +19,9 @@ export default function MemberNotificationBell(){
    if(!user||cancelled){if(!cancelled)setDestination("/sign-in");return;}
    const {data:profile}=await db.from("profiles").select("member_status").eq("id",user.id).maybeSingle();
    if(cancelled)return;
-   if(profile?.member_status==="pending"){
-    setDestination("/member/profile");
-    return;
-   }
+   if(profile?.member_status==="pending")setDestination("/member/notifications");
    if(!profile){setDestination("/member/profile");return;}
-   setDestination("/member/notifications");
+   if(profile.member_status!=="pending")setDestination("/member/notifications");
    if(!["active","visitor","pending"].includes(profile.member_status))return;
    const refreshCount=async()=>{
     const {count,error}=await db.from("notifications").select("id",{count:"exact",head:true})
