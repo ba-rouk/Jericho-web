@@ -2,7 +2,7 @@
 :root {
   color-scheme: light !important;
   --brand-green: #0F5C42;
-  --brand-forest: #0A2A1E;
+  --brand-forest: var(--brand-green);
   --brand-mint: #E8F0EC;
   --brand-paper: #F7FAF8;
   --brand-gold: #F5B50A;
@@ -1007,7 +1007,7 @@ body:has(.member-messages-page) .member-messages-page {
   background-color: transparent !important;
 }
 .member-workspace-page .member-event-preview-card {
-  background-color: #102D22 !important;
+  background-color: var(--brand-green) !important;
 }
 .member-workspace-page .member-event-preview-copy,
 .member-workspace-page .member-event-preview-copy * {
@@ -1053,3 +1053,6 @@ body:has(.member-messages-page) .member-messages-page {
 .member-profile-page .profile-card p {
   color: var(--brand-muted) !important;
 }
+
+/* Unread conversations emphasize the actual latest-message preview. */
+.member-chat-preview.is-unread { color: var(--brand-green) !important; font-weight: 800 !important; }
