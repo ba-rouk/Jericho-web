@@ -4,7 +4,8 @@ export type ImageStorageBucket =
   | "jericho-avatars"
   | "jericho-public-gallery"
   | "jericho-member-gallery"
-  | "jericho-event-covers";
+  | "jericho-event-covers"
+  | "jericho-music";
 
 export type OptimizedImageUpload = {
   path: string;
