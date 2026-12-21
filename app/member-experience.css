@@ -932,3 +932,31 @@ body:has(.member-messages-page) .member-messages-page {
     margin-top: 12px;
   }
 }
+
+
+/* Cover thumbnails are positioned behind event copy; content stays readable. */
+.jericho-event-card--cover { background-image: none !important; }
+.jericho-event-card--cover > .jericho-event-cover-image {
+  position: absolute;
+  z-index: -2;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  aspect-ratio: auto;
+  object-fit: cover;
+}
+.member-chat-contact-copy,
+.member-chat-contact-side {
+  min-width: 0;
+}
+.member-profile-edit-modal .profile-settings-card,
+.member-profile-edit-modal .profile-card,
+.member-profile-edit-modal .profile-alert-settings {
+  background: #FFFFFF !important;
+  color: var(--brand-ink) !important;
+}
+.member-profile-edit-modal .profile-settings-card h2,
+.member-profile-edit-modal .profile-card h2,
+.member-profile-edit-modal .profile-alert-settings h2 {
+  color: var(--brand-forest) !important;
+}
