@@ -37,7 +37,6 @@ export default function ManagerContentTools({userId,section}:{userId:string;sect
  const [eventStart,setEventStart]=useState("");
  const [eventEnd,setEventEnd]=useState("");
  const [eventFile,setEventFile]=useState<File|null>(null);
- const [notified,setNotified]=useState<string[]>([]);
 
  async function refresh(){
   setLoading(true);
