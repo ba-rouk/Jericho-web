@@ -50,7 +50,6 @@ export default async function GalleryPage(){
   }));
   const validPhotos=photos.filter((photo):photo is NonNullable<typeof photo>=>Boolean(photo));
   const coverBucket=album.visibility==="public"?"jericho-public-gallery":"jericho-member-gallery";
-  const coverThumbnail=album.cover_url?.replace(/\.webp$/i,".thumb.webp")||"";
   const ownCover=album.cover_url
    ?album.visibility==="public"
     ?supabase.storage.from(coverBucket).getPublicUrl(album.cover_url).data.publicUrl
