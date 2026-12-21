@@ -10,7 +10,8 @@
     "build": "next build",
     "start": "next start",
     "typecheck": "tsc --noEmit",
-    "test": "tsc --noEmit false --module commonjs --target es2022 --skipLibCheck --outDir .test-build lib/role-permissions.ts lib/manager-push-targets.ts lib/gallery-viewer.ts lib/youtube.ts && node --test tests/*.test.cjs"
+    "test": "tsc --noEmit false --module commonjs --target es2022 --skipLibCheck --outDir .test-build lib/role-permissions.ts lib/manager-push-targets.ts lib/gallery-viewer.ts lib/youtube.ts && node --test tests/*.test.cjs",
+    "migrate:images": "tsx scripts/migrate-images-to-webp.ts"
   },
   "dependencies": {
     "@supabase/ssr": "^0.10.0",
@@ -18,14 +19,18 @@
     "next": "^16.0.0",
     "react": "^19.2.0",
     "react-dom": "^19.2.0",
-    "web-push": "^3.6.7"
+    "web-push": "^3.6.7",
+    "sharp": "0.35.6",
+    "heic-convert": "2.1.0",
+    "libraw-wasm": "1.6.0"
   },
   "devDependencies": {
     "@types/node": "^22.10.0",
     "@types/react": "^19.2.0",
     "@types/react-dom": "^19.2.0",
     "typescript": "^5.9.0",
-    "@types/web-push": "^3.6.1"
+    "@types/web-push": "^3.6.1",
+    "tsx": "^4.21.0"
   },
   "browserslist": [
     "samsung >= 14",
