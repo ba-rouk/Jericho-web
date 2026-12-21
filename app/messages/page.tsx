@@ -21,16 +21,21 @@ export default async function MessagesPage(){
   </main>;
  }
 
- const {data:members,error}=await supabase.from("profiles")
-  .select("id,full_name,avatar_url,voice_part")
-  .eq("member_status","active").neq("id",user.id)
-  .order("full_name",{ascending:true});
- if(error)throw new Error("The approved member list could not be loaded.");
+ const {data:members,error}=await supabase.rpc("get_member_direct_chat_list");
+ if(error)throw new Error("The member conversation list could not be loaded.");
 
  return <div className="member-layout-shell" data-member-status="active">
   <main className="member-messages-page">
-   <MemberChat currentUserId={user.id} initialMembers={(members??[]).map(member=>({
-    id:member.id,full_name:member.full_name||"Choir member",avatar_url:member.avatar_url??null,voice_part:member.voice_part??null
+   <MemberChat currentUserId={user.id} initialMembers={(members??[]).map((member:any)=>({
+    id:member.other_user_id,
+    full_name:member.full_name||"Choir member",
+    avatar_url:member.avatar_url??null,
+    avatar_thumb_url:member.avatar_thumb_url??member.avatar_url??null,
+    voice_part:member.voice_part??null,
+    conversation_id:member.conversation_id??null,
+    latest_message_text:member.latest_message_text??null,
+    latest_message_at:member.latest_message_at??null,
+    unread_count:Number(member.unread_count)||0
    }))}/>
   </main>
  </div>;
