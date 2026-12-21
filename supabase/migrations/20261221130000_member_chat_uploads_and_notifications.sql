@@ -193,6 +193,7 @@ returns table (
   other_user_id uuid,
   full_name text,
   avatar_url text,
+  avatar_thumb_url text,
   voice_part text,
   conversation_id uuid,
   latest_message_text text,
@@ -223,6 +224,7 @@ begin
     p.id,
     coalesce(nullif(p.full_name,''),'Choir member'),
     p.avatar_url,
+    p.avatar_thumb_url,
     p.voice_part,
     convo.id,
     case
