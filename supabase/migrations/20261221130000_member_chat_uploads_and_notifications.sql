@@ -41,6 +41,11 @@ where id in (
   'jericho-event-covers'
 );
 
+update storage.buckets
+set file_size_limit = 52428800,
+    allowed_mime_types = array['image/webp','audio/*','application/pdf']
+where id = 'jericho-music';
+
 -- A single notification trigger supports events, announcements, gallery images,
 -- audio uploads and repertoire documents. It excludes the author and creates one
 -- row per recipient/content item. The Realtime publication delivers foreground updates.
@@ -108,6 +113,15 @@ begin
     v_body := coalesce(nullif(v_row->>'caption',''),nullif(v_row->>'title',''),'A new photo was added to the choir gallery.');
     v_link := '/gallery';
     v_dedupe := 'gallery:' || md5(coalesce(v_row->>'visibility','public') || ':' || v_media_path);
+  elsif tg_table_name = 'choir_rules' then
+    if nullif(v_row->>'pdf_path','') is null then return new; end if;
+    if tg_op = 'UPDATE' and (to_jsonb(old)->>'pdf_path') is not distinct from (v_row->>'pdf_path') then
+      return new;
+    end if;
+    v_title := 'New choir document: ' || coalesce(nullif(v_row->>'title',''),'Choir document');
+    v_body := 'A new choir document has been uploaded to the member area.';
+    v_link := '/member/rules';
+    v_dedupe := 'document:' || v_item_id::text || ':' || md5(v_row->>'pdf_path');
   elsif tg_table_name = 'choir_songs' then
     if nullif(v_row->>'audio_path','') is null and nullif(v_row->>'sheet_path','') is null then
       return new;
@@ -171,12 +185,17 @@ for each row execute function app_private.notify_member_content();
 
 drop trigger if exists gallery_photos_notify_members on public.gallery_photos;
 create trigger gallery_photos_notify_members
-after insert on public.gallery_photos
+after insert or update of media_url on public.gallery_photos
 for each row execute function app_private.notify_member_content();
 
 drop trigger if exists gallery_items_notify_members on public.gallery_items;
 create trigger gallery_items_notify_members
-after insert on public.gallery_items
+after insert or update of media_url on public.gallery_items
+for each row execute function app_private.notify_member_content();
+
+drop trigger if exists choir_rules_notify_members on public.choir_rules;
+create trigger choir_rules_notify_members
+after insert or update of pdf_path on public.choir_rules
 for each row execute function app_private.notify_member_content();
 
 drop trigger if exists choir_songs_notify_members on public.choir_songs;
