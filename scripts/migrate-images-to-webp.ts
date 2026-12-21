@@ -134,11 +134,11 @@ async function optimizeObject(client:SupabaseClient,ref:StorageReference):Promis
  if(ref.path.endsWith(".optimized.webp")){
   return {
    standardPath:ref.path,
-   thumbnailPath:ref.path.replace(/\\.optimized\\.webp$/i,".optimized.thumb.webp"),
+   thumbnailPath:ref.path.replace(/\.optimized\.webp$/i,".optimized.thumb.webp"),
    width:0,height:0,animated:false
   };
  }
- const currentThumb=ref.path.replace(/\\.webp$/i,".thumb.webp");
+ const currentThumb=ref.path.replace(/\.webp$/i,".thumb.webp");
  if(ref.path.endsWith(".webp")&&await storageObjectExists(client,ref.bucket,currentThumb)){
   return {standardPath:ref.path,thumbnailPath:currentThumb,width:0,height:0,animated:false};
  }
@@ -241,10 +241,9 @@ async function migrateAlbumCovers(){
 async function migrateSongSheetImages(){
  const {data:rows,error}=await supabase.from("choir_songs").select("id,sheet_path").not("sheet_path","is",null);
  if(error)throw error;
- const imageExtensions=/\\.(jpg|jpeg|png|gif|webp|avif|heic|heif|bmp|tif|tiff|svg|ico|dng|cr2|cr3|nef|arw|orf|rw2|raf|pef|srw|x3f)$/i;
  for(const row of rows??[]){
   const value=String(row.sheet_path||"");
-  if(!imageExtensions.test(value))continue;
+  if(!value)continue;
   const ref=parseStorageReference(value,"jericho-music");
   if(!ref)continue;
   try{
