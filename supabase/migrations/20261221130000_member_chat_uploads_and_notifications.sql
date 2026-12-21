@@ -43,7 +43,7 @@ where id in (
 
 update storage.buckets
 set file_size_limit = 52428800,
-    allowed_mime_types = array['image/webp','audio/*','application/pdf']
+    allowed_mime_types = null
 where id = 'jericho-music';
 
 -- A single notification trigger supports events, announcements, gallery images,
