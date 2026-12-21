@@ -1194,3 +1194,41 @@ body.has-member-notifications-inbox .member-workspace-page {
     animation-duration: .01ms !important;
   }
 }
+
+
+/* The visitor/pending stylesheet has more specific light-profile selectors.
+   Preserve the Nodemia green hero and white lower sheet for those account states too. */
+body.member-status-visitor .member-profile-page .member-profile-hero,
+body.member-status-pending .member-profile-page .member-profile-hero {
+  border-color: rgba(245,181,10,.28) !important;
+  color: #fff !important;
+  background:
+    radial-gradient(circle at 90% 0%, rgba(245,181,10,.22), transparent 32%),
+    linear-gradient(145deg, var(--nd-green), var(--nd-mid)) !important;
+}
+body.member-status-visitor .member-profile-page .member-profile-summary h1,
+body.member-status-pending .member-profile-page .member-profile-summary h1 {
+  color: #fff !important;
+}
+body.member-status-visitor .member-profile-page .member-profile-stats strong,
+body.member-status-pending .member-profile-page .member-profile-stats strong {
+  color: #F8D56A !important;
+}
+body.member-status-visitor .member-profile-page .member-profile-stats small,
+body.member-status-pending .member-profile-page .member-profile-stats small,
+body.member-status-visitor .member-profile-page .member-profile-contact small,
+body.member-status-pending .member-profile-page .member-profile-contact small {
+  color: rgba(255,255,255,.78) !important;
+}
+body.member-status-visitor .member-profile-page .member-profile-contact strong,
+body.member-status-pending .member-profile-page .member-profile-contact strong,
+body.member-status-visitor .member-profile-page .member-profile-bio > p,
+body.member-status-pending .member-profile-page .member-profile-bio > p {
+  color: #fff !important;
+}
+body.member-status-visitor .member-profile-page .member-profile-contact a,
+body.member-status-pending .member-profile-page .member-profile-contact a,
+body.member-status-visitor .member-profile-page .member-profile-bio blockquote,
+body.member-status-pending .member-profile-page .member-profile-bio blockquote {
+  color: #F8D56A !important;
+}
