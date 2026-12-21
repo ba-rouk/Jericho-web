@@ -1,6 +1,6 @@
 "use client";
 
-import {useCallback,useEffect,useMemo,useRef,useState} from "react";
+import {useCallback,useEffect,useMemo,useRef,useState,type DragEvent} from "react";
 import {createClient} from "@/lib/supabase/client";
 import MemberActionMenu from "@/components/member-action-menu";
 import CustomSelect from "@/components/custom-select";
@@ -28,6 +28,7 @@ export default function MemberGalleryManager({userId,roles}:{userId:string;roles
  const [newVisibility,setNewVisibility]=useState<"public"|"members">("public");
  const [newCover,setNewCover]=useState<File|null>(null);
  const [files,setFiles]=useState<File[]>([]);
+ const [draggingFiles,setDraggingFiles]=useState(false);
  const [albumEditId,setAlbumEditId]=useState("");
  const [albumEditTitle,setAlbumEditTitle]=useState("");
  const [albumEditDate,setAlbumEditDate]=useState("");
@@ -50,6 +51,15 @@ export default function MemberGalleryManager({userId,roles}:{userId:string;roles
  const albumPhotos=photos.filter(photo=>photo.album_id===selectedAlbumId);
  const viewablePhotos=albumPhotos.filter((photo):photo is Photo&{url:string}=>Boolean(photo.url));
  const getBucket=(visibility:string)=>visibility==="public"?"jericho-public-gallery":"jericho-member-gallery";
+ const addImageFiles=(source:FileList|File[])=>{
+  const incoming=Array.from(source);
+  const images=incoming.filter(file=>file.type.startsWith("image/")||/\\.(jpe?g|png|gif|webp|avif|heic|heif|tiff?|bmp|dng|cr2|nef|arw|raf|orf|rw2)$/i.test(file.name));
+  const withinLimit=images.filter(file=>file.size<=20*1024*1024);
+  if(images.length!==incoming.length)setError("Only image files can be added to the gallery.");
+  else if(withinLimit.length!==images.length)setError("Each image must be 20 MB or smaller.");
+  setFiles(current=>[...current,...withinLimit]);
+ };
+ const handleDrop=(event:DragEvent<HTMLLabelElement>)=>{event.preventDefault();setDraggingFiles(false);addImageFiles(event.dataTransfer.files);};
 
  const refresh=useCallback(async(preferredAlbumId?:string)=>{
   setLoading(true);setError("");
@@ -134,7 +144,7 @@ export default function MemberGalleryManager({userId,roles}:{userId:string;roles
    if(!albumId)throw new Error("Select an album or create a new one first.");
    if(!files.length){if(wasCreatingAlbum){setNotice("Album created. You can add its photos at any time.");return;}throw new Error("Choose one or more images to upload.");}
    
-   if(files.some(file=>file.size>50*1024*1024))throw new Error("Each image must be 50 MB or smaller.");
+   if(files.some(file=>file.size>20*1024*1024))throw new Error("Each image must be 20 MB or smaller.");
    const targetAlbum=albums.find(album=>album.id===albumId);
    const visibility=wasCreatingAlbum?newVisibility:(targetAlbum?.visibility||"public");
    const hadAlbumCover=wasCreatingAlbum?Boolean(newCover):Boolean(targetAlbum?.cover_url);
@@ -286,7 +296,7 @@ export default function MemberGalleryManager({userId,roles}:{userId:string;roles
     <label className="field-label">Album cover image<input className={input} type="file" onChange={event=>setNewCover(event.target.files?.[0]||null)}/></label>
    </div>}
    
-   <label className="field-label">Choose photos<input className={input} type="file" multiple onChange={event=>setFiles(Array.from(event.target.files||[]))}/></label>
+   <div className="member-gallery-file-field"><span className="field-label">Choose photos</span><label className={"member-gallery-dropzone"+(draggingFiles?" is-dragging":"")} onDragOver={event=>{event.preventDefault();setDraggingFiles(true);}} onDragLeave={()=>setDraggingFiles(false)} onDrop={handleDrop}><input className="member-gallery-dropzone-input" type="file" accept="image/*,.heic,.heif,.dng,.cr2,.nef,.arw,.raf,.orf,.rw2" multiple onChange={event=>{if(event.target.files)addImageFiles(event.target.files);event.currentTarget.value="";}}/><span className="member-gallery-dropzone-icon" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="M16 21V5m0 0L9.5 11.5M16 5l6.5 6.5M5 20v5a2 2 0 0 0 2 2h18a2 2 0 0 0 2-2v-5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"/></svg></span><span className="member-gallery-dropzone-copy"><strong>Click to browse or drag photos here</strong><small>{files.length?`${files.length} photo${files.length===1?"":"s"} selected`:"No files selected"}</small></span><span className="member-gallery-dropzone-limit">Max 20MB per file</span></label></div>
    {previews.length>0&&<div className="member-gallery-upload-previews">{previews.map((item,index)=><div key={item.url}><div className="member-gallery-upload-preview-file" aria-hidden="true">Image</div><span>{index+1}. {item.file.name}</span><button type="button" onClick={()=>setFiles(current=>current.filter((_,i)=>i!==index))}>Remove</button></div>)}</div>}
    {creatingAlbum&&<button type="button" className="button button-secondary" disabled={busy} onClick={async()=>{setBusy(true);setError("");try{await createAlbum();setNotice("Album created. You can add photos whenever they are ready.");}catch(e){setError(e instanceof Error?e.message:"Album could not be created.");}finally{setBusy(false);}}}>Create album without photos</button>}
    {uploadProgress&&<div className="member-gallery-upload-progress" role="status" aria-live="polite"><span>Optimizing and uploading {uploadProgress.completed} of {uploadProgress.total} photos</span><progress value={uploadProgress.completed} max={uploadProgress.total}/></div>}
